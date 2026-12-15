@@ -155,8 +155,8 @@ const uid=()=>Math.random().toString(36).slice(2,9);
 const d=n=>{const x=new Date();x.setDate(x.getDate()+n);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const money=n=>'<span class="m">'+Number(n||0).toLocaleString('ar-EG')+' ج.م</span>';
-const TYPES=['مدني','جنائي','أسرة وأحوال شخصية','تجاري','عمالي','إداري','مجلس الدولة','تعويضات','ميراث','أخرى'];
-const ST=['متداولة','مؤجلة','محجوزة للحكم','منتهية'];
+const TYPES=['مدني','جنائي','جنح','أسرة وأحوال شخصية','تجاري','عمالي','إداري','مجلس الدولة','تعويضات','ميراث','أخرى'];
+const ST=['متداولة','مؤجلة','محجوزة للحكم','عرض','منتهية'];
 const KB_CONFIG={url:'https://pmzxapylkfpmjvyiemds.supabase.co',key:'sb_publishable_gJ17lwRuPXzFMf0A3olNFA_QzRp9PTL'};
 let S={clients:[],cases:[],sessions:[],tasks:[],pays:[],exps:[],msgs:[]},sb=null,snap={},busy=Promise.resolve(),ready=false;
 const TB={clients:'clients',cases:'cases',sessions:'sessions',tasks:'tasks',pays:'payments',exps:'expenses',msgs:'messages_log'};
@@ -201,7 +201,7 @@ function cfgFont(){let st=document.getElementById('kbFontCss');if(!st){st=docume
 let u='';try{u=localStorage.getItem('kb_tfont')||''}catch(e){}
 st.textContent=u?`@font-face{font-family:'KBThuluth';src:url("${u}");font-display:swap}`:'';
 if(document.fonts&&document.fonts.load){['400 24px Katibeh','700 24px "Aref Ruqaa"','400 16px Amiri'].concat(u?['400 24px KBThuluth']:[]).forEach(f=>{try{document.fonts.load(f,'عقد')}catch(e){}})}}
-function cfgApply(){const L=String(CFG.ses.types||'').split('\n').map(x=>x.trim()).filter(Boolean);TYPES.length=0;(L.length?L:TYPES_DEF).forEach(x=>TYPES.push(x));cfgStyle();cfgFont()}
+function cfgApply(){const L=String(CFG.ses.types||'').split('\n').map(x=>x.trim()).filter(Boolean);TYPES.length=0;(L.length?L:TYPES_DEF).forEach(x=>TYPES.push(x));if(!TYPES.includes('جنح'))TYPES.push('جنح');cfgStyle();cfgFont()}
 /* الشعار وصورة الترويسة: تُخزَّن في Supabase Storage (المسار فقط داخل __cfg__)، وتُحمَّل إلى الذاكرة كـ data URL للطباعة */
 const IMGK=['logo','head'],IMGC={};let legacyImg=false;
 const cfgForDb=c=>{const x=clone(c);x.office.logo='';x.office.head='';delete x.office.logoClr;delete x.office.headClr;return x};
@@ -269,7 +269,7 @@ function taskForm(rec,after){
 const isNew=!rec||!S.tasks.some(x=>x.id==rec.id);rec=rec||newTask('مكتبية');
 const o=(a,v)=>a.map(x=>`<option ${v==x?'selected':''}>${esc(x)}</option>`).join('');
 const copt=S.cases.map(k=>`<option value="${esc(k.id)}" ${rec.caseId==k.id?'selected':''}>${esc(cs(k.id))}</option>`).join('');
-const clopt=S.clients.map(c=>`<option value="${esc(c.id)}" ${rec.client==c.id?'selected':''}>${esc(c.name)}</option>`).join('');
+const clopt=clSorted().map(c=>`<option value="${esc(c.id)}" ${rec.client==c.id?'selected':''}>${esc(c.name)}</option>`).join('');
 const m=modal(`<h3>${isNew?'إضافة':'تعديل'} مهمة</h3><form id="ff" class="ffg">
 <div class="fld w2"><label>تصنيف المهمة *</label><div class="bar"><label class="kbt-chk"><input type="radio" name="cat" value="مكتبية" ${!isAdm(rec)?'checked':''}> 🖋 مكتبية (إعداد وصياغة)</label><label class="kbt-chk"><input type="radio" name="cat" value="إدارية" ${isAdm(rec)?'checked':''}> 🚶 إدارية (استخراجات وتحركات خارج المكتب)</label></div></div>
 <div class="fld w2"><label>نوع المهمة</label><select name="type" id="tfT"></select></div>
@@ -322,10 +322,10 @@ function caseTask(cid,cat){const k=S.cases.find(x=>x.id==cid);if(!k)return;const
 const COL=new Set();
 function colCard(key,html){
   html=String(html||'').trim();if(!html)return '';
-  const pre='<div class="card">',e=html.indexOf('</h3>');
-  if(html.indexOf(pre)!==0||e<0)return html;
-  const head=html.slice(pre.length,e+5),body=html.slice(e+5,html.lastIndexOf('</div>')),open=COL.has(key);
-  return '<div class="card cc'+(open?' open':'')+'" data-cc="'+key+'"><div class="cch" role="button" tabindex="0" aria-expanded="'+open+'" title="اضغط لإظهار التفاصيل أو إخفائها">'+head+'<span class="ccar" aria-hidden="true">‹</span></div><div class="ccb"><div class="ccin">'+body+'</div></div></div>'
+  const pm=html.match(/^<div class="card((?: [\w-]+)*)">/),e=html.indexOf('</h3>');
+  if(!pm||e<0)return html;
+  const pre=pm[0],head=html.slice(pre.length,e+5),body=html.slice(e+5,html.lastIndexOf('</div>')),open=COL.has(key);
+  return '<div class="card'+pm[1]+' cc'+(open?' open':'')+'" data-cc="'+key+'"><div class="cch" role="button" tabindex="0" aria-expanded="'+open+'" title="اضغط لإظهار التفاصيل أو إخفائها">'+head+'<span class="ccar" aria-hidden="true">‹</span></div><div class="ccb"><div class="ccin">'+body+'</div></div></div>'
 }
 function colToggle(h){
   const c=h.closest('.cc');if(!c)return;
@@ -523,7 +523,9 @@ const paid=id=>S.pays.filter(p=>p.caseId==id).reduce((a,b)=>a+ +b.amt,0);
 let today=d(0);
 
 // ---- schemas
-const caseOpts=()=>S.cases.map(k=>[k.id,cs(k.id)]),cliOpts=()=>S.clients.map(c=>[c.id,c.name]);
+const arCol=new Intl.Collator('ar',{sensitivity:'base',numeric:true});
+const clSorted=()=>S.clients.slice().sort((a,b)=>arCol.compare(nz(a.name).trim(),nz(b.name).trim())||arCol.compare(String(a.name||''),String(b.name||'')));
+const caseOpts=()=>S.cases.map(k=>[k.id,cs(k.id)]),cliOpts=()=>clSorted().map(c=>[c.id,c.name]);
 const E={
 clients:{t:'عميل',f:[['name','الاسم بالكامل','text',1],['nid','الرقم القومي'],['phone','رقم الهاتف','text',1],['phone2','هاتف بديل'],['addr','العنوان'],['email','البريد الإلكتروني'],['reg','تاريخ التسجيل','date'],['notes','ملاحظات المكتب','area']],def:()=>({reg:today})},
 cases:{t:'قضية',f:[['no','رقم القضية','text',1],['year','السنة القضائية','text',1],['type','النوع','sel',0,TYPES],['court','المحكمة'],['circuit','الدائرة'],['client','العميل','sel',1,cliOpts],['opp','الخصوم'],['role','صفة الموكل'],['subject','موضوع القضية','text',1],['reg','تاريخ القيد','date'],['lawyer','المحامي المسؤول'],['status','الحالة','sel',0,ST],['fee','الأتعاب المتفق عليها (ج.م)','number'],['notes','ملاحظات قانونية','area']],def:()=>({year:new Date().getFullYear(),type:CFG.ses.ctype,status:CFG.ses.cstatus,reg:today,lawyer:CFG.ses.lawyer,fee:0,timeline:[]})},
@@ -586,14 +588,14 @@ const cnt=s=>S.cases.filter(k=>k.status==s).length;
 const st=(l,v,p,fl,bad)=>`<div class="stat ${bad?'bad':''}" onclick="go('${p}','${fl||''}')"><small>${l}</small><b>${v}</b></div>`;
 const by=TL().map(t=>[t,S.cases.filter(k=>k.type==t).length]).filter(x=>x[1]),mx=Math.max(1,...by.map(x=>x[1]));
 const mr=Math.max(1,f.rev,f.ex+f.cx);
-return head('لوحة <span>التحكم</span>')+`<div class="note">بياناتك محفوظة في قاعدة بياناتك السحابية الخاصة، وتُحدَّث عند العودة إلى التطبيق.</div>${bkCard()}<div class="card"><h3>إجراءات سريعة</h3><div class="bar"><button class="btn" onclick="openForm('clients')">+ عميل جديد</button><button class="btn" onclick="openForm('cases')">+ قضية جديدة</button><button class="btn" onclick="openForm('sessions')">+ جلسة جديدة</button><button class="btn" onclick="openForm('tasks')">+ مهمة</button><button class="btn gd" onclick="openForm('pays')">+ تحصيل</button><button class="btn o" onclick="kbRoll()">🖨 رول الجلسات</button></div></div>
-${alertCard()}${admAlertCard()}${dlDashCard()}${instDashCard()}${docDashCard()}<div class="grid">${st('إجمالي القضايا',S.cases.length,'cases')}${st('القضايا المفتوحة',cnt('متداولة'),'cases','متداولة')}${st('القضايا المؤجلة',cnt('مؤجلة'),'cases','مؤجلة')}${st('القضايا المنتهية',cnt('منتهية'),'cases','منتهية')}${st('إجمالي العملاء',S.clients.length,'clients')}${st('جلسات اليوم',ts.length,'sessions','week')}${st('الجلسات القادمة',up.length,'sessions','week')}${st('جلسات بدون قرار',nodL().length,'sessions','nod',nodL().length?1:0)}${st('مهام مستحقة اليوم',todayT().length,'tasks','today',todayT().length?1:0)}${st('المهام المتأخرة',o.length,'tasks','late',o.length?1:0)}${st('مواعيد طعون قريبة',dlSoon(15).length,'alerts','',dlSoon(15).length?1:0)}</div>
+return head('لوحة <span>التحكم</span>')+`<div class="note">بياناتك محفوظة في قاعدة بياناتك السحابية الخاصة، وتُحدَّث عند العودة إلى التطبيق.</div>${colCard('d-bk',bkCard())}<div class="card"><h3>إجراءات سريعة</h3><div class="bar"><button class="btn" onclick="openForm('clients')">+ عميل جديد</button><button class="btn" onclick="openForm('cases')">+ قضية جديدة</button><button class="btn" onclick="openForm('sessions')">+ جلسة جديدة</button><button class="btn" onclick="openForm('tasks')">+ مهمة</button><button class="btn gd" onclick="openForm('pays')">+ تحصيل</button><button class="btn o" onclick="kbRoll()">🖨 رول الجلسات</button></div></div>
+${colCard('d-al',alertCard())}${colCard('d-adm',admAlertCard())}${dlDashCard()}${instDashCard()}${docDashCard()}<div class="grid">${st('إجمالي القضايا',S.cases.length,'cases')}${st('القضايا المفتوحة',cnt('متداولة'),'cases','متداولة')}${st('القضايا المؤجلة',cnt('مؤجلة'),'cases','مؤجلة')}${st('القضايا المنتهية',cnt('منتهية'),'cases','منتهية')}${st('إجمالي العملاء',S.clients.length,'clients')}${st('جلسات اليوم',ts.length,'sessions','week')}${st('الجلسات القادمة',up.length,'sessions','week')}${st('جلسات بدون قرار',nodL().length,'sessions','nod',nodL().length?1:0)}${st('مهام مستحقة اليوم',todayT().length,'tasks','today',todayT().length?1:0)}${st('المهام المتأخرة',o.length,'tasks','late',o.length?1:0)}${st('مواعيد طعون قريبة',dlSoon(15).length,'alerts','',dlSoon(15).length?1:0)}</div>
 <div class="grid">${st('الأتعاب المتفق عليها',money(f.fees),'fin')}${st('المحصّل',money(f.rev),'fin')}${st('المتبقي',money(f.rem),'fin','',1)}${st('مصروفات المكتب',money(f.ex),'fin')}</div>
-<div class="two"><div class="card"><h3>القضايا حسب النوع</h3><div class="bars">${by.map(([t,n])=>`<div><i style="height:${n/mx*110}px"></i>${n}<br>${t.split(' ')[0]}</div>`).join('')}</div></div>
-<div class="card"><h3>الإيرادات والمصروفات</h3><div class="bars">${[['إيرادات',f.rev],['مصروفات المكتب',f.ex],['نيابة عن العملاء',f.cx]].map(([l,v])=>`<div><i style="height:${v/mr*110}px"></i>${money(v)}<br>${l}</div>`).join('')}</div></div></div>
-<div class="two"><div class="card"><h3>جلسات اليوم والقادمة</h3>${tbl(['التاريخ','القضية','المطلوب'],[...ts,...up].slice(0,6).map(s=>`<tr class="k" onclick="go('case:${s.caseId}')"><td>${s.date}</td><td>${esc(cs(s.caseId))}</td><td>${esc(s.req)}</td></tr>`))}</div>
-${dueCard()}</div>`},
-clients(){const r=S.clients.filter(m);return head('العملاء','clients',search())+tbl(['الاسم','الهاتف','الرقم القومي','القضايا',''],r.map(c=>`<tr class="k" onclick="go('client:${c.id}')"><td>${esc(c.name)}</td><td>${esc(c.phone)}</td><td>${esc(c.nid)}</td><td>${S.cases.filter(k=>k.client==c.id).length}</td><td onclick="event.stopPropagation()"><button class="btn o s" onclick="openForm('clients',S.clients.find(x=>x.id=='${c.id}'))">تعديل</button> <button class="btn r s" onclick="del('clients','${c.id}')">حذف</button></td></tr>`))},
+<div class="two">${colCard('d-type',`<div class="card"><h3>القضايا حسب النوع</h3><div class="bars">${by.map(([t,n])=>`<div><i style="height:${n/mx*110}px"></i>${n}<br>${t.split(' ')[0]}</div>`).join('')}</div></div>`)}
+${colCard('d-fin',`<div class="card"><h3>الإيرادات والمصروفات</h3><div class="bars">${[['إيرادات',f.rev],['مصروفات المكتب',f.ex],['نيابة عن العملاء',f.cx]].map(([l,v])=>`<div><i style="height:${v/mr*110}px"></i>${money(v)}<br>${l}</div>`).join('')}</div></div>`)}</div>
+<div class="two">${colCard('d-ses',`<div class="card"><h3>جلسات اليوم والقادمة</h3>${tbl(['التاريخ','القضية','المطلوب'],[...ts,...up].slice(0,6).map(s=>`<tr class="k" onclick="go('case:${s.caseId}')"><td>${s.date}</td><td>${esc(cs(s.caseId))}</td><td>${esc(s.req)}</td></tr>`))}</div>`)}
+${colCard('d-due',dueCard())}</div>`},
+clients(){const r=clSorted().filter(m);return head('العملاء','clients',search())+tbl(['الاسم','الهاتف','الرقم القومي','القضايا',''],r.map(c=>`<tr class="k" onclick="go('client:${c.id}')"><td>${esc(c.name)}</td><td>${esc(c.phone)}</td><td>${esc(c.nid)}</td><td>${S.cases.filter(k=>k.client==c.id).length}</td><td onclick="event.stopPropagation()"><button class="btn o s" onclick="openForm('clients',S.clients.find(x=>x.id=='${c.id}'))">تعديل</button> <button class="btn r s" onclick="del('clients','${c.id}')">حذف</button></td></tr>`))},
 client(id){const c=S.clients.find(x=>x.id==id);if(!c)return P.clients();const ks=S.cases.filter(k=>k.client==id),ids=ks.map(k=>k.id),fees=ks.reduce((a,k)=>a+ +k.fee,0),pd=ids.reduce((a,i)=>a+paid(i),0);
 return head('ملف العميل: '+esc(c.name),'',`<button class="btn o" onclick="kbClientStatement('${id}')">🖨 كشف حساب الموكل</button>`)+`<div class="card"><p>📞 ${esc(c.phone)} ${esc(c.phone2)} · 🆔 ${esc(c.nid)||'—'} · 📍 ${esc(c.addr)} · ✉ ${esc(c.email)||'—'}</p><p>تاريخ التسجيل: ${c.reg} · ${esc(c.notes)}</p></div>
 <div class="grid"><div class="stat"><small>الأتعاب</small><b>${money(fees)}</b></div><div class="stat"><small>المحصّل</small><b>${money(pd)}</b></div><div class="stat bad"><small>المتبقي</small><b>${money(fees-pd)}</b></div></div>
@@ -602,7 +604,16 @@ return head('ملف العميل: '+esc(c.name),'',`<button class="btn o" onclic
 <div class="card"><h3>المهام</h3>${tbl(['المهمة','الاستحقاق','الحالة'],S.tasks.filter(t=>t.client==id).map(t=>`<tr><td>${esc(t.title)}</td><td>${t.due}</td><td>${badge(t.status)}</td></tr>`))}</div>
 ${docCard('clients',id)}${instClientCard(id)}<div class="card"><h3>كشف الحساب</h3>${tbl(['التاريخ','البيان','المبلغ'],S.pays.filter(p=>ids.includes(p.caseId)).map(p=>`<tr><td>${p.date}</td><td>دفعة – ${esc(cs(p.caseId))}</td><td>${money(p.amt)}</td></tr>`))}</div>
 <div class="note">المستندات: الأرشيف الإلكتروني يحتاج تخزينًا سحابيًا، وهو مخطَّط للمرحلة الرابعة.</div>`},
-cases(){const r=S.cases.filter(k=>(m(k)||qi(cl(k.client)))&&(!flt||k.status==flt||k.type==flt));return head('القضايا','cases',search()+`<select onchange="flt=this.value;render()"><option value="">كل الحالات</option>${ST.map(s=>`<option ${flt==s?'selected':''}>${s}</option>`).join('')}</select>`)+tbl(['الرقم','العميل','النوع','المحكمة','الحالة','آخر إجراء',''],r.map(k=>`<tr class="k" onclick="go('case:${k.id}')"><td>${k.no}/${k.year}</td><td>${esc(cl(k.client))}</td><td>${k.type}</td><td>${esc(k.court)}</td><td>${badge(k.status)}</td><td>${esc(k.last)}</td><td onclick="event.stopPropagation()"><button class="btn o s" onclick="openForm('cases',S.cases.find(x=>x.id=='${k.id}'))">تعديل</button> <button class="btn r s" onclick="delCase('${k.id}')">حذف</button></td></tr>`))},
+cases(){const ended=flt=='منتهية',isEnd=k=>k.status=='منتهية',hit=k=>m(k)||qi(cl(k.client));
+const nm={},ld={};S.sessions.forEach(x=>{if(!x.done&&x.date>=today&&(!nm[x.caseId]||x.date<nm[x.caseId]))nm[x.caseId]=x.date;if(!ld[x.caseId]||x.date>ld[x.caseId])ld[x.caseId]=x.date});
+const tie=(a,b)=>String(a.court||'').localeCompare(String(b.court||''),'ar')||String(a.circuit||'').localeCompare(String(b.circuit||''),'ar')||((parseInt(a.no,10)||0)-(parseInt(b.no,10)||0))||String(a.year||'').localeCompare(String(b.year||''));
+const lastKey=k=>ld[k.id]||k.reg||'';
+const cmp=(a,b)=>{const na=nm[a.id],nb=nm[b.id];if(na&&nb)return na<nb?-1:na>nb?1:tie(a,b);if(na)return -1;if(nb)return 1;const la=lastKey(a),lb=lastKey(b);return la<lb?1:la>lb?-1:tie(a,b)};
+const r=S.cases.filter(k=>hit(k)&&(ended?isEnd(k):(!isEnd(k)&&(!flt||k.status==flt||k.type==flt)))).sort(cmp);
+const nA=S.cases.filter(k=>!isEnd(k)).length,nE=S.cases.filter(isEnd).length,hid=q&&!ended?S.cases.filter(k=>isEnd(k)&&hit(k)).length:0;
+const rel=ds=>{const n=dayDiff(ds);return n==0?'<span class="badge x">اليوم</span>':n==1?'<span class="badge w">غدًا</span>':n<=7?`<span class="badge w">بعد ${n} أيام</span>`:`<span class="badge">بعد ${n} يوم</span>`};
+const sel=ended?'':`<select onchange="flt=this.value;render()"><option value="">كل القضايا قيد النظر</option>${ST.filter(x=>x!='منتهية').map(x=>`<option ${flt==x?'selected':''}>${x}</option>`).join('')}</select>`;
+return head('القضايا','cases',search()+sel)+`<div class="tabs"><button class="tab ${ended?'':'on'}" onclick="flt='';render()">قيد النظر (متداولة · مؤجلة · محجوزة · عرض)<span class="cnt">${nA}</span></button><button class="tab ${ended?'on':''}" onclick="flt='منتهية';render()">منتهية<span class="cnt">${nE}</span></button></div><p style="color:var(--mu);margin:0 0 10px;font-size:14px">${ended?'القضايا المنتهية، الأحدث نشاطًا أولًا.':'مرتبة بحسب أقرب جلسة قادمة؛ ثم القضايا بلا جلسة قادمة بحسب آخر نشاط.'}</p>${hid?`<div class="note">يوجد ${hid} قضية منتهية مطابقة للبحث، اضغط «منتهية» لعرضها.</div>`:''}`+tbl(['الرقم','العميل','النوع','المحكمة','الحالة','الجلسة القادمة','آخر إجراء',''],r.map(k=>`<tr class="k" onclick="go('case:${k.id}')"><td>${k.no}/${k.year}</td><td>${esc(cl(k.client))}</td><td>${k.type}</td><td>${esc(k.court)}</td><td>${badge(k.status)}</td><td>${nm[k.id]?esc(nm[k.id])+'<br>'+rel(nm[k.id]):'—'}</td><td>${esc(k.last)}</td><td onclick="event.stopPropagation()"><button class="btn o s" onclick="openForm('cases',S.cases.find(x=>x.id=='${k.id}'))">تعديل</button> <button class="btn r s" onclick="delCase('${k.id}')">حذف</button></td></tr>`))},
 case(id){const k=S.cases.find(x=>x.id==id);if(!k)return P.cases();const ss=S.sessions.filter(s=>s.caseId==id).sort((a,b)=>a.date>b.date?1:-1);
 return head('قضية '+k.no+'/'+k.year,'',`<button class="btn o" onclick="kbStatement('${id}')">🖨 بيان القضية</button><button class="btn" onclick="openForm('cases',S.cases.find(x=>x.id=='${id}'))">تعديل</button><button class="btn gd" onclick="addAct('${id}')">+ إجراء</button><button class="btn" onclick="caseTask('${id}')">+ مهمة <span class="cnt">${S.tasks.filter(t=>t.caseId==id&&t.status!='منجزة').length}</span></button>`)+`<div class="card"><div class="ttl">${esc(k.subject)} ${badge(k.status)}</div><div class="kv"><div><span>العميل</span><b><a href="#" onclick="go('client:${k.client}');return false">${esc(cl(k.client))}</a></b></div><div><span>صفة الموكل</span><b>${esc(k.role)||'—'}</b></div><div><span>الخصم</span><b>${esc(k.opp)||'—'}</b></div><div><span>المحكمة</span><b>${esc(k.court)||'—'}</b></div><div><span>الدائرة</span><b>${esc(k.circuit)||'—'}</b></div><div><span>النوع</span><b>${esc(k.type)}</b></div><div class="clk" role="button" tabindex="0" onclick="expList('${id}')" onkeydown="if(event.key=='Enter'||event.key==' '){event.preventDefault();expList('${id}')}"><span>المصروفات</span><b>إجمالي المصروفات: ${money(S.exps.filter(x=>x.caseId==id).reduce((a,x)=>a+ +x.amt,0))}</b><i>اضغط لعرض التفاصيل ›</i></div><div><span>تاريخ القيد</span><b>${esc(k.reg)||'—'}</b></div><div><span>الأتعاب المتفق عليها</span><b>${money(k.fee)}</b></div><div class="clk" role="button" tabindex="0" onclick="payList('${id}')" onkeydown="if(event.key=='Enter'||event.key==' '){event.preventDefault();payList('${id}')}"><span>المحصّل</span><b>${money(paid(id))}</b><i>اضغط لعرض الدفعات ›</i></div><div><span>المتبقي</span><b>${money(k.fee-paid(id))}</b></div><div><span>آخر إجراء</span><b>${esc(k.last)||'—'}</b></div></div>${k.notes?`<p><b>ملاحظات قانونية:</b> ${esc(k.notes)}</p>`:''}</div>
 ${(()=>{const sesC=`<div class="card"><h3>الجلسات <button class="btn s" onclick="openForm('sessions',{id:uid(),caseId:'${id}',date:today,done:false},0)">+</button></h3>${tbl(['التاريخ','المطلوب','النتيجة / ملاحظات',''],ss.map(s=>`<tr><td>${s.date}</td><td>${esc(s.req)}</td><td>${esc(s.result||'')}${s.notes?`<br><small style="color:var(--mu)">${esc(s.notes)}</small>`:''}</td><td><div class="act">${s.done?'':`<button class="btn s" onclick="result('${s.id}')">تسجيل النتيجة</button>`}<button class="btn o s" onclick="editSess('${s.id}')">تعديل</button></div></td></tr>`))}</div>`;const tlC=`<div class="card"><h3>السجل الزمني <label class="tg"><input type="checkbox" ${tlFin?'checked':''} onchange="tlFin=this.checked;render()"> إظهار التحصيلات والمصروفات</label></h3><div class="tl">${tlItems(k).map(x=>`<div class="${x.f?'fin':''}"><small>${x.t}</small><br>${esc(x.x)}</div>`).join('')}</div></div>`;return sesC+taskLogCard(k)+colCard('dl',dlCard(k))+colCard('inst',instCard(k))+colCard('doc',docCard('cases',k.id))+colCard('tl',tlC)})()}`},
@@ -813,22 +824,36 @@ const DLT=[['استئناف (مدني / تجاري / عمالي / أسرة)',40]
 const ymd=x=>x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');
 const dlEnd=(st,n)=>{const x=new Date(st+'T00:00');x.setDate(x.getDate()+(+n||0));return ymd(x)};
 const wd=x=>new Date(x+'T00:00').toLocaleDateString('ar-EG',{weekday:'long'});
-const dlBadge=x=>{if(x.done)return badge('تم الإجراء');const n=dayDiff(x.end);return n<0?`<span class="badge x">انقضى منذ ${-n} يوم</span>`:n==0?'<span class="badge x">ينتهي اليوم</span>':n<=7?`<span class="badge x">باقٍ ${n} يوم</span>`:n<=15?`<span class="badge w">باقٍ ${n} يوم</span>`:`<span class="badge">باقٍ ${n} يوم</span>`};
+const DLF={
+civil:[['استئناف',40,'استئناف الأحكام المدنية والتجارية والعمالية والأسرة: 40 يومًا من صدور الحكم، ويبدأ من الإعلان في الأحكام الغيابية أو المعتبرة حضورية.'],['استئناف في مادة مستعجلة',15,'استئناف الأحكام في المواد المستعجلة: 15 يومًا من صدور الحكم.'],['نقض',60,'الطعن بالنقض: 60 يومًا من صدور الحكم الانتهائي (من الاستئناف).']],
+jonah:[['معارضة',10,'المعارضة في الحكم الغيابي في الجنحة: 10 أيام من إعلان المتهم بالحكم (م 398 إجراءات جنائية).'],['استئناف',10,'استئناف حكم الجنحة: 10 أيام من النطق بالحكم الحضوري (م 406)، وفي الغيابي من انقضاء ميعاد المعارضة أو الفصل فيها.'],['معارضة استئنافية',10,'المعارضة في الحكم الاستئنافي الغيابي: 10 أيام من إعلانه.']]};
+const DLS={civil:['استئناف','نقض'],jonah:['معارضة','استئناف','معارضة استئنافية']};
+const dlFam=k=>{const t=String(k.type||'');return /جنح|جنائي/.test(t)?'jonah':/إداري|مجلس الدولة/.test(t)?'other':'civil'};
+const dlList=k=>{const f=dlFam(k);return f=='other'?DLT:DLF[f]};
+const dlStageOf=x=>{const t=String(x.type||'');return /معارضة استئنافية/.test(t)?'معارضة استئنافية':/^معارضة|معارضة في/.test(t)?'معارضة':/^استئناف|استئناف/.test(t)?'استئناف':/نقض/.test(t)?'نقض':''};
+const dlBadge=x=>{if(x.done)return badge('تم الإجراء');const n=dayDiff(x.end),th=(+x.days||0)<=15?3:7;return n<0?`<span class="badge x">منقضية منذ ${-n} يوم</span>`:n==0?'<span class="badge x">تنتهي اليوم</span>':n<=th?`<span class="badge w">تقترب من الانتهاء · باقٍ ${n} يوم</span>`:`<span class="badge">سارية · باقٍ ${n} يوم</span>`};
+function dlStages(k){const L=DLS[dlFam(k)];if(!L)return '';const a=k.dl||[];
+return '<div class="kv" style="margin-bottom:10px">'+L.map(st=>{const xs=a.filter(x=>dlStageOf(x)==st).sort((u,v)=>u.end>v.end?1:u.end<v.end?-1:0),x=xs.filter(y=>!y.done).slice(-1)[0]||xs.slice(-1)[0];
+return `<div><span>مرحلة: ${esc(st)}</span><b>${x?esc(x.end):'—'}</b><i>${x?dlBadge(x):'لم يُحسب ميعاد'}</i><button type="button" class="btn o s" style="margin-top:4px" onclick="dlForm('${k.id}',null,undefined,'${esc(st)}')">+ حساب ميعاد</button></div>`}).join('')+'</div>'}
 const dlAll=()=>S.cases.flatMap(k=>(k.dl||[]).map(x=>Object.assign({k},x)));
 const dlSoon=n=>dlAll().filter(x=>!x.done&&dayDiff(x.end)<=n).sort((a,b)=>a.end>b.end?1:a.end<b.end?-1:0);
 const dlOn=ds=>dlAll().filter(x=>!x.done&&x.end==ds);
 function dlCard(k){const a=(k.dl||[]).slice().sort((x,y)=>x.end>y.end?1:x.end<y.end?-1:0);
-return `<div class="card"><h3>⏰ المواعيد القانونية والطعون <button class="btn s" onclick="dlForm('${k.id}')">+</button></h3>${tbl(['الميعاد','من تاريخ','ينتهي في','الحالة',''],a.map(x=>`<tr><td>${esc(x.type)}${x.note?`<br><small style="color:var(--mu)">${esc(x.note)}</small>`:''}</td><td>${x.start}<br><small>${x.days} يوم</small></td><td><b>${x.end}</b><br><small>${esc(wd(x.end))}</small></td><td>${dlBadge(x)}</td><td><div class="act">${x.done?'':`<button class="btn s" onclick="dlDone('${k.id}','${x.id}')">تم</button>`}<button class="btn o s" onclick="dlForm('${k.id}','${x.id}')">تعديل</button><button class="btn r s" onclick="dlDel('${k.id}','${x.id}')">×</button></div></td></tr>`))}<p style="color:var(--mu);font-size:12.5px;margin:8px 0 0">المواعيد إرشادية ويراجعها المحامي: الحكم الغيابي يبدأ ميعاده غالبًا من الإعلان لا من صدور الحكم، ولا يُحسب يوم البداية. إن وافق آخر يوم عطلة رسمية فالقانون يمدّه لأول يوم عمل، لكن النظام لا يعتمد هذا الامتداد، فقدّم الإجراء قبل آخر يوم بمدة كافية.</p></div>`}
+return `<div class="card"><h3>⏰ المواعيد القانونية والطعون <button class="btn s" onclick="dlForm('${k.id}')">+</button></h3>${dlStages(k)}${tbl(['الميعاد','من تاريخ','ينتهي في','الحالة',''],a.map(x=>`<tr><td>${esc(x.type)}${x.note?`<br><small style="color:var(--mu)">${esc(x.note)}</small>`:''}</td><td>${x.start}<br><small>${x.days} يوم</small></td><td><b>${x.end}</b><br><small>${esc(wd(x.end))}</small></td><td>${dlBadge(x)}</td><td><div class="act">${x.done?'':`<button class="btn s" onclick="dlDone('${k.id}','${x.id}')">تم</button>`}<button class="btn o s" onclick="dlForm('${k.id}','${x.id}')">تعديل</button><button class="btn r s" onclick="dlDel('${k.id}','${x.id}')">×</button></div></td></tr>`))}<p style="color:var(--mu);font-size:12.5px;margin:8px 0 0">المواعيد إرشادية ويراجعها المحامي: الحكم الغيابي يبدأ ميعاده غالبًا من الإعلان لا من صدور الحكم، ولا يُحسب يوم البداية. إن وافق آخر يوم عطلة رسمية فالقانون يمدّه لأول يوم عمل، لكن النظام لا يعتمد هذا الامتداد، فقدّم الإجراء قبل آخر يوم بمدة كافية.</p></div>`}
 function dlDashCard(){const a=dlSoon(15);if(!a.length)return '';return `<div class="card al"><h3>⏰ مواعيد قانونية قريبة <span class="cnt">${a.length}</span></h3>${tbl(['القضية','الميعاد','ينتهي في',''],a.slice(0,8).map(x=>`<tr class="k" onclick="go('case:${x.k.id}')"><td>${esc(cs(x.k.id))}<br><small style="color:var(--mu)">${esc(cl(x.k.client))}</small></td><td>${esc(x.type)}</td><td>${x.end}<br>${dlBadge(x)}</td><td onclick="event.stopPropagation()"><button class="btn s" onclick="dlDone('${x.k.id}','${x.id}')">تم</button></td></tr>`))}</div>`}
-function dlForm(cid,id,st0){const k=S.cases.find(x=>x.id==cid);if(!k)return;const ex=id?(k.dl||[]).find(x=>x.id==id):null;
-const r=ex||{id:uid(),type:DLT[0][0],start:st0||today,days:DLT[0][1],note:'',done:false},CU=DLT[DLT.length-1][0],std=DLT.some(x=>x[0]==r.type),sel=std?r.type:CU;
-const m=modal(`<h3>${ex?'تعديل':'إضافة'} ميعاد قانوني – ${esc(cs(cid))}</h3><div class="ffg"><div class="fld w2"><label>نوع الميعاد</label><select id="dl1">${DLT.map(([l,n])=>`<option value="${esc(l)}" ${sel==l?'selected':''}>${esc(l)}${n?' – '+n+' يومًا':''}</option>`).join('')}</select></div><div class="fld w2" id="dlcw"><label>اسم الميعاد</label><input id="dl2" value="${esc(std?'':r.type)}"></div><div class="fld"><label>يبدأ من (تاريخ الحكم أو الإعلان) *</label><input type="date" id="dl3" value="${esc(r.start)}"></div><div class="fld"><label>عدد الأيام *</label><input type="number" id="dl4" min="1" value="${r.days}"></div><div class="fld w2"><label>ملاحظات</label><input id="dl5" value="${esc(r.note||'')}"></div></div><div class="sum" id="dlp"></div><div class="bar fbar"><button class="btn" id="dlok">حفظ</button><button class="btn o" id="dlx">إلغاء</button></div>`);
+function dlForm(cid,id,st0,stg){const k=S.cases.find(x=>x.id==cid);if(!k)return;const ex=id?(k.dl||[]).find(x=>x.id==id):null,CU=DLT[DLT.length-1][0];
+const L=dlList(k).filter(x=>x[0]!=CU).map(x=>[x[0],x[1],x[2]||'']);
+if(ex&&!L.some(x=>x[0]==ex.type)){const lg=DLT.find(x=>x[0]==ex.type);if(lg)L.push([lg[0],lg[1],''])}
+L.push([CU,0,'']);
+const pre=(stg&&L.find(x=>x[0]==stg))||L[0];
+const r=ex||{id:uid(),type:pre[0],start:st0||today,days:pre[1],note:'',done:false},std=L.some(x=>x[0]==r.type),sel=std?r.type:CU;
+const m=modal(`<h3>${ex?'تعديل':'إضافة'} ميعاد قانوني – ${esc(cs(cid))}</h3><div class="ffg"><div class="fld w2"><label>نوع الميعاد / مرحلة الطعن</label><select id="dl1">${L.map(([l,n])=>`<option value="${esc(l)}" ${sel==l?'selected':''}>${esc(l)}${n?' – '+n+' يومًا':''}</option>`).join('')}</select></div><div class="fld w2" id="dlhw"><div class="note" id="dlh" style="margin:0"></div></div><div class="fld w2" id="dlcw"><label>اسم الميعاد</label><input id="dl2" value="${esc(std?'':r.type)}"></div><div class="fld"><label>يبدأ من (تاريخ الحكم أو الإعلان) *</label><input type="date" id="dl3" value="${esc(r.start)}"></div><div class="fld"><label>عدد الأيام *</label><input type="number" id="dl4" min="1" value="${r.days}"></div><div class="fld w2"><label>ملاحظات</label><input id="dl5" value="${esc(r.note||'')}"></div></div><div class="sum" id="dlp"></div><div class="bar fbar"><button class="btn" id="dlok">حفظ</button><button class="btn o" id="dlx">إلغاء</button></div>`);
 const g=i=>m.querySelector(i);
-const upd=()=>{g('#dlcw').style.display=g('#dl1').value==CU?'':'none';const st=g('#dl3').value,n=+g('#dl4').value;
+const upd=()=>{g('#dlcw').style.display=g('#dl1').value==CU?'':'none';const pr=L.find(x=>x[0]==g('#dl1').value);g('#dlh').textContent=pr&&pr[2]?pr[2]:'';g('#dlhw').style.display=pr&&pr[2]?'':'none';const st=g('#dl3').value,n=+g('#dl4').value;
 if(!st||!(n>0)){g('#dlp').textContent='أدخل تاريخ البداية وعدد الأيام';return}
 const e=dlEnd(st,n),w=new Date(e+'T00:00').getDay(),df=dayDiff(e);
 g('#dlp').innerHTML='آخر يوم للإجراء: <b>'+esc(fmtD(e))+'</b> · '+(df<0?'منقضٍ منذ '+(-df)+' يوم':df==0?'ينتهي اليوم':'باقٍ '+df+' يوم')+((w==5||w==6)?'<br><small>يوافق عطلة أسبوعية؛ الأسلم تقديم الإجراء قبلها.</small>':'')};
-g('#dl1').onchange=()=>{const pr=DLT.find(x=>x[0]==g('#dl1').value);if(pr&&pr[1])g('#dl4').value=pr[1];upd()};
+g('#dl1').onchange=()=>{const pr=L.find(x=>x[0]==g('#dl1').value);if(pr&&pr[1])g('#dl4').value=pr[1];upd()};
 ['#dl3','#dl4'].forEach(i=>g(i).oninput=upd);upd();
 g('#dlx').onclick=()=>m.remove();
 g('#dlok').onclick=()=>{const t=g('#dl1').value,nm=t==CU?(g('#dl2').value||'').trim():t,st=g('#dl3').value,n=Math.round(+g('#dl4').value);
@@ -1002,6 +1027,7 @@ details.dt{margin:10px 0}details.dt summary{cursor:pointer;font-weight:700;color
 .kbdoc .kbsm{font-size:.88em;color:#334155}
 .kbdoc ol.ktl{margin:2px 0;padding-inline-start:24px}
 @media print{#tplPrint .kbdoc p{margin:2px 0}#tplPrint .kbdoc h3{margin:7px 0 1px}#tplPrint .kbdoc.kbc .ksig{margin-top:18px}#tplPrint .kbdoc tr{page-break-inside:avoid}#micbar{display:none!important}}
+</style>
 <style id="kbV3">
 /* طباعة نظيفة بلا قصّ + عرض أفضل على الجوال */
 .kbdoc table.kbt0{width:100%;table-layout:fixed}
@@ -1586,5 +1612,13 @@ window.kbTplReset=()=>{Object.keys(vals).forEach(k=>delete vals[k])};
 window.kbTemplates={open:showList,tafqeet};
 })();
 </script>
+
+<style id="kbV4">
+/* خط المطبوعات: النص والعناوين الفرعية بخط أميري (العناوين الرئيسية والترويسة بلا تغيير) */
+.kbdoc{font-family:'Amiri','Aref Ruqaa',serif}
+.kbdoc h3{font-family:'Amiri','Aref Ruqaa',serif;font-size:1.22em;font-weight:700}
+.kbdoc .kr,.kbdoc .kf{font-family:'IBM Plex Sans Arabic',Tajawal,Cairo,sans-serif}
+.kbdoc table.kbt0 table.kbtb,.kbdoc table.kbt0 table.kbtb th,.kbdoc table.kbt0 table.kbtb td{font-family:'Amiri','Aref Ruqaa',serif}
+</style>
 </body>
 </html>
