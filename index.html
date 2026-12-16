@@ -543,7 +543,7 @@ if(ty=='sel'){const op=typeof o=='function'?o():o.map(x=>[x,x]);h+=`<select name
 else if(ty=='area')h+=`<textarea name="${k}" rows="2">${v}</textarea>`;else h+=`<input name="${k}" type="${ty||'text'}" value="${v}" ${req?'required':''}>`;h+='</div>'});
 if(ent=='cases'&&isNew)h+=`<div class="fsb"><h4>⌛ الجلسة الأولى (اختياري)</h4><p>إذا أدخلت تاريخ الجلسة تُنشأ الجلسة وتُربط بالقضية تلقائيًا عند الحفظ.</p><div class="fsg"><div class="fld"><label>تاريخ الجلسة</label><input name="fs_date" type="date"></div><div class="fld"><label>المطلوب في الجلسة</label><input name="fs_req"></div><div class="fld w2"><label>المستندات المطلوب تحضيرها</label><input name="fs_docs"></div></div></div>`;
 h+=`<div class="bar fbar"><button class="btn">حفظ</button><button type="button" class="btn o" id="cx">إلغاء</button></div></form>`;
-const m=modal(h);if(ent=='cases')m.firstChild.style.maxWidth='700px';m.querySelector('#cx').onclick=()=>m.remove();
+const m=modal(h);if(ent=='cases')m.firstChild.style.maxWidth='700px';if(ent=='clients'&&window.gcAttach)gcAttach(m);m.querySelector('#cx').onclick=()=>m.remove();
 m.querySelector('#ff').onsubmit=ev=>{ev.preventDefault();const fd=new FormData(ev.target);let fs=null;
 sc.f.forEach(([k,,ty])=>{rec[k]=ty=='number'?+fd.get(k)||0:fd.get(k)});
 if(ent=='clients'){const dg=v=>String(v||'').replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/[\s\-]/g,'');rec.nid=dg(rec.nid);rec.phone=dg(rec.phone);rec.phone2=dg(rec.phone2);
@@ -1620,5 +1620,261 @@ window.kbTemplates={open:showList,tafqeet};
 .kbdoc .kr,.kbdoc .kf{font-family:'IBM Plex Sans Arabic',Tajawal,Cairo,sans-serif}
 .kbdoc table.kbt0 table.kbtb,.kbdoc table.kbt0 table.kbtb th,.kbdoc table.kbt0 table.kbtb td{font-family:'Amiri','Aref Ruqaa',serif}
 </style>
+<style id="gcCss">
+/* ===== الربط مع جهات اتصال جوجل ===== */
+.gcw{display:flex;gap:6px;align-items:stretch}
+.gcw input{flex:1;min-width:0}
+.gcb{flex:none;white-space:nowrap;padding:6px 10px;font-size:13px}
+.gcm{max-width:520px}
+.gcacct{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--mu);margin-bottom:10px}
+.gcl{margin-top:8px;max-height:46vh;overflow:auto;border:1px solid var(--bd);border-radius:10px}
+.gcr{display:flex;width:100%;justify-content:space-between;align-items:center;gap:10px;text-align:right;background:none;border:0;border-bottom:1px solid var(--bd);padding:9px 12px;font:inherit;color:var(--tx);cursor:pointer}
+.gcr:last-child{border-bottom:0}
+.gcr:hover,.gcr:focus-visible{background:var(--bg2);outline:0}
+.gcr b{display:block;font-weight:600}
+.gcr small{color:var(--mu)}
+.gcr .gcn{direction:ltr;unicode-bidi:plaintext;font-weight:600;color:var(--g);white-space:nowrap}
+.gcst{font-size:12.5px;color:var(--mu);margin-top:6px}
+.gcerr{color:var(--red);font-size:13px;margin-top:10px;line-height:1.8}
+</style>
+<script id="gcContacts">
+(function(){
+'use strict';
+
+/* ==================== إعداد الربط مع جهات اتصال جوجل ====================
+   ضع هنا الـ Client ID الذي أنشأته من Google Cloud Console
+   (شكله: 1234567890-abcdefg123.apps.googleusercontent.com)
+   هذا المعرّف ليس سرًّا ويمكن أن يظهر في الصفحة. لا تضع Client Secret أبدًا. */
+const GOOGLE_CLIENT_ID='553135013811-67loqnuoqfsm3vnoduhl0fitb56cog51.apps.googleusercontent.com';
+/* ====================================================================== */
+
+const SC_CONTACTS='https://www.googleapis.com/auth/contacts.readonly';
+const SCOPE=SC_CONTACTS+' https://www.googleapis.com/auth/userinfo.email';
+const FLAG='kb_gc_used';
+const LIM=50;
+let tok=null,tokExp=0,contacts=null,acct='',loading=null;
+
+const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const lat=s=>String(s==null?'':s).replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/[۰-۹]/g,c=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(c));
+const normTxt=s=>lat(s).toLowerCase().replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/\s+/g,' ').trim();
+/* تحويل الرقم لصيغة يقبلها النظام: +20 10... → 010... ، وغير المصري يبقى بصيغة دولية */
+function normPhone(v){
+  let s=lat(v).replace(/[\s\-().\u200e\u200f\u202a-\u202e]/g,'');
+  if(s.indexOf('00')===0)s='+'+s.slice(2);
+  if(/^\+?201[0125]\d{8}$/.test(s))return '0'+s.replace(/^\+?20/,'');
+  return s;
+}
+const TYPES={mobile:'جوال',home:'منزل',work:'عمل',workMobile:'جوال العمل',main:'رئيسي',homeFax:'فاكس',workFax:'فاكس',otherFax:'فاكس',pager:'بيجر',googleVoice:'Google Voice',other:'آخر'};
+
+/* ---------- تحميل مكتبة Google Identity Services ---------- */
+function loadGIS(){
+  if(window.google&&google.accounts&&google.accounts.oauth2)return Promise.resolve();
+  return new Promise((ok,no)=>{
+    let s=document.getElementById('gsiJs');
+    if(s&&s.dataset.failed){s.remove();s=null}
+    if(!s){s=document.createElement('script');s.id='gsiJs';s.src='https://accounts.google.com/gsi/client';s.async=true;
+      s.onerror=()=>{s.dataset.failed='1'};document.head.appendChild(s)}
+    s.addEventListener('load',()=>ok());
+    s.addEventListener('error',()=>no(new Error('GISLOAD')));
+  });
+}
+
+/* ---------- الحصول على Access Token (ينتهي بعد ساعة ويُحفظ في الذاكرة فقط) ---------- */
+function token(prompt){
+  if(!GOOGLE_CLIENT_ID||GOOGLE_CLIENT_ID.indexOf('PASTE_')===0)return Promise.reject(new Error('NOID'));
+  return loadGIS().then(()=>new Promise((ok,no)=>{
+    google.accounts.oauth2.initTokenClient({
+      client_id:GOOGLE_CLIENT_ID,
+      scope:SCOPE,
+      callback:r=>{
+        if(r.error)return no(new Error(r.error));
+        if(!google.accounts.oauth2.hasGrantedAllScopes(r,SC_CONTACTS))return no(new Error('NOSCOPE'));
+        tok=r.access_token;
+        tokExp=Date.now()+Math.max(60,(+r.expires_in||3600)-60)*1000;
+        try{localStorage.setItem(FLAG,'1')}catch(e){}
+        ok(tok);
+      },
+      error_callback:e=>no(new Error((e&&e.type)||'popup_error'))
+    }).requestAccessToken({prompt:prompt||''});
+  }));
+}
+const valid=()=>!!tok&&Date.now()<tokExp;
+
+/* ---------- استدعاء Google APIs ---------- */
+async function api(url){
+  const r=await fetch(url,{headers:{Authorization:'Bearer '+tok}});
+  if(r.status===401){tok=null;throw new Error('EXPIRED')}
+  if(!r.ok){
+    let m='';try{m=((await r.json()).error||{}).message||''}catch(e){}
+    const x=new Error(m||('HTTP '+r.status));x.status=r.status;throw x;
+  }
+  return r.json();
+}
+const getAcct=()=>api('https://www.googleapis.com/oauth2/v3/userinfo').then(j=>j.email||'').catch(()=>'');
+
+/* تحميل كل جهات الاتصال التي لها أرقام (صفحات من 1000) ثم البحث محليًا */
+async function loadContacts(){
+  if(contacts)return contacts;
+  if(loading)return loading;
+  loading=(async()=>{
+    const out=[],seen=new Set();let pt='';
+    do{
+      const j=await api('https://people.googleapis.com/v1/people/me/connections?personFields=names,phoneNumbers&pageSize=1000'+(pt?'&pageToken='+encodeURIComponent(pt):''));
+      (j.connections||[]).forEach(p=>{
+        const nm=((p.names||[])[0]||{}).displayName||'';
+        (p.phoneNumbers||[]).forEach(ph=>{
+          if(!ph.value)return;
+          const pn=normPhone(ph.value),key=normTxt(nm)+'|'+pn;
+          if(seen.has(key))return;seen.add(key);
+          out.push({name:nm,p:pn,n:normTxt(nm),d:lat(ph.value).replace(/\D/g,''),tl:TYPES[ph.type]||ph.formattedType||''});
+        });
+      });
+      pt=j.nextPageToken||'';
+    }while(pt);
+    contacts=out;return out;
+  })();
+  try{return await loading}finally{loading=null}
+}
+
+/* ---------- البحث بالاسم أو بالرقم ---------- */
+function search(q){
+  const raw=lat(q).trim();
+  const digits=raw.replace(/\D/g,'');
+  if(!raw||(/^[\d\s+\-()]+$/.test(raw)&&!digits))return{all:true,list:contacts.slice(0,30)};
+  if(/^[\d\s+\-()]+$/.test(raw)){
+    const alts=[digits],m=raw.replace(/[\s\-().]/g,'').match(/^(?:\+|00)20(\d*)$/);
+    if(m&&m[1])alts.push('0'+m[1]); /* +20 111… يطابق 0111… */
+    return{list:contacts.filter(c=>alts.some(x=>c.d.indexOf(x)>-1||c.p.indexOf(x)>-1))};
+  }
+  const t=normTxt(raw).split(' ');
+  return{list:contacts.filter(c=>t.every(w=>c.n.indexOf(w)>-1))};
+}
+
+function errText(e){
+  const c=(e&&e.message)||'';
+  if(c==='NOID')return 'لم يُضبط Client ID بعد. افتح الملف وضع المعرّف في المتغير GOOGLE_CLIENT_ID.';
+  if(c==='GISLOAD')return 'تعذّر تحميل مكتبة جوجل. تحقق من الاتصال بالإنترنت وأعد المحاولة.';
+  if(c==='popup_closed'||c==='popup_failed_to_open')return 'أُغلقت نافذة جوجل قبل إتمام الربط، أو حجبها المتصفح. اسمح بالنوافذ المنبثقة لهذا الموقع ثم أعد المحاولة.';
+  if(c==='access_denied')return 'لم يتم منح الإذن. أعد المحاولة ووافق على عرض جهات الاتصال.';
+  if(c==='NOSCOPE')return 'لم تُحدَّد صلاحية «عرض جهات الاتصال» في شاشة الموافقة. أعد المحاولة وفعّل هذا الخيار.';
+  if(c==='EXPIRED')return 'انتهت صلاحية الاتصال. سجّل الدخول من جديد.';
+  if(e&&e.status===403&&/people api|not been used|disabled/i.test(c))return 'خدمة People API غير مفعّلة في مشروع جوجل. فعّلها من Library ثم أعد المحاولة بعد دقيقة.';
+  if(e&&e.status===403)return 'رفضت جوجل الطلب (403): '+c;
+  if(e instanceof TypeError)return 'تعذّر الاتصال بجوجل. تحقق من الإنترنت.';
+  return 'تعذّر الربط: '+c;
+}
+
+/* ---------- تعبئة الخانة من جهة الاتصال المختارة ---------- */
+function pick(inp,c){
+  if(!c)return;
+  inp.value=c.p;
+  inp.dispatchEvent(new Event('input',{bubbles:true}));
+  if(inp.name==='phone'){ /* الاسم يُملأ فقط إن كان فارغًا */
+    const f=inp.closest('form'),nm=f&&f.querySelector('input[name="name"]');
+    if(nm&&!nm.value.trim()&&c.name){nm.value=c.name;nm.dispatchEvent(new Event('input',{bubbles:true}))}
+  }
+  inp.focus();
+}
+
+/* ---------- نافذة البحث ---------- */
+function openSearch(inp){
+  loadGIS().catch(()=>{}); /* تحميل مسبق حتى لا تُحجب نافذة تسجيل الدخول */
+  const m=document.createElement('div');m.className='modal';
+  m.innerHTML='<div class="mb gcm"><h3>📇 البحث في جهات اتصال جوجل</h3><div data-body></div><div class="bar fbar" style="margin-top:12px"><button type="button" class="btn o" data-a="x">إغلاق</button></div></div>';
+  document.body.appendChild(m);
+  const body=m.querySelector('[data-body]');
+  let shown=[];
+  const used=()=>{try{return localStorage.getItem(FLAG)==='1'}catch(e){return false}};
+
+  /* كتابة البحث لا تُعدّ «بيانات غير محفوظة» في حماية النوافذ الموجودة في النظام */
+  const clean=()=>{m.dataset.dirty=''};
+  m.addEventListener('input',e=>{clean();if(e.target.matches&&e.target.matches('[data-q]'))paint()});
+  m.addEventListener('change',clean);
+  m.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches&&e.target.matches('[data-q]')){e.preventDefault();if(shown.length===1){pick(inp,shown[0]);m.remove()}}});
+  m.addEventListener('mousedown',e=>{if(e.target===m)clean()});
+
+  function showConnect(msg){
+    body.innerHTML='<div class="note">اربط حساب جوجل للبحث في جهات الاتصال. يُطلب إذن <b>قراءة</b> جهات الاتصال فقط، ولا يُحفظ شيء منها في النظام؛ تبقى في ذاكرة الصفحة وحدها.</div>'
+      +'<div class="bar"><button type="button" class="btn" data-a="conn">🔗 '+(used()?'تسجيل الدخول بحساب جوجل':'ربط حساب جوجل')+'</button></div>'
+      +(msg?'<div class="gcerr">'+E(msg)+'</div>':'');
+  }
+  function showSearch(){
+    body.innerHTML='<div class="gcacct"><span>الحساب: <b dir="ltr" data-acct>'+E(acct||'…')+'</b></span>'
+      +'<button type="button" class="btn o s" data-a="sw">تبديل الحساب</button>'
+      +'<button type="button" class="btn o s" data-a="re">↻ تحديث</button>'
+      +'<button type="button" class="btn o s" data-a="off">فصل</button></div>'
+      +'<input type="search" data-q placeholder="ابحث بالاسم أو بالرقم…" autocomplete="off">'
+      +'<div class="gcst" data-st></div><div class="gcl" data-l style="display:none"></div>';
+    body.querySelector('[data-q]').focus();
+  }
+  function paint(){
+    const q=body.querySelector('[data-q]'),st=body.querySelector('[data-st]'),l=body.querySelector('[data-l]');
+    if(!q||!contacts)return;
+    const r=search(q.value);
+    shown=r.list.slice(0,LIM);
+    st.textContent=r.all?('تم تحميل '+contacts.length+' رقم — اكتب اسمًا أو رقمًا للبحث')
+      :!r.list.length?'لا توجد نتائج مطابقة'
+      :r.list.length+' نتيجة'+(r.list.length>LIM?' — يظهر أول '+LIM+'، أضف حروفًا أو أرقامًا لتضييق البحث':'');
+    l.style.display=shown.length?'':'none';
+    l.innerHTML=shown.map((c,i)=>'<button type="button" class="gcr" data-i="'+i+'"><span><b>'+E(c.name||'(بدون اسم)')+'</b>'+(c.tl?'<small>'+E(c.tl)+'</small>':'')+'</span><span class="gcn">'+E(c.p)+'</span></button>').join('');
+  }
+  function fail(e){if(e&&e.message==='EXPIRED')tok=null;showConnect(errText(e))}
+  async function enter(){
+    if(!valid())return showConnect();
+    showSearch();
+    if(!contacts){
+      body.querySelector('[data-st]').textContent='جارٍ تحميل جهات الاتصال…';
+      try{await loadContacts()}catch(e){if(m.isConnected)fail(e);return}
+    }
+    if(!m.isConnected)return;
+    paint();
+    if(!acct)getAcct().then(a=>{acct=a;const b=m.querySelector('[data-acct]');if(b&&a)b.textContent=a});
+  }
+
+  m.addEventListener('click',async ev=>{
+    if(ev.target===m){m.remove();return}
+    const b=ev.target.closest('[data-a],[data-i]');
+    if(!b||!m.contains(b))return;
+    if(b.dataset.i!==undefined){pick(inp,shown[+b.dataset.i]);m.remove();return}
+    const a=b.dataset.a;
+    if(a==='x'){m.remove();return}
+    if(a==='conn'||a==='sw'){
+      try{
+        if(a==='sw'){contacts=null;acct=''}
+        await token(a==='sw'?'select_account':'');
+        if(m.isConnected)await enter();
+      }catch(e){if(m.isConnected)showConnect(errText(e))}
+    }else if(a==='re'){contacts=null;enter()}
+    else if(a==='off'){
+      const t=tok;tok=null;tokExp=0;contacts=null;acct='';
+      try{localStorage.removeItem(FLAG)}catch(e){}
+      try{if(t&&window.google)google.accounts.oauth2.revoke(t,()=>{})}catch(e){}
+      showConnect();
+    }
+  });
+
+  enter();
+}
+
+/* ---------- يُستدعى من openForm عند فتح نموذج عميل (إضافة أو تعديل) ---------- */
+window.gcAttach=function(root){
+  ['phone','phone2'].forEach(n=>{
+    const i=root.querySelector('input[name="'+n+'"]');
+    if(!i||i.dataset.gc)return;
+    i.dataset.gc='1';
+    const w=document.createElement('div');w.className='gcw';
+    i.before(w);w.appendChild(i);
+    const b=document.createElement('button');
+    b.type='button';b.className='btn o gcb';b.textContent='📇 جوجل';
+    b.title='بحث في جهات اتصال جوجل (بالاسم أو بالرقم)';
+    b.setAttribute('aria-label','بحث في جهات اتصال جوجل');
+    b.addEventListener('pointerenter',()=>loadGIS().catch(()=>{}));
+    b.onclick=()=>openSearch(i);
+    w.appendChild(b);
+  });
+};
+})();
+</script>
+
 </body>
 </html>
