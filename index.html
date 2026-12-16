@@ -5,6 +5,14 @@
 <title>KARAM EL BARBARY | LEGAL OFFICE PRO</title>
 <meta name="claude:search" content="نظام إدارة مكتب محاماة بالعربية (RTL) للعملاء والقضايا والجلسات والمهام (مكتبية وإدارية) والحسابات والأقساط وإيصالات القبض المتسلسلة ورول الجلسات المطبوع والتقويم، بتصميم أخضر داكن وذهبي هادئ على خلفية بيضاء. تُحفظ بياناتها في قاعدة بيانات سحابية بعد تسجيل الدخول، وفيها بحث شامل وتذكيرات واتساب.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0B3B2E">
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Legal Office Pro">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Tajawal:wght@400;500;700&family=Katibeh&family=Aref+Ruqaa:wght@400;700&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
@@ -146,6 +154,9 @@ a.btn{text-decoration:none;display:inline-block}a.btn[aria-disabled=true]{opacit
 .mic:hover{background:#FBF8EE}.mic.on{background:#B42318;border-color:#B42318;color:#fff;animation:micp 1s infinite}
 @keyframes micp{50%{opacity:.65}}@media(prefers-reduced-motion:reduce){.mic.on{animation:none}}
 </style>
+<script>
+if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}
+</script>
 </head>
 <body>
 <div id="st"></div><div id="app"><aside id="side"><div class="logo"><b>⚖ مكتب كرم البربري</b><small>KARAM EL BARBARY | LEGAL OFFICE PRO</small></div><nav id="nav"></nav><div style="padding:10px"><button class="btn o s" style="width:100%;color:#fff" onclick="logout()">تسجيل الخروج</button></div></aside><div id="sbBack" onclick="closeSide()"></div><div id="mw"><div id="gsb"><div class="gsrow"><button type="button" class="btn s mnav" id="mnavBtn" onclick="document.getElementById('side').classList.toggle('open')" aria-label="القائمة">☰</button><button type="button" class="btn o" id="backBtn" onclick="goBack()">‹ رجوع</button><div id="gsi"><i>🔍</i><input id="gs" type="search" autocomplete="off" placeholder="بحث شامل: اسم الموكل أو الخصم أو رقم القضية أو المحكمة / الدائرة…  ( / )"><div id="gsr"></div></div></div></div><main id="main"></main></div></div>

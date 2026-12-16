@@ -1,0 +1,19 @@
+{
+  "name": "Karam El Barbary | Legal Office Pro",
+  "short_name": "Legal Office Pro",
+  "description": "نظام إدارة مكتب كرم البربري للمحاماة",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./index.html",
+  "scope": "./",
+  "id": "./index.html",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#1b2a28",
+  "theme_color": "#0B3B2E",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
