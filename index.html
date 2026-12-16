@@ -14,7 +14,8 @@
 <meta name="apple-mobile-web-app-title" content="Legal Office Pro">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Tajawal:wght@400;500;700&family=Katibeh&family=Aref+Ruqaa:wght@400;700&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
-<style>
+<style id="kbAllCss">
+/* ==== base ==== */
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
 --bg:#FCFDFC;--bg2:#F6F9F7;--card:#FFFFFF;--tx:#0F172A;--mu:#334155;--g:#0B3B2E;--g2:#14532D;--pb:#0B3B2E;--gold:#B8860B;--gt:#8A6508;--bd:#DCE4DE;--red:#B42318;--side:#0B3B2E;--sidetx:#E8F0EC}
 
@@ -153,11 +154,7 @@ a.btn{text-decoration:none;display:inline-block}a.btn[aria-disabled=true]{opacit
 .mic{background:#fff;border:1px solid #B8860B;color:#0B3B2E;border-radius:20px;padding:1px 11px;margin-bottom:3px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;white-space:nowrap}
 .mic:hover{background:#FBF8EE}.mic.on{background:#B42318;border-color:#B42318;color:#fff;animation:micp 1s infinite}
 @keyframes micp{50%{opacity:.65}}@media(prefers-reduced-motion:reduce){.mic.on{animation:none}}
-</style>
-<script>
-if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}
-</script>
-<style id="mobFix">
+/* ==== mobFix ==== */
 /* ===== إصلاح الموبايل فقط (حتى 800px) — لا يؤثر على الكمبيوتر ===== */
 .sclose{display:none}
 @media(max-width:800px){
@@ -202,7 +199,168 @@ td{overflow-wrap:anywhere}
 .fbar{bottom:-20px}
 .bars{max-width:100%;overflow:hidden}
 }
+/* ==== kbTplCss ==== */
+#tplPrint{display:none}
+.kbt{align-items:flex-start;overflow:auto}
+.kbtm{max-width:1120px!important;margin:auto}
+.kbt-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.kbt-top h3{margin:0;font-size:19px}
+.kbt-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:10px}
+.kbt-card{background:#fff;border:1px solid #DCE4DE;border-top:2px solid #B8860B;border-radius:12px;padding:14px;text-align:right;cursor:pointer;font:inherit;color:#0F172A;transition:border-color .15s,background .15s,transform .05s}
+.kbt-card:hover{border-color:#B8860B;background:#FBF8EE}.kbt-card:active{transform:translateY(1px)}
+.kbt-card b{display:block;font-family:Cairo,'IBM Plex Sans Arabic',sans-serif;font-size:17px;font-weight:800;color:#0B3B2E;margin:6px 0 4px}
+.kbt-card span{font-size:13px;font-weight:500;color:#334155}
+.kbt-grid{display:grid;grid-template-columns:minmax(300px,380px) 1fr;gap:14px;align-items:start}
+.kbt-form{max-height:72vh;overflow:auto;padding-left:4px}
+.kbt-form label{display:block;margin:9px 0 3px;font-size:13px;font-weight:700;color:#0B3B2E}
+.kbt-taf{margin-top:6px;padding:6px 10px;background:#F6F9F7;border-right:3px solid #B8860B;border-radius:6px;font-size:13px;font-weight:600;color:#0F172A}
+.kbt-note{font-size:12.5px;color:#334155;font-weight:500;margin:12px 0 0}
+.kbt-prev{background:#E9EEEA;padding:10px;border-radius:10px;max-height:72vh;overflow:auto}
+.kbsheet{background:#fff;padding:20px 22px;box-shadow:0 1px 4px #0f172a22;min-height:420px}
+@media(max-width:900px){.kbt-grid{grid-template-columns:1fr}.kbt-form,.kbt-prev{max-height:none}}
+.kbdoc{font-family:'IBM Plex Sans Arabic',Tajawal,Cairo,sans-serif;color:#0F172A;direction:rtl;line-height:1.9;font-size:13px;text-align:right}
+.kbdoc table.kbt0{width:100%;border-collapse:collapse;border:0}
+.kbdoc table.kbt0 td{padding:0!important;border:0!important;background:transparent!important;font-weight:400!important;color:#0F172A!important;vertical-align:top}
+.kbdoc .kh{text-align:center;padding-bottom:6px}
+.kbdoc .kn{font-family:Cairo,'IBM Plex Sans Arabic',sans-serif;font-weight:800;font-size:1.5em;color:#0B3B2E;line-height:1.5}
+.kbdoc .kr{font-weight:600;font-size:.92em;color:#0F172A;line-height:1.6}
+.kbdoc .kline{height:0;border-top:2px solid #B8860B;border-bottom:1px solid #B8860B;padding-top:2px;margin:8px 0}
+.kbdoc .kf{text-align:center;font-size:.88em;font-weight:500;line-height:1.7;padding-top:2px}
+.kbdoc .kdate{text-align:left;font-weight:600;font-size:.95em}
+.kbdoc h2.kt{font-family:Cairo,'IBM Plex Sans Arabic',sans-serif;text-align:center;font-weight:800;font-size:1.45em;color:#0B3B2E;margin:8px 0 10px;text-decoration:underline;text-decoration-color:#B8860B;text-underline-offset:6px}
+.kbdoc h3{font-family:Cairo,'IBM Plex Sans Arabic',sans-serif;font-size:1.05em;font-weight:700;color:#0B3B2E;margin:12px 0 2px}
+.kbdoc p{margin:4px 0;color:#0F172A;font-weight:400}.kbdoc b{font-weight:700}
+.kbdoc ol{margin:2px 0;padding-inline-start:26px}.kbdoc li{margin:2px 0}
+.kbdoc .kre{display:grid;grid-template-columns:minmax(110px,26%) 1fr;margin-top:6px}
+.kbdoc .kmar{border-left:1.5px solid #0B3B2E;padding-left:8px;font-weight:600;font-size:.92em;line-height:1.8}
+.kbdoc .kbody{padding-right:14px}
+.kbdoc .kdocs{list-style:decimal;margin:6px 0}.kbdoc .kdocs li{border-bottom:1px dotted #94A3B8;padding:2px 0}
+.kbdoc .kinfo{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:4px 16px;border:1px solid #CBD5CF;border-right:3px solid #B8860B;padding:8px 12px;margin:8px 0}
+.kbdoc .ksig{display:flex;justify-content:space-around;gap:20px;margin-top:34px;text-align:center;page-break-inside:avoid}
+.kbdoc .ksig>div{flex:1}.kbdoc .sl{height:46px;border-bottom:1px solid #0F172A;margin:6px 14px 4px}.kbdoc .ksig small{font-size:.85em;font-weight:500}
+@media print{
+body.tpl-printing>*:not(#tplPrint){display:none!important}
+body.tpl-printing{background:#fff!important}
+body.tpl-printing::before{display:none!important}
+body.tpl-printing #tplPrint{display:block!important}
+.kbdoc thead{display:table-header-group}.kbdoc tfoot{display:table-footer-group}
+.kbdoc h3,.kbdoc .ksig{page-break-inside:avoid}
+}
+/* ==== kbV2 ==== */
+#gsb .gsrow{display:flex;gap:8px;align-items:center;max-width:1200px;margin:auto}
+#gsb #gsi{flex:1;min-width:0;max-width:none;margin:0}
+#backBtn{flex-shrink:0;border-radius:12px;padding:9px 14px;white-space:nowrap}#backBtn:disabled{opacity:.4;cursor:default}
+#mnavBtn{flex-shrink:0;border-radius:12px;padding:9px 12px}
+#micbar{position:fixed;bottom:18px;inset-inline:0;margin:auto;width:max-content;max-width:92vw;background:#B42318;color:#fff;padding:8px 14px;border-radius:30px;z-index:60;display:none;gap:12px;align-items:center;font-weight:700;box-shadow:0 6px 20px #0f172a55}
+#micbar button{background:#fff;color:#B42318;border:0;border-radius:20px;padding:3px 12px;font:inherit;font-weight:700;cursor:pointer}
+.sg{display:grid;grid-template-columns:1fr 1fr;column-gap:14px}.sg .w2{grid-column:1/-1}
+.sg label{display:block;margin:8px 0 3px;font-size:13px;font-weight:600;color:#334155}.sg label.tg{display:inline-flex;margin:6px 0;margin-inline-start:0}
+.sg small{color:#475569;font-size:12.5px;display:block;margin-top:3px}
+.setbar{position:sticky;bottom:0;z-index:5;background:#FCFDFC;border:1px solid #C59B27;border-radius:12px;padding:10px 14px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;box-shadow:0 -4px 14px #0f172a1a;margin-top:10px}
+.fsamp{font-family:var(--kbtf,'Katibeh','Aref Ruqaa',serif);font-size:32px;text-align:center;padding:10px;border:1px dashed #C59B27;border-radius:10px;background:#FBF8EE;color:#0B3B2E}
+details.dt{margin:10px 0}details.dt summary{cursor:pointer;font-weight:700;color:#0B3B2E}
+@media(max-width:600px){.sg{grid-template-columns:1fr}}
+.kbt-chk{display:flex!important;gap:6px;align-items:center}.kbt-chk input{width:auto}
+.kbt-row{display:flex;gap:4px;margin-bottom:5px;align-items:center;flex-wrap:wrap}
+.kbt-row input[type=checkbox]{width:auto}.kbt-row input[type=date]{width:136px}.kbt-row input[type=number]{width:92px}.kbt-row input:not([type]){flex:1;min-width:110px}
+.kbt-form .fsb input{margin-bottom:2px}
+.kbdoc .klogo{display:block;margin:0 auto 4px;max-height:18mm;max-width:60mm}.kbdoc .khimg{display:block;margin:0 auto;max-width:100%;max-height:40mm}
+.kbdoc.kbc h2.kt,.kbdoc.kball h2.kt,.kbdoc.kbc .kn{font-family:var(--kbtf,'Katibeh'),'Aref Ruqaa','Amiri',serif;font-weight:400}
+.kbdoc.kbc h2.kt,.kbdoc.kball h2.kt{font-size:2.3em;line-height:1.35;margin:4px 0 8px}
+.kbdoc.kbc .kn{font-size:1.9em;line-height:1.4}
+.kbdoc.kbc{line-height:1.65}.kbdoc.kbc p{margin:3px 0}.kbdoc.kbc h3{margin:8px 0 1px}.kbdoc.kbc li{margin:1px 0}.kbdoc.kbc .ksig{margin-top:22px}
+.kbdoc table.kbt0 table.kbtb{width:100%;border-collapse:collapse;margin:4px 0;font-size:.95em}
+.kbdoc table.kbt0 table.kbtb th{border:1px solid #94A3B8;background:#E6EFE9;padding:3px 6px;text-align:right;font-weight:700;color:#0B3B2E}
+.kbdoc table.kbt0 table.kbtb td{border:1px solid #94A3B8!important;padding:3px 6px!important;background:#fff!important;font-weight:400!important;text-align:right}
+.kbdoc table.kbt0 table.kbtb td.nm2{text-align:left;white-space:nowrap}
+.kbdoc .kbsm{font-size:.88em;color:#334155}
+.kbdoc ol.ktl{margin:2px 0;padding-inline-start:24px}
+@media print{#tplPrint .kbdoc p{margin:2px 0}#tplPrint .kbdoc h3{margin:7px 0 1px}#tplPrint .kbdoc.kbc .ksig{margin-top:18px}#tplPrint .kbdoc tr{page-break-inside:avoid}#micbar{display:none!important}}
+/* ==== kbV3 ==== */
+/* طباعة نظيفة بلا قصّ + عرض أفضل على الجوال */
+.kbdoc table.kbt0{width:100%;table-layout:fixed}
+.kbdoc table.kbt0>tbody>tr>td{overflow-wrap:anywhere}
+.kbdoc table.kbt0 table.kbtb{table-layout:fixed;word-break:break-word;overflow-wrap:anywhere}
+.kbdoc table.kbt0 table.kbtb thead{display:table-header-group}
+.kbdoc table.kbt0 table.kbtb tr{page-break-inside:avoid;break-inside:avoid}
+.kbdoc h2.kt,.kbdoc h3{page-break-after:avoid;break-after:avoid}
+.kbdoc table.kbt0 table.kbtb tr.grp td{background:#F3EAD0!important;font-weight:700!important;color:#0B3B2E}
+.kbdoc table.kbt0 table.kroll td.res{height:15mm;min-width:20mm}
+.kbdoc .chk{display:inline-block;width:4mm;height:4mm;border:1px solid #0F172A;vertical-align:middle;margin-inline-end:3px}
+.kbsheet{overflow-x:auto}
+@media print{
+#tplPrint .kbdoc{overflow:visible!important;width:100%}
+#tplPrint .kbdoc table.kbt0 table.kbtb{font-size:.9em;width:100%}
+#tplPrint .kbdoc table.kbt0 table.kroll td{padding:3px 5px!important}
+}
+@media(max-width:700px){
+.kbtm{padding:10px!important}
+.kbt-top h3{font-size:16px}
+.kbt-top .bar{width:100%}.kbt-top .bar .btn{flex:1}
+.kbsheet{padding:10px 8px}.kbsheet .kbdoc{min-width:620px}
+.kbt-row{flex-direction:column;align-items:stretch}.kbt-row input[type=date],.kbt-row input[type=number]{width:100%}
+.tabs{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}.tab{white-space:nowrap;flex:0 0 auto}
+.top{flex-direction:column;align-items:stretch}.top .bar{width:100%}
+.mb{max-width:96vw!important}
+td .act{flex-wrap:wrap}
+}
+/* ==== kbV4 ==== */
+/* خط المطبوعات: النص والعناوين الفرعية بخط أميري (العناوين الرئيسية والترويسة بلا تغيير) */
+.kbdoc{font-family:'Amiri','Aref Ruqaa',serif}
+.kbdoc h3{font-family:'Amiri','Aref Ruqaa',serif;font-size:1.22em;font-weight:700}
+.kbdoc .kr,.kbdoc .kf{font-family:'IBM Plex Sans Arabic',Tajawal,Cairo,sans-serif}
+.kbdoc table.kbt0 table.kbtb,.kbdoc table.kbt0 table.kbtb th,.kbdoc table.kbt0 table.kbtb td{font-family:'Amiri','Aref Ruqaa',serif}
+/* ==== gcCss ==== */
+/* ===== الربط مع جهات اتصال جوجل ===== */
+.gcw{display:flex;gap:6px;align-items:stretch}
+.gcw input{flex:1;min-width:0}
+.gcb{flex:none;white-space:nowrap;padding:6px 10px;font-size:13px}
+.gcm{max-width:520px}
+.gcacct{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--mu);margin-bottom:10px}
+.gcl{margin-top:8px;max-height:46vh;overflow:auto;border:1px solid var(--bd);border-radius:10px}
+.gcr{display:flex;width:100%;justify-content:space-between;align-items:center;gap:10px;text-align:right;background:none;border:0;border-bottom:1px solid var(--bd);padding:9px 12px;font:inherit;color:var(--tx);cursor:pointer}
+.gcr:last-child{border-bottom:0}
+.gcr:hover,.gcr:focus-visible{background:var(--bg2);outline:0}
+.gcr b{display:block;font-weight:600}
+.gcr small{color:var(--mu)}
+.gcr .gcn{direction:ltr;unicode-bidi:plaintext;font-weight:600;color:var(--g);white-space:nowrap}
+.gcst{font-size:12.5px;color:var(--mu);margin-top:6px}
+.gcerr{color:var(--red);font-size:13px;margin-top:10px;line-height:1.8}
+/* ==== cbxCss ==== */
+/* ===== اختيار العميل بأسلوب Notion ===== */
+.cbw{display:flex;gap:6px;align-items:stretch}
+.cbx{position:relative;flex:1;min-width:0}
+.cbl{position:absolute;inset-inline:0;top:calc(100% + 4px);z-index:6;background:#FFFEFA;border:1px solid #cfd8d3;border-top:2px solid #B8860B;border-radius:10px;box-shadow:0 10px 26px #0f172a33;max-height:240px;overflow:auto}
+.cbl[hidden]{display:none}
+.cbo{display:flex;width:100%;justify-content:space-between;align-items:center;gap:10px;text-align:right;background:none;border:0;border-bottom:1px solid #E6ECE8;padding:9px 12px;font:inherit;color:#0F172A;cursor:pointer}
+.cbo b{font-weight:600}.cbo small{color:#334155;white-space:nowrap}
+.cbo.on,.cbo:hover{background:#F1F6F3}
+.cbe{padding:10px 12px;color:#334155;font-size:13px}
+.cba{position:sticky;bottom:0;display:block;width:100%;text-align:right;background:#F6EFD8;border:0;border-top:1px solid #C59B27;padding:10px 12px;font:inherit;font-weight:700;color:#0B3B2E;cursor:pointer}
+.cba.on,.cba:hover{background:#EFE2B4}
+/* ==== kbMobTbl: منع تقطيع الكلمات حرفًا حرفًا في جداول الجوال ==== */
+main .tw td,main .tw th{overflow-wrap:normal;word-break:normal}
+main .tw td a,main .tw th a{overflow-wrap:normal;word-break:normal}
+main .tw .btn,main .tw .badge,main .tw button{white-space:nowrap}
+main .tw th{white-space:nowrap}
+/* ==== kbCards: بطاقات بدل الجداول على الجوال (شاشة فقط) ==== */
+@media screen and (max-width:700px){
+main .tw{overflow-x:visible}
+table.kbcard,table.kbcard tbody{display:block;width:100%}
+table.kbcard thead{display:none}
+table.kbcard tr{display:block;background:var(--card,#fff);border:1px solid #DCE4DE;border-radius:12px;padding:6px 12px;margin:0 0 10px;box-shadow:0 1px 3px #0f172a14}
+table.kbcard tr:active{background:#F1F6F3}
+table.kbcard td{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;border:0!important;padding:6px 0!important;min-width:0;overflow-wrap:anywhere;word-break:normal;white-space:normal}
+table.kbcard td::before{content:attr(data-label);flex:none;font-weight:700;color:#0B3B2E;white-space:nowrap}
+table.kbcard td[data-label=""]{display:block}
+table.kbcard td[data-label=""]::before{display:none}
+table.kbcard td:empty{display:none}
+table.kbcard td[colspan]{display:block;text-align:center}
+}
 </style>
+<script>
+if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}
+</script>
 </head>
 <body>
 <div id="st"></div><div id="app"><aside id="side"><button type="button" class="sclose" id="sclose" aria-label="إغلاق القائمة" onclick="closeSide()">✕</button><div class="logo"><b>⚖ مكتب كرم البربري</b><small>KARAM EL BARBARY | LEGAL OFFICE PRO</small></div><nav id="nav"></nav><div style="padding:10px"><button class="btn o s" style="width:100%;color:#fff" onclick="logout()">تسجيل الخروج</button></div></aside><div id="sbBack" onclick="closeSide()"></div><div id="mw"><div id="gsb"><div class="gsrow"><button type="button" class="btn s mnav" id="mnavBtn" onclick="document.getElementById('side').classList.toggle('open')" aria-label="القائمة">☰</button><button type="button" class="btn o" id="backBtn" onclick="goBack()">‹ رجوع</button><div id="gsi"><i>🔍</i><input id="gs" type="search" autocomplete="off" placeholder="بحث شامل: اسم الموكل أو الخصم أو رقم القضية أو المحكمة / الدائرة…  ( / )"><div id="gsr"></div></div></div></div><main id="main"></main></div></div>
@@ -210,7 +368,7 @@ td{overflow-wrap:anywhere}
 <script>
 const uid=()=>Math.random().toString(36).slice(2,9);
 const d=n=>{const x=new Date();x.setDate(x.getDate()+n);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
-const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=n=>'<span class="m">'+Number(n||0).toLocaleString('ar-EG')+' ج.م</span>';
 const TYPES=['مدني','جنائي','جنح','أسرة وأحوال شخصية','تجاري','عمالي','إداري','مجلس الدولة','تعويضات','ميراث','أخرى'];
 const ST=['متداولة','مؤجلة','محجوزة للحكم','عرض','منتهية'];
@@ -231,9 +389,6 @@ const CLAUSES_DEF=[
 ].join('\n');
 const WA_DEF={
   remind:'السيد/ة {client}،\nتحية طيبة من {office}.\nنذكّركم بموعد جلسة {day} {date} في القضية {ref} أمام {where}.[[\nالمطلوب في الجلسة: {req}]]\nنرجو التواجد في الموعد المحدد.',
-  taskRemind:'السيد/ة {client}،\nتحية طيبة من {office}.\nنفيدكم بأنه مقرر تنفيذ الإجراء التالي في القضية {ref}: {task}.[[\nالموعد المقرر: {taskdate}.]][[\nملاحظات: {notes}]]',
-  taskDone:'السيد/ة {client}،\nتحية طيبة من {office}.\nنفيدكم بأنه تم إتمام الإجراء التالي في القضية {ref}: {task}.[[\nتاريخ الإنجاز: {donedate}.]][[\nملاحظات: {notes}]]',
-  taskUpd:'السيد/ة {client}،\nتحية طيبة من {office}.\nنفيدكم بأنه طرأ تحديث/تأجيل على الإجراء التالي في القضية {ref}: {task}.[[\nالموعد السابق: {olddate}.]][[\nالموعد الجديد: {newdate}.]][[\nالسبب: {why}]]',
   postpone:'السيد/ة {client}،\nتحية طيبة من {office}.\nنفيدكم بأنه تم تأجيل جلسة {olddate} في القضية {ref} أمام {where}.\nموعد الجلسة الجديدة: {newdate}.\nنرجو التواجد في الموعد المحدد.',
   postponeNo:'السيد/ة {client}،\nتحية طيبة من {office}.\nنفيدكم بأنه تم تأجيل جلسة {olddate} في القضية {ref} أمام {where}.\nسنوافيكم بموعد الجلسة الجديدة فور تحديده.',
   decision:'السيد/ة {client}،\nتحية طيبة من {office}.\nنفيدكم بأنه تم حضور جلسة {date} في القضية {ref}.\nقرار المحكمة: {decision}[[ – {details}]].[[\nموعد الجلسة الجديدة: {newdate}.]][[\nالمطلوب قبل الجلسة القادمة: {todo}]]'
@@ -309,7 +464,7 @@ const soonT=()=>openT().filter(t=>t.due>today&&t.due<=d(+CFG.ses.dueDays||0));
 const dayDiff=x=>Math.round((new Date(x+'T00:00')-new Date(today+'T00:00'))/864e5);
 const dueBadge=t=>t.due<today?'<span class="badge x">متأخرة '+(-dayDiff(t.due))+' يوم</span>':t.due==today?'<span class="badge w">اليوم</span>':'<span class="badge">بعد '+dayDiff(t.due)+' يوم</span>';
 function dueCard(){const a=[...dueT(),...soonT()].sort((x,y)=>x.due>y.due?1:x.due<y.due?-1:0);
-return `<div class="card al"><h3>✔ المهام المستحقة <span class="cnt">${a.length}</span></h3>${tbl(['المهمة','العميل','الاستحقاق',''],a.slice(0,8).map(t=>`<tr class="k" onclick="go('tasks','due')"><td>${isAdm(t)?`<b>${admNo(t)}</b> `:''}${esc(t.title)}<br>${catTag(t)}</td><td>${esc(cl(t.client))}</td><td>${t.due}<br>${dueBadge(t)}</td><td onclick="event.stopPropagation()"><div class="act"><button class="btn s" onclick="doneT('${t.id}')">إنجاز</button><button class="btn o s" onclick="openForm('tasks',S.tasks.find(x=>x.id=='${t.id}'))">تعديل</button><button class="btn o s" onclick="postponeT('${t.id}')">تأجيل</button><button class="btn o s" onclick="waTask('${t.id}')">إرسال</button></div></td></tr>`))}${a.length>8?`<p style="margin:8px 0 0"><a href="#" onclick="go('tasks','due');return false">عرض كل المهام المستحقة (${a.length}) ›</a></p>`:''}<p style="color:var(--mu);font-size:12.5px;margin:8px 0 0">تشمل المتأخرة ومهام اليوم والمهام المستحقة خلال ${+CFG.ses.dueDays||0} أيام قادمة (تُضبط من الإعدادات).</p></div>`}
+return `<div class="card al"><h3>✔ المهام المستحقة <span class="cnt">${a.length}</span></h3>${tbl(['المهمة','العميل','الاستحقاق',''],a.slice(0,8).map(t=>`<tr class="k" onclick="go('tasks','due')"><td>${isAdm(t)?`<b>${admNo(t)}</b> `:''}${esc(t.title)}<br>${catTag(t)}</td><td>${esc(cl(t.client))}</td><td>${esc(t.due)}<br>${dueBadge(t)}</td><td onclick="event.stopPropagation()"><div class="act"><button class="btn s" onclick="doneT('${t.id}')">إنجاز</button><button class="btn o s" onclick="openForm('tasks',S.tasks.find(x=>x.id=='${t.id}'))">تعديل</button><button class="btn o s" onclick="postponeT('${t.id}')">تأجيل</button></div></td></tr>`))}${a.length>8?`<p style="margin:8px 0 0"><a href="#" onclick="go('tasks','due');return false">عرض كل المهام المستحقة (${a.length}) ›</a></p>`:''}<p style="color:var(--mu);font-size:12.5px;margin:8px 0 0">تشمل المتأخرة ومهام اليوم والمهام المستحقة خلال ${+CFG.ses.dueDays||0} أيام قادمة (تُضبط من الإعدادات).</p></div>`}
 
 /* ===== تصنيف المهام: مكتبية / إدارية (الحقول الإضافية cat/type/seq/hist تُحفظ داخل عمود data الموجود، دون تعديل القاعدة) ===== */
 const TTYPES={'مكتبية':['إعداد صحيفة دعوى','إعداد استئناف','إعداد مذكرة','طعن بالنقض','صياغة عقد','إعداد إنذار','مراجعة ملف','أخرى'],'إدارية':['استخراج صورة رسمية من حكم','تنفيذ تصريح','استخراج شهادة من الجدول','استخراج محضر','إعلان','سحب ملف','سداد رسوم','أخرى']};
@@ -403,7 +558,7 @@ document.addEventListener('keydown',e=>{
   e.preventDefault();colToggle(h)
 });
 function taskLogCard(k){const a=S.tasks.filter(t=>t.caseId==k.id).sort((x,y)=>(x.status=='منجزة')-(y.status=='منجزة')||(x.due>y.due?1:x.due<y.due?-1:0)),op=a.filter(t=>t.status!='منجزة').length;
-return `<div class="card"><h3>✔ سجل المهمات <span class="cnt">${op}</span> <span class="bar" style="display:inline-flex;margin-inline-start:8px"><button class="btn s" onclick="caseTask('${k.id}','مكتبية')">+ مكتبية</button><button class="btn gd s" onclick="caseTask('${k.id}','إدارية')">+ إدارية</button></span></h3>${tbl(['المهمة','النوع','الاستحقاق','الحالة',''],a.map(t=>`<tr><td>${isAdm(t)?`<b>${admNo(t)}</b> `:''}${esc(t.title)}${t.notes?`<br><small style="color:var(--mu)">${esc(t.notes)}</small>`:''}</td><td>${catTag(t)}${t.type?`<br><small>${esc(t.type)}</small>`:''}</td><td>${t.due}${t.status!='منجزة'?'<br>'+dueBadge(t):''}${(t.hist||[]).length?`<br><small style="color:var(--mu)">أُجّلت ${t.hist.length} مرة</small>`:''}</td><td>${badge(t.status)}</td><td><div class="act">${t.status!='منجزة'?`<button class="btn s" onclick="doneT('${t.id}')">${isAdm(t)?'تم التنفيذ':'إنجاز'}</button><button class="btn o s" onclick="postponeT('${t.id}')">تأجيل</button>`:''}<button class="btn o s" onclick="waTask('${t.id}')">إرسال</button><button class="btn o s" onclick="openForm('tasks',S.tasks.find(x=>x.id=='${t.id}'))">تعديل</button></div></td></tr>`))}</div>`}
+return `<div class="card"><h3>✔ سجل المهمات <span class="cnt">${op}</span> <span class="bar" style="display:inline-flex;margin-inline-start:8px"><button class="btn s" onclick="caseTask('${k.id}','مكتبية')">+ مكتبية</button><button class="btn gd s" onclick="caseTask('${k.id}','إدارية')">+ إدارية</button></span></h3>${tbl(['المهمة','النوع','الاستحقاق','الحالة',''],a.map(t=>`<tr><td>${isAdm(t)?`<b>${admNo(t)}</b> `:''}${esc(t.title)}${t.notes?`<br><small style="color:var(--mu)">${esc(t.notes)}</small>`:''}</td><td>${catTag(t)}${t.type?`<br><small>${esc(t.type)}</small>`:''}</td><td>${esc(t.due)}${t.status!='منجزة'?'<br>'+dueBadge(t):''}${(t.hist||[]).length?`<br><small style="color:var(--mu)">أُجّلت ${t.hist.length} مرة</small>`:''}</td><td>${badge(t.status)}</td><td><div class="act">${t.status!='منجزة'?`<button class="btn s" onclick="doneT('${t.id}')">${isAdm(t)?'تم التنفيذ':'إنجاز'}</button><button class="btn o s" onclick="postponeT('${t.id}')">تأجيل</button>`:''}<button class="btn o s" onclick="openForm('tasks',S.tasks.find(x=>x.id=='${t.id}'))">تعديل</button></div></td></tr>`))}</div>`}
 function postponeT(id){const t=S.tasks.find(x=>x.id==id);if(!t)return;const base=t.due<today?today:t.due;
 const m=modal(`<h3>تأجيل / تعديل موعد المهمة</h3><p><b>${esc(t.title)}</b><br>الموعد الحالي: ${esc(t.due)}</p><div class="ffg"><div class="fld"><label>الموعد الجديد *</label><input type="date" id="pt1" value="${addDays(base,1)}"></div><div class="fld"><label>سبب التأجيل (اختياري)</label><input id="pt2"></div></div><div class="bar" style="margin:8px 0">${[1,2,3,7].map(n=>`<button type="button" class="btn o s" data-n="${n}">+${n} يوم</button>`).join('')}</div><p style="color:var(--mu);font-size:13px">يتحدّث التنبيه المرتبط بالمهمة تلقائيًا بحسب الموعد الجديد.</p><div class="bar fbar"><button class="btn" id="ptok">حفظ الموعد الجديد</button><button class="btn o" id="ptx">إلغاء</button></div>`);
 const g=s=>m.querySelector(s);g('#ptx').onclick=()=>m.remove();
@@ -414,7 +569,7 @@ if(k&&isAdm(t)){k.timeline=k.timeline||[];k.timeline.push({t:today,x:'تأجيل
 t.due=nd;save();m.remove();render()}}
 function admAlertCard(force){const a=admTom();if(!a.length)return '';
 if(!force&&!alertsOn())return `<div class="note">لديك ${a.length} عمل إداري مستحق غدًا. يظهر تنبيه التذكير الساعة ${hourLabel()}، أو افتح <a href="#" onclick="go('alerts');return false">صفحة التنبيهات</a> الآن.</div>`;
-return `<div class="card al"><h3>🚶 تنبيه: أعمال إدارية مستحقة غدًا (${a.length})</h3>${tbl(['م','الإجراء','القضية / الموكل','الاستحقاق',''],a.sort((x,y)=>(+x.seq||0)-(+y.seq||0)).map(t=>{const i=admInfo(t);return `<tr><td>${admNo(t)}</td><td>${esc(t.title)}</td><td class="k" onclick="go('case:${t.caseId}')">${esc(cs(t.caseId))}<br>${esc(i.cl)}</td><td>${t.due}</td><td><div class="act"><button class="btn s" onclick="doneT('${t.id}')">تم التنفيذ</button><button class="btn o s" onclick="postponeT('${t.id}')">تأجيل</button><button class="btn o s" onclick="waTask('${t.id}')">إرسال</button></div></td></tr>`}))}</div>`}
+return `<div class="card al"><h3>🚶 تنبيه: أعمال إدارية مستحقة غدًا (${a.length})</h3>${tbl(['م','الإجراء','القضية / الموكل','الاستحقاق',''],a.sort((x,y)=>(+x.seq||0)-(+y.seq||0)).map(t=>{const i=admInfo(t);return `<tr><td>${admNo(t)}</td><td>${esc(t.title)}</td><td class="k" onclick="go('case:${t.caseId}')">${esc(cs(t.caseId))}<br>${esc(i.cl)}</td><td>${esc(t.due)}</td><td><div class="act"><button class="btn s" onclick="doneT('${t.id}')">تم التنفيذ</button><button class="btn o s" onclick="postponeT('${t.id}')">تأجيل</button></div></td></tr>`}))}</div>`}
 function tickAdm(){if(!ready||!alertsOn())return;const a=admTom();if(!a.length)return;
 const sg=a.map(x=>x.id+x.due).sort().join('|');let h=0;for(let i=0;i<sg.length;i++)h=(h*31+sg.charCodeAt(i))|0;
 const key='kb_ad_'+today+'_'+h;let seen=null;try{seen=localStorage.getItem(key)}catch(e){}if(seen)return;try{localStorage.setItem(key,'1')}catch(e){}
@@ -448,13 +603,13 @@ const typesList=()=>String(CD.ses.types||'').split('\n').map(x=>x.trim()).filter
 const SEC={
 office:()=>sf('office.name','اسم المكتب (الترويسة)')+sf('office.full','اسم المكتب الرسمي (واتساب والإيصالات)')+sf('ses.lawyer','اسم المحامي (العقود والقضايا الجديدة)')+sf('office.city','المدينة')+sf('office.role','الصفة والمؤهلات (تحت اسم المكتب في الترويسة)','area',{rows:2,w:1})+sf('office.addr','العنوان','area',{rows:2,w:1})+sf('office.tel','أرقام التواصل')+sf('office.email','البريد الإلكتروني')+simg('office.logo','الشعار (اختياري)','يظهر أعلى الترويسة المكتوبة. يُفضَّل PNG بخلفية شفافة.')+simg('office.head','صورة ترويسة كاملة (اختياري)','إن رفعتها حلّت محل الترويسة المكتوبة في كل المطبوعات (بعرض الصفحة).'),
 print:()=>sf('print.size','مقاس الورق','sel',{o:[['A4','A4 (موصى به)'],['A5','A5'],['Letter','Letter']]})+sf('print.mar','هوامش الصفحة (مم)','num',{min:5,max:30})+sf('print.fs','حجم الخط عند الطباعة (نقطة)','num',{min:9,max:16,step:.5})+sf('print.lh','تباعد الأسطر','num',{min:1.2,max:2.4,step:.05,h:'القيمة الأقل تضغط النص وتمنع خروج العقد إلى صفحة ثانية (الموصى به من 1.5 إلى 1.7).'})+sf('print.tfont','خط عناوين العقود (الثلث)','sel',{w:1,o:[['katibeh','كاتبيه — نسخ بلمسات ثلث (الافتراضي)'],['ruqaa','عارف رقعة'],['amiri','أميري — نسخ كلاسيكي'],['cairo','القاهرة — عصري'],['custom','خط الثلث المرفوع من جهازي']]})+fontBox()+sf('print.tall','تطبيق خط الثلث على عناوين كل النماذج (وليس العقد فقط)','chk')+sf('print.hdr','طباعة الترويسة (اسم المكتب) أعلى الصفحة','chk',{h:'عطّلها إذا كنت تطبع على ورق عليه الترويسة جاهزة.'})+sf('print.hs','مساحة محجوزة للترويسة المطبوعة (مم)','num',{min:0,max:60})+sf('print.ftr','طباعة التذييل (العنوان والهاتف)','chk')+sf('print.fsp','مساحة محجوزة للتذييل (مم)','num',{min:0,max:60})+sf('print.clauses','البنود الافتراضية لعقد الأتعاب (بند في كل سطر)','area',{rows:9,w:1}),
-wa:()=>sf('rem.hour','ساعة ظهور تنبيه جلسات الغد (باليوم السابق للجلسة)','sel',{o:[...Array(24).keys()].map(h=>[h,(h%12||12)+':00 '+(h>=12?'م':'ص')])})+sf('wa.cc','مفتاح الدولة لأرقام الهاتف (مصر 20)')+notifBox()+`<div class="fld w2"><small style="line-height:1.9">المتغيرات المتاحة في القوالب: <b>{client}</b> اسم العميل · <b>{office}</b> اسم المكتب · <b>{ref}</b> رقم القضية وموضوعها · <b>{where}</b> المحكمة والدائرة · <b>{date}</b> تاريخ الجلسة · <b>{day}</b> «الغد» أو «يوم» · <b>{olddate}</b> تاريخ الجلسة المؤجلة · <b>{newdate}</b> الجلسة الجديدة · <b>{req}</b> المطلوب · <b>{decision}</b> القرار · <b>{details}</b> تفاصيل القرار · <b>{todo}</b> المطلوب قبل الجلسة القادمة. وفي قوالب المهام: <b>{task}</b> عنوان المهمة · <b>{taskdate}</b> موعد المهمة · <b>{donedate}</b> تاريخ الإنجاز · <b>{notes}</b> ملاحظات المهمة · <b>{why}</b> سبب التأجيل (و<b>{olddate}</b> / <b>{newdate}</b> هنا للموعد السابق والجديد للمهمة). وأي سطر داخل <b>[[ ]]</b> يُحذف تلقائيًا إذا كان أحد متغيراته فارغًا.</small></div>`+tplF('remind','قالب تذكير بجلسة')+tplF('postpone','قالب تأجيل (مع موعد جديد)')+tplF('postponeNo','قالب تأجيل (دون موعد جديد)')+tplF('decision','قالب قرار الجلسة')+tplF('taskRemind','قالب إشعار العميل بمهمة قادمة / قيد التنفيذ')+tplF('taskDone','قالب إشعار العميل بإتمام مهمة')+tplF('taskUpd','قالب إشعار العميل بتحديث / تأجيل مهمة'),
+wa:()=>sf('rem.hour','ساعة ظهور تنبيه جلسات الغد (باليوم السابق للجلسة)','sel',{o:[...Array(24).keys()].map(h=>[h,(h%12||12)+':00 '+(h>=12?'م':'ص')])})+sf('wa.cc','مفتاح الدولة لأرقام الهاتف (مصر 20)')+notifBox()+`<div class="fld w2"><small style="line-height:1.9">المتغيرات المتاحة في القوالب: <b>{client}</b> اسم العميل · <b>{office}</b> اسم المكتب · <b>{ref}</b> رقم القضية وموضوعها · <b>{where}</b> المحكمة والدائرة · <b>{date}</b> تاريخ الجلسة · <b>{day}</b> «الغد» أو «يوم» · <b>{olddate}</b> تاريخ الجلسة المؤجلة · <b>{newdate}</b> الجلسة الجديدة · <b>{req}</b> المطلوب · <b>{decision}</b> القرار · <b>{details}</b> تفاصيل القرار · <b>{todo}</b> المطلوب قبل الجلسة القادمة. وأي سطر داخل <b>[[ ]]</b> يُحذف تلقائيًا إذا كان أحد متغيراته فارغًا.</small></div>`+tplF('remind','قالب تذكير بجلسة')+tplF('postpone','قالب تأجيل (مع موعد جديد)')+tplF('postponeNo','قالب تأجيل (دون موعد جديد)')+tplF('decision','قالب قرار الجلسة'),
 ses:()=>sf('ses.ctype','نوع القضية الافتراضي للقضايا الجديدة','sel',{o:typesList().map(x=>[x,x])})+sf('ses.cstatus','حالة القضية الافتراضية','sel',{o:ST.map(x=>[x,x])})+sf('ses.types','أنواع القضايا (نوع في كل سطر)','area',{rows:6,w:1,h:'تظهر في نموذج القضية والتقارير. حذف نوع لا يحذف القضايا الموجودة به.'})+sf('ses.weekDays','نطاق «جلسات الأسبوع» (عدد الأيام من اليوم)','num',{min:1,max:30})+sf('ses.defTab','التبويب الافتتاحي في صفحة الجلسات','sel',{o:[['tom','جلسات الغد'],['week','جلسات الأسبوع'],['nod','بدون ملاحظات أو قرارات'],['all','كل الجلسات']]})+sf('ses.autoPend','نقل الجلسة التي حلّ موعدها ولم يُسجَّل قرارها تلقائيًا إلى قائمة «بدون ملاحظات أو قرارات»','chk')+sf('ses.tpri','أولوية المهمة الافتراضية','sel',{o:['عالية','متوسطة','منخفضة'].map(x=>[x,x])})+sf('ses.tstat','حالة المهمة الافتراضية','sel',{o:['جديدة','قيد التنفيذ'].map(x=>[x,x])})+sf('ses.dueDays','المهام «المستحقة» تشمل المتأخرة واليوم وما يستحق خلال (أيام)','num',{min:0,max:60,h:'تظهر في لوحة التحكم وتبويب «المستحقة» في صفحة المهام.'}),
 data:()=>{let lb='';try{lb=localStorage.getItem('kb_lastbk')||''}catch(e){}
 return `<div class="w2"><h3 style="margin:0 0 6px">نسخة احتياطية كاملة</h3><p style="margin:0 0 8px;color:var(--mu);font-size:13.5px">تشمل العملاء والقضايا والجلسات والمهام والحسابات والإعدادات. ${lb?'آخر نسخة نزّلتها من هذا الجهاز: <b>'+esc(lb)+'</b>.':'لم تُنزَّل نسخة من هذا الجهاز بعد.'}</p><div class="bar"><button class="btn gd" onclick="bkDownload()">⬇ تنزيل نسخة احتياطية (JSON)</button><button class="btn" onclick="bkFull()">⬇ نسخة كاملة مع المستندات (ZIP)</button><button class="btn o" onclick="bkAutoList()">🗂 النسخ التلقائية على السحابة</button><label class="btn o" style="display:inline-block;margin:0;cursor:pointer">⬆ استيراد نسخة من ملف<input type="file" id="bkFile" accept=".json,application/json" style="display:none"></label></div></div>
 <div class="w2" style="margin-top:14px"><h3 style="margin:0 0 6px">تصدير الجداول (يُفتح في Excel)</h3><div class="bar">${[['clients','العملاء'],['cases','القضايا'],['sessions','الجلسات'],['tasks','المهام'],['pays','التحصيلات'],['exps','المصروفات']].map(([k,l])=>`<button class="btn o s" onclick="csvExport('${k}')">${l}</button>`).join('')}</div></div>
 <div class="w2"><details class="dt" ontoggle="bkTxt(this)"><summary>النسخ والاستعادة بالنص</summary><p style="color:var(--mu);font-size:13.5px">يُولَّد نص النسخة عند فتح هذا القسم فقط (يحوي بيانات العملاء كاملة، فلا تتركه مفتوحًا ولا تشاركه). أو الصق نسخة سابقة لاستعادتها.</p><textarea id="bk" rows="7"></textarea><div class="bar" style="margin-top:8px"><button class="btn" onclick="restore()">استعادة من النص</button></div></details></div>
-<div class="w2"><h3 style="margin:10px 0 6px">سجل رسائل WhatsApp (تجهيز فقط، لا إرسال فعلي)</h3>${tbl(['التاريخ','النوع','القضية'],S.msgs.filter(x=>x.sid||x.tid).map(x=>`<tr><td>${x.at}</td><td>${x.type}</td><td>${esc(cs(x.caseId))}</td></tr>`))}</div>`}
+<div class="w2"><h3 style="margin:10px 0 6px">سجل رسائل WhatsApp (تجهيز فقط، لا إرسال فعلي)</h3>${tbl(['التاريخ','النوع','القضية'],S.msgs.filter(x=>x.sid).map(x=>`<tr><td>${esc(x.at)}</td><td>${esc(x.type)}</td><td>${esc(cs(x.caseId))}</td></tr>`))}</div>`}
 };
 function settingsPage(){if(!CD){CD=clone(CFG);CDdirty=false}
 const body=SEC[setTab]?SEC[setTab]():'';
@@ -483,7 +638,7 @@ function bkApply(v){if(v&&v.data&&!v.clients)v=v.data;if(!v||!Array.isArray(v.cl
 const n=Object.assign({clients:[],cases:[],sessions:[],tasks:[],pays:[],exps:[],msgs:[]},v);for(const k of Object.keys(TB))if(!Array.isArray(n[k]))n[k]=[];
 if(!confirm(`ستُستبدل بيانات النظام الحالية بمحتوى النسخة (${n.clients.length} عميل، ${n.cases.length} قضية، ${n.sessions.length} جلسة). ما ليس في النسخة سيُحذف من القاعدة. هل تريد المتابعة؟`))return;
 if(confirm('هل تريد تنزيل نسخة من البيانات الحالية أولًا كإجراء احتياطي؟'))bkDownload();
-const keep=cfgRec();S=n;if(!cfgRec()&&keep)S.msgs.push(keep);cfgLoad();CD=null;CDdirty=false;save();render();alert('تمت الاستعادة')}
+const keep=cfgRec();S=idClean(n);if(!cfgRec()&&keep)S.msgs.push(keep);cfgLoad();CD=null;CDdirty=false;save();render();alert('تمت الاستعادة')}
 function bkFile(f){const fr=new FileReader();fr.onload=()=>{try{bkApply(JSON.parse(fr.result))}catch(e){alert('الملف غير صالح أو ليس نسخة احتياطية من هذا النظام.')}};fr.readAsText(f)}
 function csvExport(k){const M={
 clients:[['الاسم',x=>x.name],['الرقم القومي',x=>x.nid],['الهاتف',x=>x.phone],['هاتف بديل',x=>x.phone2],['العنوان',x=>x.addr],['البريد',x=>x.email],['تاريخ التسجيل',x=>x.reg],['ملاحظات',x=>x.notes]],
@@ -508,7 +663,8 @@ if(total!=null&&rows.length<total)throw new Error('تحميل غير مكتمل 
 S2[k]=rows.map(r=>r.data);sn2[k]=Object.fromEntries(rows.map(r=>[r.id,JSON.stringify(r.data)]));ua2[k]=Object.fromEntries(rows.map(r=>[r.id,r.updated_at||'']))}
 return{S2,sn2,ua2}}
 const suspicious=r=>Object.keys(TB).some(k=>S[k].length>=5&&r.S2[k].length===0);
-function applyAll(r){S=r.S2;snap=r.sn2;snapUA=r.ua2;loadOK=true}
+function idClean(o){const f=v=>typeof v=='string'?v.replace(/[^\w\-]/g,''):v;['clients','cases','sessions','tasks','pays','exps','msgs'].forEach(k=>(o&&o[k]||[]).forEach(r=>{if(r&&typeof r=='object')['id','caseId','client','sid'].forEach(f2=>{if(f2 in r)r[f2]=f(r[f2])})}));return o}
+function applyAll(r){S=idClean(r.S2);snap=r.sn2;snapUA=r.ua2;loadOK=true}
 async function loadAll(){applyAll(await fetchAll())}
 /* دمج ثلاثي على مستوى الحقول: b=النسخة المحمّلة، m=تعديلي، t=ما على القاعدة الآن */
 function merge3(b,m,t){const o={},cf=[];b=b||{};
@@ -595,17 +751,49 @@ pays:{t:'دفعة تحصيل',f:[['caseId','القضية','sel',1,caseOpts],['da
 exps:{t:'مصروف',f:[['caseId','القضية (اختياري)','sel',0,caseOpts],['date','تاريخ الإيداع / الصرف','date',1],['amt','قيمة المصروف','number',1],['cat','نوع المصروف','sel',0,['رسوم قضائية','أتعاب خبير','إعلان قضائي','انتقال','مطبوعات وتصوير','أخرى']],['kind','على حساب','sel',0,['مصروف للمكتب','نيابة عن العميل']],['notes','البيان','area']],def:()=>({date:today,kind:'مصروف للمكتب'})}
 };
 function modal(html){const m=document.createElement('div');m.className='modal';m.innerHTML=`<div class="mb">${html}</div>`;m.onclick=e=>{if(e.target==m)m.remove()};document.body.appendChild(m);return m}
+/* ---- اختيار العميل بأسلوب Notion (بحث + إنشاء سريع دون إغلاق نموذج القضية) ---- */
+function cbxHtml(v){const cn=(S.clients.find(x=>x.id==v)||{}).name||'';return `<div class="cbw"><div class="cbx"><input type="hidden" name="client" value="${esc(v)}"><input type="text" id="cbi" class="cbi" autocomplete="off" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="cbl" placeholder="ابحث عن عميل أو أضف جديدًا…" value="${esc(cn)}"><div class="cbl" id="cbl" role="listbox" hidden></div></div><button type="button" class="btn o gcb" id="cbq" title="إضافة عميل جديد دون إغلاق نموذج القضية">+ عميل</button></div>`}
+function cbxInit(m){const hid=m.querySelector('input[name="client"]'),inp=m.querySelector('#cbi'),lst=m.querySelector('#cbl'),qb=m.querySelector('#cbq');if(!hid||!inp||!lst)return;
+let act=0;
+const nm=()=>hid.value?'':inp.value.trim();
+const close=()=>{lst.hidden=true;inp.setAttribute('aria-expanded','false')};
+const pick=id=>{const c=S.clients.find(x=>x.id==id);if(!c)return;hid.value=c.id;inp.value=c.name;close();m.dataset.dirty='1'};
+const addNew=()=>{const name=nm();close();const nr={id:uid(),...E.clients.def(),name};openForm('clients',nr,()=>{pick(nr.id)})};
+const paint=()=>{lst.querySelectorAll('.cbo,.cba').forEach((el,i)=>{const on=i==act;el.classList.toggle('on',on);el.setAttribute('aria-selected',on?'true':'false');if(on)el.scrollIntoView({block:'nearest'})})};
+const open=()=>{const raw=hid.value?'':inp.value.trim(),q=nz(raw).trim();
+const all=clSorted(),exact=q&&all.some(c=>nz(c.name).trim()==q);
+const r=(q?all.filter(c=>nz([c.name,c.phone,c.phone2,c.nid].join(' ')).includes(q)):all).slice(0,50);
+act=0;
+let h=r.map(c=>`<button type="button" class="cbo" role="option" data-id="${esc(c.id)}"><b>${esc(c.name)}</b><small>${esc([c.phone,S.cases.filter(k=>k.client==c.id).length+' قضية'].filter(Boolean).join(' · '))}</small></button>`).join('');
+if(!r.length)h+=`<div class="cbe">لا يوجد عميل مطابق</div>`;
+h+=`<button type="button" class="cba" role="option" data-add="1">${raw&&!exact?`+ إضافة عميل: "${esc(raw)}"`:'+ إضافة عميل جديد'}</button>`;
+lst.innerHTML=h;lst.hidden=false;inp.setAttribute('aria-expanded','true');paint();lst.scrollTop=0;try{lst.scrollIntoView({block:'nearest'})}catch(e){}};
+inp.addEventListener('focus',()=>{if(!hid.value)open();else inp.select()});
+inp.addEventListener('click',()=>{if(lst.hidden)open()});
+inp.addEventListener('input',()=>{hid.value='';open()});
+inp.addEventListener('keydown',e=>{const n=lst.querySelectorAll('.cbo,.cba').length;
+if(e.key=='ArrowDown'){e.preventDefault();if(lst.hidden)open();else{act=(act+1)%n;paint()}}
+else if(e.key=='ArrowUp'){e.preventDefault();if(lst.hidden)open();else{act=(act-1+n)%n;paint()}}
+else if(e.key=='Enter'){if(!lst.hidden){e.preventDefault();const el=lst.querySelectorAll('.cbo,.cba')[act];if(el){if(el.dataset.add)addNew();else pick(el.dataset.id)}}else if(!hid.value)e.preventDefault()}
+else if(e.key=='Escape'&&!lst.hidden){e.stopPropagation();close()}
+else if(e.key=='Tab')close()});
+lst.addEventListener('mousedown',e=>e.preventDefault());
+lst.addEventListener('click',e=>{const el=e.target.closest('.cbo,.cba');if(!el)return;if(el.dataset.add)addNew();else pick(el.dataset.id)});
+m.addEventListener('mousedown',e=>{if(!e.target.closest('.cbx'))close()});
+inp.addEventListener('blur',()=>setTimeout(close,120));
+qb.onclick=addNew}
 function openForm(ent,rec,after){if(ent=='tasks')return taskForm(rec,after);const sc=E[ent];const isNew=!rec||!S[ent].some(x=>x.id==rec.id);rec=rec||{id:uid(),...sc.def()};
 const WIDE=['subject','caseId','req','docs','title','addr','email'];
-let h=`<h3>${isNew?'إضافة':'تعديل'} ${sc.t}</h3><form id="ff" class="ffg">`;
+let h=`<h3>${isNew?'إضافة':'تعديل'} ${esc(sc.t)}</h3><form id="ff" class="ffg">`;
 sc.f.forEach(([k,l,ty,req,o])=>{const v=esc(rec[k]);h+=`<div class="fld${ty=='area'||WIDE.includes(k)?' w2':''}"><label>${l}${req?' *':''}</label>`;
-if(ty=='sel'){const op=typeof o=='function'?o():o.map(x=>[x,x]);h+=`<select name="${k}">${ty=='sel'&&!req?'<option value="">—</option>':''}${op.map(([a,b])=>`<option value="${esc(a)}" ${rec[k]==a?'selected':''}>${esc(b)}</option>`).join('')}</select>`}
+if(ent=='cases'&&k=='client')h+=cbxHtml(rec[k]);else if(ty=='sel'){const op=typeof o=='function'?o():o.map(x=>[x,x]);h+=`<select name="${k}">${ty=='sel'&&!req?'<option value="">—</option>':''}${op.map(([a,b])=>`<option value="${esc(a)}" ${rec[k]==a?'selected':''}>${esc(b)}</option>`).join('')}</select>`}
 else if(ty=='area')h+=`<textarea name="${k}" rows="2">${v}</textarea>`;else h+=`<input name="${k}" type="${ty||'text'}" value="${v}" ${req?'required':''}>`;h+='</div>'});
 if(ent=='cases'&&isNew)h+=`<div class="fsb"><h4>⌛ الجلسة الأولى (اختياري)</h4><p>إذا أدخلت تاريخ الجلسة تُنشأ الجلسة وتُربط بالقضية تلقائيًا عند الحفظ.</p><div class="fsg"><div class="fld"><label>تاريخ الجلسة</label><input name="fs_date" type="date"></div><div class="fld"><label>المطلوب في الجلسة</label><input name="fs_req"></div><div class="fld w2"><label>المستندات المطلوب تحضيرها</label><input name="fs_docs"></div></div></div>`;
 h+=`<div class="bar fbar"><button class="btn">حفظ</button><button type="button" class="btn o" id="cx">إلغاء</button></div></form>`;
-const m=modal(h);if(ent=='cases')m.firstChild.style.maxWidth='700px';if(ent=='clients'&&window.gcAttach)gcAttach(m);m.querySelector('#cx').onclick=()=>m.remove();
+const m=modal(h);if(ent=='cases')m.firstChild.style.maxWidth='700px';if(ent=='clients'&&window.gcAttach)gcAttach(m);m.querySelector('#cx').onclick=()=>m.remove();if(ent=='cases')cbxInit(m);
 m.querySelector('#ff').onsubmit=ev=>{ev.preventDefault();const fd=new FormData(ev.target);let fs=null;
 sc.f.forEach(([k,,ty])=>{rec[k]=ty=='number'?+fd.get(k)||0:fd.get(k)});
+if(ent=='cases'&&!rec.client){alert('اختر العميل من القائمة، أو أضف عميلًا جديدًا بالضغط على «+ إضافة عميل».');const ci=m.querySelector('#cbi');if(ci){ci.focus();ci.select()}return}
 if(ent=='clients'){const dg=v=>String(v||'').replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/[\s\-]/g,'');rec.nid=dg(rec.nid);rec.phone=dg(rec.phone);rec.phone2=dg(rec.phone2);
 const bn=rec.nid&&!/^[23]\d{2}(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])\d{7}$/.test(rec.nid),bp=[rec.phone,rec.phone2].filter(Boolean).some(p=>!/^(01[0125]\d{8}|\+?\d{8,15})$/.test(p));
 if((bn||bp)&&!confirm((bn?'الرقم القومي يجب أن يكون 14 رقمًا صحيحًا. ':'')+(bp?'رقم الهاتف غير صالح (مثال: 01012345678). ':'')+'هل تريد الحفظ رغم ذلك؟'))return}
@@ -653,16 +841,16 @@ ${colCard('d-al',alertCard())}${colCard('d-adm',admAlertCard())}${dlDashCard()}$
 <div class="grid">${st('الأتعاب المتفق عليها',money(f.fees),'fin')}${st('المحصّل',money(f.rev),'fin')}${st('المتبقي',money(f.rem),'fin','',1)}${st('مصروفات المكتب',money(f.ex),'fin')}</div>
 <div class="two">${colCard('d-type',`<div class="card"><h3>القضايا حسب النوع</h3><div class="bars">${by.map(([t,n])=>`<div><i style="height:${n/mx*110}px"></i>${n}<br>${t.split(' ')[0]}</div>`).join('')}</div></div>`)}
 ${colCard('d-fin',`<div class="card"><h3>الإيرادات والمصروفات</h3><div class="bars">${[['إيرادات',f.rev],['مصروفات المكتب',f.ex],['نيابة عن العملاء',f.cx]].map(([l,v])=>`<div><i style="height:${v/mr*110}px"></i>${money(v)}<br>${l}</div>`).join('')}</div></div>`)}</div>
-<div class="two">${colCard('d-ses',`<div class="card"><h3>جلسات اليوم والقادمة</h3>${tbl(['التاريخ','القضية','المطلوب'],[...ts,...up].slice(0,6).map(s=>`<tr class="k" onclick="go('case:${s.caseId}')"><td>${s.date}</td><td>${esc(cs(s.caseId))}</td><td>${esc(s.req)}</td></tr>`))}</div>`)}
+<div class="two">${colCard('d-ses',`<div class="card"><h3>جلسات اليوم والقادمة</h3>${tbl(['التاريخ','القضية','المطلوب'],[...ts,...up].slice(0,6).map(s=>`<tr class="k" onclick="go('case:${s.caseId}')"><td>${esc(s.date)}</td><td>${esc(cs(s.caseId))}</td><td>${esc(s.req)}</td></tr>`))}</div>`)}
 ${colCard('d-due',dueCard())}</div>`},
 clients(){const r=clSorted().filter(m);return head('العملاء','clients',search())+tbl(['الاسم','الهاتف','الرقم القومي','القضايا',''],r.map(c=>`<tr class="k" onclick="go('client:${c.id}')"><td>${esc(c.name)}</td><td>${esc(c.phone)}</td><td>${esc(c.nid)}</td><td>${S.cases.filter(k=>k.client==c.id).length}</td><td onclick="event.stopPropagation()"><button class="btn o s" onclick="openForm('clients',S.clients.find(x=>x.id=='${c.id}'))">تعديل</button> <button class="btn r s" onclick="del('clients','${c.id}')">حذف</button></td></tr>`))},
 client(id){const c=S.clients.find(x=>x.id==id);if(!c)return P.clients();const ks=S.cases.filter(k=>k.client==id),ids=ks.map(k=>k.id),fees=ks.reduce((a,k)=>a+ +k.fee,0),pd=ids.reduce((a,i)=>a+paid(i),0);
-return head('ملف العميل: '+esc(c.name),'',`<button class="btn o" onclick="kbClientStatement('${id}')">🖨 كشف حساب الموكل</button>`)+`<div class="card"><p>📞 ${esc(c.phone)} ${esc(c.phone2)} · 🆔 ${esc(c.nid)||'—'} · 📍 ${esc(c.addr)} · ✉ ${esc(c.email)||'—'}</p><p>تاريخ التسجيل: ${c.reg} · ${esc(c.notes)}</p></div>
+return head('ملف العميل: '+esc(c.name),'',`<button class="btn o" onclick="kbClientStatement('${id}')">🖨 كشف حساب الموكل</button>`)+`<div class="card"><p>📞 ${esc(c.phone)} ${esc(c.phone2)} · 🆔 ${esc(c.nid)||'—'} · 📍 ${esc(c.addr)} · ✉ ${esc(c.email)||'—'}</p><p>تاريخ التسجيل: ${esc(c.reg)} · ${esc(c.notes)}</p></div>
 <div class="grid"><div class="stat"><small>الأتعاب</small><b>${money(fees)}</b></div><div class="stat"><small>المحصّل</small><b>${money(pd)}</b></div><div class="stat bad"><small>المتبقي</small><b>${money(fees-pd)}</b></div></div>
-<div class="card"><h3>القضايا</h3>${tbl(['القضية','النوع','الحالة'],ks.map(k=>`<tr class="k" onclick="go('case:${k.id}')"><td>${esc(cs(k.id))}</td><td>${k.type}</td><td>${badge(k.status)}</td></tr>`))}</div>
-<div class="card"><h3>الجلسات</h3>${tbl(['التاريخ','القضية','النتيجة'],S.sessions.filter(s=>ids.includes(s.caseId)).map(s=>`<tr><td>${s.date}</td><td>${esc(cs(s.caseId))}</td><td>${esc(s.result||'قادمة')}</td></tr>`))}</div>
-<div class="card"><h3>المهام</h3>${tbl(['المهمة','الاستحقاق','الحالة'],S.tasks.filter(t=>t.client==id).map(t=>`<tr><td>${esc(t.title)}</td><td>${t.due}</td><td>${badge(t.status)}</td></tr>`))}</div>
-${docCard('clients',id)}${instClientCard(id)}<div class="card"><h3>كشف الحساب</h3>${tbl(['التاريخ','البيان','المبلغ'],S.pays.filter(p=>ids.includes(p.caseId)).map(p=>`<tr><td>${p.date}</td><td>دفعة – ${esc(cs(p.caseId))}</td><td>${money(p.amt)}</td></tr>`))}</div>
+<div class="card"><h3>القضايا</h3>${tbl(['القضية','النوع','الحالة'],ks.map(k=>`<tr class="k" onclick="go('case:${k.id}')"><td>${esc(cs(k.id))}</td><td>${esc(k.type)}</td><td>${badge(k.status)}</td></tr>`))}</div>
+<div class="card"><h3>الجلسات</h3>${tbl(['التاريخ','القضية','النتيجة'],S.sessions.filter(s=>ids.includes(s.caseId)).map(s=>`<tr><td>${esc(s.date)}</td><td>${esc(cs(s.caseId))}</td><td>${esc(s.result||'قادمة')}</td></tr>`))}</div>
+<div class="card"><h3>المهام</h3>${tbl(['المهمة','الاستحقاق','الحالة'],S.tasks.filter(t=>t.client==id).map(t=>`<tr><td>${esc(t.title)}</td><td>${esc(t.due)}</td><td>${badge(t.status)}</td></tr>`))}</div>
+${docCard('clients',id)}${instClientCard(id)}<div class="card"><h3>كشف الحساب</h3>${tbl(['التاريخ','البيان','المبلغ'],S.pays.filter(p=>ids.includes(p.caseId)).map(p=>`<tr><td>${esc(p.date)}</td><td>دفعة – ${esc(cs(p.caseId))}</td><td>${money(p.amt)}</td></tr>`))}</div>
 <div class="note">المستندات: الأرشيف الإلكتروني يحتاج تخزينًا سحابيًا، وهو مخطَّط للمرحلة الرابعة.</div>`},
 cases(){const ended=flt=='منتهية',isEnd=k=>k.status=='منتهية',hit=k=>m(k)||qi(cl(k.client));
 const nm={},ld={};S.sessions.forEach(x=>{if(!x.done&&x.date>=today&&(!nm[x.caseId]||x.date<nm[x.caseId]))nm[x.caseId]=x.date;if(!ld[x.caseId]||x.date>ld[x.caseId])ld[x.caseId]=x.date});
@@ -673,32 +861,32 @@ const r=S.cases.filter(k=>hit(k)&&(ended?isEnd(k):(!isEnd(k)&&(!flt||k.status==f
 const nA=S.cases.filter(k=>!isEnd(k)).length,nE=S.cases.filter(isEnd).length,hid=q&&!ended?S.cases.filter(k=>isEnd(k)&&hit(k)).length:0;
 const rel=ds=>{const n=dayDiff(ds);return n==0?'<span class="badge x">اليوم</span>':n==1?'<span class="badge w">غدًا</span>':n<=7?`<span class="badge w">بعد ${n} أيام</span>`:`<span class="badge">بعد ${n} يوم</span>`};
 const sel=ended?'':`<select onchange="flt=this.value;render()"><option value="">كل القضايا قيد النظر</option>${ST.filter(x=>x!='منتهية').map(x=>`<option ${flt==x?'selected':''}>${x}</option>`).join('')}</select>`;
-return head('القضايا','cases',search()+sel)+`<div class="tabs"><button class="tab ${ended?'':'on'}" onclick="flt='';render()">قيد النظر (متداولة · مؤجلة · محجوزة · عرض)<span class="cnt">${nA}</span></button><button class="tab ${ended?'on':''}" onclick="flt='منتهية';render()">منتهية<span class="cnt">${nE}</span></button></div><p style="color:var(--mu);margin:0 0 10px;font-size:14px">${ended?'القضايا المنتهية، الأحدث نشاطًا أولًا.':'مرتبة بحسب أقرب جلسة قادمة؛ ثم القضايا بلا جلسة قادمة بحسب آخر نشاط.'}</p>${hid?`<div class="note">يوجد ${hid} قضية منتهية مطابقة للبحث، اضغط «منتهية» لعرضها.</div>`:''}`+tbl(['الرقم','العميل','النوع','المحكمة','الحالة','الجلسة القادمة','آخر إجراء',''],r.map(k=>`<tr class="k" onclick="go('case:${k.id}')"><td>${k.no}/${k.year}</td><td>${esc(cl(k.client))}</td><td>${k.type}</td><td>${esc(k.court)}</td><td>${badge(k.status)}</td><td>${nm[k.id]?esc(nm[k.id])+'<br>'+rel(nm[k.id]):'—'}</td><td>${esc(k.last)}</td><td onclick="event.stopPropagation()"><button class="btn o s" onclick="openForm('cases',S.cases.find(x=>x.id=='${k.id}'))">تعديل</button> <button class="btn r s" onclick="delCase('${k.id}')">حذف</button></td></tr>`))},
+return head('القضايا','cases',search()+sel)+`<div class="tabs"><button class="tab ${ended?'':'on'}" onclick="flt='';render()">قيد النظر (متداولة · مؤجلة · محجوزة · عرض)<span class="cnt">${nA}</span></button><button class="tab ${ended?'on':''}" onclick="flt='منتهية';render()">منتهية<span class="cnt">${nE}</span></button></div><p style="color:var(--mu);margin:0 0 10px;font-size:14px">${ended?'القضايا المنتهية، الأحدث نشاطًا أولًا.':'مرتبة بحسب أقرب جلسة قادمة؛ ثم القضايا بلا جلسة قادمة بحسب آخر نشاط.'}</p>${hid?`<div class="note">يوجد ${hid} قضية منتهية مطابقة للبحث، اضغط «منتهية» لعرضها.</div>`:''}`+tbl(['الرقم','العميل','النوع','المحكمة','الحالة','الجلسة القادمة','آخر إجراء',''],r.map(k=>`<tr class="k" onclick="go('case:${k.id}')"><td>${esc(k.no)}/${esc(k.year)}</td><td>${esc(cl(k.client))}</td><td>${esc(k.type)}</td><td>${esc(k.court)}</td><td>${badge(k.status)}</td><td>${nm[k.id]?esc(nm[k.id])+'<br>'+rel(nm[k.id]):'—'}</td><td>${esc(k.last)}</td><td onclick="event.stopPropagation()"><button class="btn o s" onclick="openForm('cases',S.cases.find(x=>x.id=='${k.id}'))">تعديل</button> <button class="btn r s" onclick="delCase('${k.id}')">حذف</button></td></tr>`))},
 case(id){const k=S.cases.find(x=>x.id==id);if(!k)return P.cases();const ss=S.sessions.filter(s=>s.caseId==id).sort((a,b)=>a.date>b.date?1:-1);
 return head('قضية '+k.no+'/'+k.year,'',`<button class="btn o" onclick="kbStatement('${id}')">🖨 بيان القضية</button><button class="btn" onclick="openForm('cases',S.cases.find(x=>x.id=='${id}'))">تعديل</button><button class="btn gd" onclick="addAct('${id}')">+ إجراء</button><button class="btn" onclick="caseTask('${id}')">+ مهمة <span class="cnt">${S.tasks.filter(t=>t.caseId==id&&t.status!='منجزة').length}</span></button>`)+`<div class="card"><div class="ttl">${esc(k.subject)} ${badge(k.status)}</div><div class="kv"><div><span>العميل</span><b><a href="#" onclick="go('client:${k.client}');return false">${esc(cl(k.client))}</a></b></div><div><span>صفة الموكل</span><b>${esc(k.role)||'—'}</b></div><div><span>الخصم</span><b>${esc(k.opp)||'—'}</b></div><div><span>المحكمة</span><b>${esc(k.court)||'—'}</b></div><div><span>الدائرة</span><b>${esc(k.circuit)||'—'}</b></div><div><span>النوع</span><b>${esc(k.type)}</b></div><div class="clk" role="button" tabindex="0" onclick="expList('${id}')" onkeydown="if(event.key=='Enter'||event.key==' '){event.preventDefault();expList('${id}')}"><span>المصروفات</span><b>إجمالي المصروفات: ${money(S.exps.filter(x=>x.caseId==id).reduce((a,x)=>a+ +x.amt,0))}</b><i>اضغط لعرض التفاصيل ›</i></div><div><span>تاريخ القيد</span><b>${esc(k.reg)||'—'}</b></div><div><span>الأتعاب المتفق عليها</span><b>${money(k.fee)}</b></div><div class="clk" role="button" tabindex="0" onclick="payList('${id}')" onkeydown="if(event.key=='Enter'||event.key==' '){event.preventDefault();payList('${id}')}"><span>المحصّل</span><b>${money(paid(id))}</b><i>اضغط لعرض الدفعات ›</i></div><div><span>المتبقي</span><b>${money(k.fee-paid(id))}</b></div><div><span>آخر إجراء</span><b>${esc(k.last)||'—'}</b></div></div>${k.notes?`<p><b>ملاحظات قانونية:</b> ${esc(k.notes)}</p>`:''}</div>
-${(()=>{const sesC=`<div class="card"><h3>الجلسات <button class="btn s" onclick="openForm('sessions',{id:uid(),caseId:'${id}',date:today,done:false},0)">+</button></h3>${tbl(['التاريخ','المطلوب','النتيجة / ملاحظات',''],ss.map(s=>`<tr><td>${s.date}</td><td>${esc(s.req)}</td><td>${esc(s.result||'')}${s.notes?`<br><small style="color:var(--mu)">${esc(s.notes)}</small>`:''}</td><td><div class="act">${s.done?'':`<button class="btn s" onclick="result('${s.id}')">تسجيل النتيجة</button>`}<button class="btn o s" onclick="editSess('${s.id}')">تعديل</button></div></td></tr>`))}</div>`;const tlC=`<div class="card"><h3>السجل الزمني <label class="tg"><input type="checkbox" ${tlFin?'checked':''} onchange="tlFin=this.checked;render()"> إظهار التحصيلات والمصروفات</label></h3><div class="tl">${tlItems(k).map(x=>`<div class="${x.f?'fin':''}"><small>${x.t}</small><br>${esc(x.x)}</div>`).join('')}</div></div>`;return sesC+taskLogCard(k)+colCard('dl',dlCard(k))+colCard('inst',instCard(k))+colCard('doc',docCard('cases',k.id))+colCard('tl',tlC)})()}`},
+${(()=>{const sesC=`<div class="card"><h3>الجلسات <button class="btn s" onclick="openForm('sessions',{id:uid(),caseId:'${id}',date:today,done:false},0)">+</button></h3>${tbl(['التاريخ','المطلوب','النتيجة / ملاحظات',''],ss.map(s=>`<tr><td>${esc(s.date)}</td><td>${esc(s.req)}</td><td>${esc(s.result||'')}${s.notes?`<br><small style="color:var(--mu)">${esc(s.notes)}</small>`:''}</td><td><div class="act">${s.done?'':`<button class="btn s" onclick="result('${s.id}')">تسجيل النتيجة</button>`}<button class="btn o s" onclick="editSess('${s.id}')">تعديل</button></div></td></tr>`))}</div>`;const tlC=`<div class="card"><h3>السجل الزمني <label class="tg"><input type="checkbox" ${tlFin?'checked':''} onchange="tlFin=this.checked;render()"> إظهار التحصيلات والمصروفات</label></h3><div class="tl">${tlItems(k).map(x=>`<div class="${x.f?'fin':''}"><small>${esc(x.t)}</small><br>${esc(x.x)}</div>`).join('')}</div></div>`;return sesC+taskLogCard(k)+colCard('dl',dlCard(k))+colCard('inst',instCard(k))+colCard('doc',docCard('cases',k.id))+colCard('tl',tlC)})()}`},
 sessions(){const A=S.sessions,hs=s=>m(s)||qi(cs(s.caseId))||qi(cl((S.cases.find(x=>x.id==s.caseId)||{}).client));
 const T={tom:A.filter(s=>!s.done&&s.date==d(1)),week:A.filter(s=>!s.done&&s.date>=today&&s.date<=d(+CFG.ses.weekDays||6)),nod:nodL(),all:A};
 const L=[['tom','جلسات الغد'],['week','جلسات الأسبوع'],['nod','بدون ملاحظات أو قرارات'],['all','كل الجلسات']];
 const HT={tom:'جلسات موعدها غدًا فقط: راجع التحضير وأرسل تذكير واتساب للعميل.',week:'الجلسات المجدولة من اليوم حتى '+fmtD(d(+CFG.ses.weekDays||6))+'.',nod:'جلسات حلّ موعدها ولم يُسجَّل قرارها، للقضايا غير المنتهية فقط. تبقى هنا حتى بعد تسجيل قرار أو إدخال جلسة جديدة، ولا تُزال إلا بزر «✓ تأكيد إرسال التذكير».',all:'كل الجلسات المسجلة، الأحدث أولًا.'};
 const r=T[sTab].filter(hs).sort((a,b)=>sTab=='all'?(a.date<b.date?1:-1):(a.date>b.date?1:-1));
-return head('الجلسات','sessions',search()+'<button class="btn o" onclick="kbRoll()">🖨 رول الجلسات</button>')+`<div class="tabs">${L.map(([k,l])=>`<button class="tab ${sTab==k?'on':''}" onclick="sTab='${k}';render()">${l}<span class="cnt">${T[k].length}</span></button>`).join('')}</div><p style="color:var(--mu);margin:0 0 10px;font-size:14px">${HT[sTab]}</p>`+tbl(['التاريخ','القضية','العميل','المطلوب','الحالة',''],r.map(s=>{const k=S.cases.find(x=>x.id==s.caseId)||{};return `<tr><td${sTab=='nod'&&!s.done&&s.date<today?' style="color:var(--red);font-weight:700"':''}>${s.date}</td><td class="k" onclick="go('case:${s.caseId}')">${esc(cs(s.caseId))}</td><td>${esc(cl(k.client))}</td><td>${esc(s.req)}</td><td>${sesStat(s)}</td><td><div class="act">${s.done?'':`<button class="btn s" onclick="result('${s.id}')">${sTab=='nod'?'تسجيل القرار / التأجيل':'النتيجة'}</button> `}<button class="btn o s" onclick="openForm('sessions',S.sessions.find(x=>x.id=='${s.id}'))">تعديل</button> ${sTab=='nod'&&!s.done?postBtn(s):waBtn(s)}${undoPost(s)} <button class="btn r s" onclick="del('sessions','${s.id}')">×</button></div></td></tr>`}))},
+return head('الجلسات','sessions',search()+'<button class="btn o" onclick="kbRoll()">🖨 رول الجلسات</button>')+`<div class="tabs">${L.map(([k,l])=>`<button class="tab ${sTab==k?'on':''}" onclick="sTab='${k}';render()">${l}<span class="cnt">${T[k].length}</span></button>`).join('')}</div><p style="color:var(--mu);margin:0 0 10px;font-size:14px">${HT[sTab]}</p>`+tbl(['التاريخ','القضية','العميل','المطلوب','الحالة',''],r.map(s=>{const k=S.cases.find(x=>x.id==s.caseId)||{};return `<tr><td${sTab=='nod'&&!s.done&&s.date<today?' style="color:var(--red);font-weight:700"':''}>${esc(s.date)}</td><td class="k" onclick="go('case:${s.caseId}')">${esc(cs(s.caseId))}</td><td>${esc(cl(k.client))}</td><td>${esc(s.req)}</td><td>${sesStat(s)}</td><td><div class="act">${s.done?'':`<button class="btn s" onclick="result('${s.id}')">${sTab=='nod'?'تسجيل القرار / التأجيل':'النتيجة'}</button> `}<button class="btn o s" onclick="openForm('sessions',S.sessions.find(x=>x.id=='${s.id}'))">تعديل</button> ${sTab=='nod'&&!s.done?postBtn(s):waBtn(s)}${undoPost(s)} <button class="btn r s" onclick="del('sessions','${s.id}')">×</button></div></td></tr>`}))},
 tasks(){const op=t=>t.status!='منجزة',H=d(+CFG.ses.dueDays||0);
 const F={'':()=>true,due:t=>op(t)&&t.due<=H,today:t=>op(t)&&t.due==today,late:t=>op(t)&&t.due<today,done:t=>!op(t)};
 const L=[['','الكل'],['due','المستحقة'],['today','اليوم'],['late','المتأخرة'],['done','المنجزة']],cf=F[flt]?flt:'',f=F[cf];
 const CT=[['','كل المهام'],['مكتبية','🖋 مهام مكتبية'],['إدارية','🚶 مهام إدارية']],tc=CT.some(x=>x[0]==tcf)?tcf:'',adm=tc=='إدارية';
 const base=S.tasks.filter(t=>!tc||tcat(t)==tc);
 const r=base.filter(t=>(m(t)||qi(cl(t.client))||qi(cs(t.caseId))||qi(admNo(t)))&&f(t)).sort((a,b)=>a.due>b.due?1:a.due<b.due?-1:(+a.seq||0)-(+b.seq||0));
-const dc=t=>`<td style="${op(t)&&t.due<today?'color:var(--red);font-weight:700':''}">${t.due}${op(t)?'<br>'+dueBadge(t):''}${(t.hist||[]).length?`<br><small style="color:var(--mu)">أُجّلت ${t.hist.length} مرة</small>`:''}</td>`;
-const ac=t=>`<td><div class="act">${op(t)?`<button class="btn s" onclick="doneT('${t.id}')">${isAdm(t)?'تم التنفيذ':'إنجاز'}</button><button class="btn o s" onclick="postponeT('${t.id}')">تأجيل</button>`:''}<button class="btn o s" onclick="waTask('${t.id}')">إرسال</button><button class="btn o s" onclick="openForm('tasks',S.tasks.find(x=>x.id=='${t.id}'))">تعديل</button><button class="btn r s" onclick="del('tasks','${t.id}')">×</button></div></td>`;
+const dc=t=>`<td style="${op(t)&&t.due<today?'color:var(--red);font-weight:700':''}">${esc(t.due)}${op(t)?'<br>'+dueBadge(t):''}${(t.hist||[]).length?`<br><small style="color:var(--mu)">أُجّلت ${t.hist.length} مرة</small>`:''}</td>`;
+const ac=t=>`<td><div class="act">${op(t)?`<button class="btn s" onclick="doneT('${t.id}')">${isAdm(t)?'تم التنفيذ':'إنجاز'}</button><button class="btn o s" onclick="postponeT('${t.id}')">تأجيل</button>`:''}<button class="btn o s" onclick="openForm('tasks',S.tasks.find(x=>x.id=='${t.id}'))">تعديل</button><button class="btn r s" onclick="del('tasks','${t.id}')">×</button></div></td>`;
 return head('المهام','',search()+`<button class="btn" onclick="openForm('tasks',newTask('مكتبية'))">+ مهمة مكتبية</button><button class="btn gd" onclick="openForm('tasks',newTask('إدارية'))">+ مهمة إدارية</button>`)
 +`<div class="tabs">${CT.map(([k,l])=>`<button class="tab ${tc==k?'on':''}" onclick="tcf='${k}';render()">${l}<span class="cnt">${S.tasks.filter(t=>!k||tcat(t)==k).length}</span></button>`).join('')}</div>`
 +`<div class="tabs">${L.map(([k,l])=>`<button class="tab ${cf==k?'on':''}" onclick="flt='${k}';render()">${l}<span class="cnt">${base.filter(F[k]).length}</span></button>`).join('')}</div>`
 +(adm?tbl(['م','الإجراء','القضية','الموكل / الخصم','المحكمة / الدائرة','الاستحقاق','الحالة',''],r.map(t=>{const i=admInfo(t);return `<tr><td>${admNo(t)}</td><td>${esc(t.title)}</td><td class="k" onclick="go('case:${t.caseId}')">${esc(i.no)||'—'}</td><td>${esc(i.cl)}<br><small>${esc(i.opp)}</small></td><td>${esc(i.court)||'—'}</td>${dc(t)}<td>${badge(t.status)}</td>${ac(t)}</tr>`}))
 :tbl(['المهمة','النوع','العميل','الاستحقاق','الأولوية','الحالة',''],r.map(t=>`<tr><td>${isAdm(t)?`<b>${admNo(t)}</b> `:''}${esc(t.title)}${t.caseId?`<br><small style="color:var(--mu)">${esc(cs(t.caseId))}</small>`:''}</td><td>${catTag(t)}</td><td>${esc(cl(t.client))}</td>${dc(t)}<td>${badge(t.pri)}</td><td>${badge(t.status)}</td>${ac(t)}</tr>`)))},
 fin(){const f=fin();return head('الحسابات','',`<button class="btn" onclick="openForm('pays')">+ تحصيل</button><button class="btn gd" onclick="openForm('exps')">+ مصروف</button>`)+`<div class="grid"><div class="stat"><small>إجمالي الأتعاب</small><b>${money(f.fees)}</b></div><div class="stat"><small>الإيرادات (أتعاب محصّلة)</small><b>${money(f.rev)}</b></div><div class="stat bad"><small>المتبقي</small><b>${money(f.rem)}</b></div><div class="stat"><small>مصروفات المكتب</small><b>${money(f.ex)}</b></div><div class="stat"><small>مدفوع نيابة عن العملاء (ليس أتعابًا)</small><b>${money(f.cx)}</b></div></div>
-<div class="card"><h3>التحصيلات</h3>${tbl(['التاريخ','رقم الإيصال','القضية','المبلغ','الطريقة',''],[...S.pays].reverse().map(p=>`<tr><td>${p.date}</td><td>${esc(p.rno||'—')}</td><td>${esc(cs(p.caseId))}</td><td>${money(p.amt)}</td><td>${p.method}</td><td><button class="btn o s" onclick="openForm('pays',S.pays.find(x=>x.id=='${p.id}'))">تعديل</button> <button class="btn o s" onclick="receipt('${p.id}')">إيصال</button> <button class="btn r s" onclick="del('pays','${p.id}')">×</button></td></tr>`))}</div>
-<div class="card"><h3>المصروفات</h3>${tbl(['التاريخ','البيان','النوع','المبلغ',''],[...S.exps].reverse().map(x=>`<tr><td>${x.date}</td><td>${x.cat?'<b>'+esc(x.cat)+'</b> – ':''}${esc(x.notes)} ${x.caseId?'– '+esc(cs(x.caseId)):''}</td><td>${badge(x.kind)}</td><td>${money(x.amt)}</td><td><button class="btn o s" onclick="openForm('exps',S.exps.find(y=>y.id=='${x.id}'))">تعديل</button> <button class="btn r s" onclick="del('exps','${x.id}')">×</button></td></tr>`))}</div>`},
+<div class="card"><h3>التحصيلات</h3>${tbl(['التاريخ','رقم الإيصال','القضية','المبلغ','الطريقة',''],[...S.pays].reverse().map(p=>`<tr><td>${esc(p.date)}</td><td>${esc(p.rno||'—')}</td><td>${esc(cs(p.caseId))}</td><td>${money(p.amt)}</td><td>${esc(p.method)}</td><td><button class="btn o s" onclick="openForm('pays',S.pays.find(x=>x.id=='${p.id}'))">تعديل</button> <button class="btn o s" onclick="receipt('${p.id}')">إيصال</button> <button class="btn r s" onclick="del('pays','${p.id}')">×</button></td></tr>`))}</div>
+<div class="card"><h3>المصروفات</h3>${tbl(['التاريخ','البيان','النوع','المبلغ',''],[...S.exps].reverse().map(x=>`<tr><td>${esc(x.date)}</td><td>${x.cat?'<b>'+esc(x.cat)+'</b> – ':''}${esc(x.notes)} ${x.caseId?'– '+esc(cs(x.caseId)):''}</td><td>${badge(x.kind)}</td><td>${money(x.amt)}</td><td><button class="btn o s" onclick="openForm('exps',S.exps.find(y=>y.id=='${x.id}'))">تعديل</button> <button class="btn r s" onclick="del('exps','${x.id}')">×</button></td></tr>`))}</div>`},
 calendar(){const y=calM.getFullYear(),mo=calM.getMonth(),n=new Date(y,mo+1,0).getDate(),st=(calM.getDay()+1)%7;let c=['سبت','أحد','إثنين','ثلاثاء','أربعاء','خميس','جمعة'].map(x=>`<div class="h">${x}</div>`).join('')+'<div style="border:0;background:none"></div>'.repeat(st);
 for(let i=1;i<=n;i++){const ds=`${y}-${String(mo+1).padStart(2,'0')}-${String(i).padStart(2,'0')}`;c+=`<div class="${ds==today?'t':''}"><b>${i}</b>${S.sessions.filter(s=>s.date==ds).map(s=>`<span class="ev" onclick="go('case:${s.caseId}')">⚖ ${esc(cs(s.caseId).split(' – ')[0])}</span>`).join('')}${S.tasks.filter(t=>t.due==ds&&t.status!='منجزة').map(t=>`<span class="ev tk" onclick="go('tasks')">${isAdm(t)?'🚶':'✔'} ${esc(t.title)}</span>`).join('')}${dlOn(ds).map(x=>`<span class="ev dl" onclick="go('case:${x.k.id}')">⏰ ${esc(x.type)}</span>`).join('')}${instOn(ds).map(x=>`<span class="ev dl" onclick="go('case:${x.k.id}')">₤ قسط ${esc(mt(x.amt))}</span>`).join('')}</div>`}
 return head('الأجندة القانونية','',`<button class="btn o" onclick="calM.setMonth(calM.getMonth()+1);render()">‹ التالي</button><b>${calM.toLocaleDateString('ar-EG',{month:'long',year:'numeric'})}</b><button class="btn o" onclick="calM.setMonth(calM.getMonth()-1);render()">السابق ›</button>`)+`<div class="cal">${c}</div><p style="color:var(--mu)">الأخضر: جلسات · الذهبي: مهام. اضغط على الموعد لفتح الملف.</p>`},
@@ -745,7 +933,7 @@ function markPost(id,quiet){const s=S.sessions.find(x=>x.id==id);if(!s)return;if
 s.postRem=today;if(!S.msgs.some(x=>x.sid==id&&x.type=='تأجيل'))S.msgs.push({sid:id,caseId:s.caseId,type:'تأجيل',at:today});save();render()}
 function unmarkPost(id){const s=S.sessions.find(x=>x.id==id);if(!s)return;delete s.postRem;save();render()}
 const waBtn=s=>s.done?(s.result?`<button class="btn gd s" onclick="waOpen('${s.id}','قرار')">إرسال قرار / تأجيل</button>`:''):(s.date>=today?`<button class="btn gd s" onclick="waOpen('${s.id}','تذكير')">${s.date==d(1)?'تذكير بجلسة الغد':'تذكير بالجلسة'}</button>`:'');
-const sessRows=a=>a.map(s=>`<tr><td>${s.date}</td><td>${esc(cl((S.cases.find(x=>x.id==s.caseId)||{}).client))}</td><td>${esc(cs(s.caseId))}</td><td>${esc(s.req)}</td><td>${waBtn(s)}</td></tr>`);
+const sessRows=a=>a.map(s=>`<tr><td>${esc(s.date)}</td><td>${esc(cl((S.cases.find(x=>x.id==s.caseId)||{}).client))}</td><td>${esc(cs(s.caseId))}</td><td>${esc(s.req)}</td><td>${waBtn(s)}</td></tr>`);
 const SH=['التاريخ','العميل','القضية','المطلوب',''];
 function logMsg(id,type){const s=S.sessions.find(x=>x.id==id)||{};const m=S.msgs.find(x=>x.sid==id&&x.type==type);if(m)m.at=today;else S.msgs.push({sid:id,caseId:s.caseId,type,at:today});save()}
 function waOpen(id,kind){const s=S.sessions.find(x=>x.id==id);if(!s)return;const k=S.cases.find(x=>x.id==s.caseId)||{},c=S.clients.find(x=>x.id==k.client)||{};
@@ -757,7 +945,7 @@ let txt;
 if(kind=='تذكير')txt=tpl(CFG.wa.remind,V());
 else if(kind=='تأجيل')txt=pTxt(dn);else txt=tpl(CFG.wa.decision,V(s.next));
 const ph=[c.phone,c.phone2].filter(Boolean),old=S.msgs.find(x=>x.sid==id&&x.type==kind);
-const m=modal(`<h3>${kind=='تذكير'?'تذكير بالجلسة':kind=='تأجيل'?'تذكير بتأجيل الجلسة':'قرار / تأجيل الجلسة'} عبر واتساب</h3>${old?`<div class="note">سبق فتح رسالة من هذا النوع لهذه الجلسة بتاريخ ${old.at}. تأكد قبل الإرسال حتى لا تتكرر.</div>`:''}${kind=='تأجيل'?'<div class="note">تبقى الجلسة في قائمة «بدون ملاحظات أو قرارات» حتى تضغط «تأكيد إرسال تذكير التأجيل» أو تسجّل قرارًا/جلسة جديدة.</div>':''}<label>إلى</label>${ph.length?`<select id="wp">${ph.map(p=>`<option value="${esc(p)}">${esc(p)}</option>`).join('')}</select><small id="wn" style="color:var(--mu)"></small>`:'<div class="note">لا يوجد رقم هاتف مسجّل لهذا العميل. أضفه من ملف العميل.</div>'}${kind=='تأجيل'?'<label>موعد الجلسة الجديدة (إن عُرف – اختياري)</label><input type="date" id="wnd" value="'+dn+'">':''}<label>نص الرسالة (قابل للتعديل قبل الإرسال)</label><textarea id="wt" rows="9">${esc(txt)}</textarea><div class="bar" style="margin-top:12px"><a class="btn" id="wgo" target="_blank" rel="noopener noreferrer" href="#" ${ph.length?'':'aria-disabled="true"'}>فتح واتساب</a><button class="btn o" id="wcp">نسخ نص الرسالة</button>${kind=='تأجيل'||(kind=='قرار'&&s.pend&&!s.postRem)?'<button type="button" class="btn gd" id="wdone">'+(kind=='تأجيل'?'✓ تأكيد إرسال تذكير التأجيل':'✓ تأكيد إرسال القرار')+'</button>':''}<button class="btn o" id="wx">إغلاق</button></div><p style="color:var(--mu);font-size:13px">لا يُرسل شيء تلقائيًا: تفتح المحادثة برسالتك وتضغط إرسال بنفسك. إن لم يفتح واتساب (مثلًا داخل معاينة محصورة) فاستخدم «نسخ نص الرسالة» ثم الصقها في المحادثة.</p>`);
+const m=modal(`<h3>${kind=='تذكير'?'تذكير بالجلسة':kind=='تأجيل'?'تذكير بتأجيل الجلسة':'قرار / تأجيل الجلسة'} عبر واتساب</h3>${old?`<div class="note">سبق فتح رسالة من هذا النوع لهذه الجلسة بتاريخ ${esc(old.at)}. تأكد قبل الإرسال حتى لا تتكرر.</div>`:''}${kind=='تأجيل'?'<div class="note">تبقى الجلسة في قائمة «بدون ملاحظات أو قرارات» حتى تضغط «تأكيد إرسال تذكير التأجيل» أو تسجّل قرارًا/جلسة جديدة.</div>':''}<label>إلى</label>${ph.length?`<select id="wp">${ph.map(p=>`<option value="${esc(p)}">${esc(p)}</option>`).join('')}</select><small id="wn" style="color:var(--mu)"></small>`:'<div class="note">لا يوجد رقم هاتف مسجّل لهذا العميل. أضفه من ملف العميل.</div>'}${kind=='تأجيل'?'<label>موعد الجلسة الجديدة (إن عُرف – اختياري)</label><input type="date" id="wnd" value="'+dn+'">':''}<label>نص الرسالة (قابل للتعديل قبل الإرسال)</label><textarea id="wt" rows="9">${esc(txt)}</textarea><div class="bar" style="margin-top:12px"><a class="btn" id="wgo" target="_blank" rel="noopener noreferrer" href="#" ${ph.length?'':'aria-disabled="true"'}>فتح واتساب</a><button class="btn o" id="wcp">نسخ نص الرسالة</button>${kind=='تأجيل'||(kind=='قرار'&&s.pend&&!s.postRem)?'<button type="button" class="btn gd" id="wdone">'+(kind=='تأجيل'?'✓ تأكيد إرسال تذكير التأجيل':'✓ تأكيد إرسال القرار')+'</button>':''}<button class="btn o" id="wx">إغلاق</button></div><p style="color:var(--mu);font-size:13px">لا يُرسل شيء تلقائيًا: تفتح المحادثة برسالتك وتضغط إرسال بنفسك. إن لم يفتح واتساب (مثلًا داخل معاينة محصورة) فاستخدم «نسخ نص الرسالة» ثم الصقها في المحادثة.</p>`);
 m.querySelector('#wx').onclick=()=>m.remove();const sel=m.querySelector('#wp'),ta=m.querySelector('#wt'),gb=m.querySelector('#wgo'),cp=m.querySelector('#wcp');
 const link=()=>'https://wa.me/'+(sel?intl(sel.value):'')+'?text='+encodeURIComponent(ta.value);
 const upd=()=>{if(sel){m.querySelector('#wn').textContent='يُفتح بالرقم +'+intl(sel.value);gb.href=link()}};
@@ -766,32 +954,17 @@ const nd=m.querySelector('#wnd');if(nd)nd.onchange=()=>{ta.value=pTxt(nd.value);
 const wd=m.querySelector('#wdone');if(wd)wd.onclick=()=>{markPost(id,1);m.remove()};
 gb.onclick=e=>{if(!sel){e.preventDefault();return}gb.href=link();logMsg(id,kind);gb.textContent='فُتح واتساب ✓'};
 cp.onclick=async()=>{let ok=false;try{await navigator.clipboard.writeText(ta.value);ok=true}catch(e){try{ta.select();ok=document.execCommand('copy')}catch(e2){}}cp.textContent=ok?'تم النسخ ✓':'تعذّر النسخ، حدّد النص وانسخه يدويًا'}}
-/* ===== إشعار العميل بمهمة عبر واتساب (اختياري؛ لا يؤثر على الإنجاز/التأجيل/التعديل) ===== */
-const TKINDS=[['taskRemind','مهمة قادمة / قيد التنفيذ'],['taskDone','مهمة مكتملة'],['taskUpd','مهمة محدّثة / مؤجّلة']];
-const tkKind=t=>t.status=='منجزة'?'taskDone':(t.hist||[]).length?'taskUpd':'taskRemind';
-function waTask(id){const t=S.tasks.find(x=>x.id==id);if(!t)return;const k=S.cases.find(x=>x.id==t.caseId)||{},c=S.clients.find(x=>x.id==(k.client||t.client))||{};
-const h=(t.hist||[]).slice(-1)[0]||{},ref=t.caseId&&k.id?`رقم ${k.no||''}/${k.year||''} (${k.subject||''})`:'الخاصة بكم';
-const V={client:c.name||'',office:CFG.office.full,ref,where:[k.court,k.circuit].filter(Boolean).join(' – '),task:t.title||'',taskdate:t.due?fmtD(t.due):'',donedate:fmtD(t.doneAt||today),notes:t.notes||'',olddate:h.from?fmtD(h.from):'',newdate:t.due?fmtD(t.due):'',why:h.why||''};
-const mk=q=>tpl(CFG.wa[q],V),ph=[c.phone,c.phone2].filter(Boolean),k0=tkKind(t);
-const m=modal(`<h3>إشعار العميل بمهمة عبر واتساب (اختياري)</h3><p><b>${esc(t.title)}</b></p><label>إلى</label>${ph.length?`<select id="wp">${ph.map(p=>`<option value="${esc(p)}">${esc(p)}</option>`).join('')}</select><small id="wn" style="color:var(--mu)"></small>`:'<div class="note">لا يوجد رقم هاتف مسجّل لهذا العميل. أضفه من ملف العميل.</div>'}<label>نوع الرسالة</label><select id="wk">${TKINDS.map(([q,l])=>`<option value="${q}" ${q==k0?'selected':''}>${l}</option>`).join('')}</select><label>نص الرسالة (قابل للتعديل قبل الإرسال)</label><textarea id="wt" rows="9">${esc(mk(k0))}</textarea><div class="bar" style="margin-top:12px"><a class="btn" id="wgo" target="_blank" rel="noopener noreferrer" href="#" ${ph.length?'':'aria-disabled="true"'}>فتح واتساب</a><button class="btn o" id="wcp">نسخ نص الرسالة</button><button class="btn o" id="wx">إغلاق</button></div><p style="color:var(--mu);font-size:13px">الإرسال اختياري ولا يرتبط بإنجاز المهمة أو تأجيلها أو تعديلها. لا يُرسل شيء تلقائيًا: تفتح المحادثة برسالتك وتضغط إرسال بنفسك. إن لم يفتح واتساب فاستخدم «نسخ نص الرسالة».</p>`);
-m.querySelector('#wx').onclick=()=>m.remove();const sel=m.querySelector('#wp'),ta=m.querySelector('#wt'),gb=m.querySelector('#wgo'),cp=m.querySelector('#wcp'),wk=m.querySelector('#wk');
-const link=()=>'https://wa.me/'+(sel?intl(sel.value):'')+'?text='+encodeURIComponent(ta.value);
-const upd=()=>{if(sel){m.querySelector('#wn').textContent='يُفتح بالرقم +'+intl(sel.value);gb.href=link()}};
-if(sel){sel.onchange=upd;ta.oninput=upd;upd()}
-wk.onchange=()=>{ta.value=mk(wk.value);upd()};
-gb.onclick=e=>{if(!sel){e.preventDefault();return}gb.href=link();const ty='مهمة – '+TKINDS.find(x=>x[0]==wk.value)[1],o=S.msgs.find(x=>x.tid==id&&x.type==ty);if(o)o.at=today;else S.msgs.push({tid:id,caseId:t.caseId,type:ty,at:today});save();gb.textContent='فُتح واتساب ✓'};
-cp.onclick=async()=>{let ok=false;try{await navigator.clipboard.writeText(ta.value);ok=true}catch(e){try{ta.select();ok=document.execCommand('copy')}catch(e2){}}cp.textContent=ok?'تم النسخ ✓':'تعذّر النسخ، حدّد النص وانسخه يدويًا'}}
 const mt=n=>Number(n||0).toLocaleString('ar-EG')+' ج.م';
 const byDate=(a,b)=>a.date>b.date?1:a.date<b.date?-1:0;
 const tlItems=k=>{const a=k.timeline.map(x=>({t:x.t,x:x.x,f:0}));if(tlFin){S.pays.filter(p=>p.caseId==k.id).forEach(p=>a.push({t:p.date,x:'💰 تحصيل '+mt(p.amt)+(p.notes?' – '+p.notes:''),f:1}));S.exps.filter(e=>e.caseId==k.id).forEach(e=>a.push({t:e.date,x:'🧾 مصروف '+mt(e.amt)+(e.cat?' ('+e.cat+')':'')+(e.notes?' – '+e.notes:'')+' · '+e.kind,f:1}))}return a.sort((u,v)=>u.t<v.t?1:u.t>v.t?-1:0)};
 function payList(cid){const k=S.cases.find(x=>x.id==cid);if(!k)return;const a=S.pays.filter(p=>p.caseId==cid).sort(byDate),tot=a.reduce((s,p)=>s+ +p.amt,0);
-const m=modal(`<h3>دفعات التحصيل – ${esc(cs(cid))}</h3>${tbl(['التاريخ','المبلغ','الطريقة','البيان',''],a.map(p=>`<tr><td>${p.date}</td><td>${money(p.amt)}</td><td>${esc(p.method)}</td><td>${esc(p.notes)}</td><td><button class="btn o s" data-e="${p.id}">تعديل</button> <button class="btn r s" data-d="${p.id}">×</button></td></tr>`))}<div class="sum">إجمالي المحصّل: <b>${money(tot)}</b> · الأتعاب المتفق عليها: ${money(k.fee)} · المتبقي: <b>${money(k.fee-tot)}</b></div><div class="bar" style="margin-top:12px"><button class="btn" id="pa">+ إضافة تحصيل</button><button class="btn o" id="px">إغلاق</button></div>`);
+const m=modal(`<h3>دفعات التحصيل – ${esc(cs(cid))}</h3>${tbl(['التاريخ','المبلغ','الطريقة','البيان',''],a.map(p=>`<tr><td>${esc(p.date)}</td><td>${money(p.amt)}</td><td>${esc(p.method)}</td><td>${esc(p.notes)}</td><td><button class="btn o s" data-e="${p.id}">تعديل</button> <button class="btn r s" data-d="${p.id}">×</button></td></tr>`))}<div class="sum">إجمالي المحصّل: <b>${money(tot)}</b> · الأتعاب المتفق عليها: ${money(k.fee)} · المتبقي: <b>${money(k.fee-tot)}</b></div><div class="bar" style="margin-top:12px"><button class="btn" id="pa">+ إضافة تحصيل</button><button class="btn o" id="px">إغلاق</button></div>`);
 m.firstChild.style.maxWidth='720px';m.querySelector('#px').onclick=()=>m.remove();
 m.querySelector('#pa').onclick=()=>{m.remove();openForm('pays',{id:uid(),caseId:cid,date:today,method:'نقدًا'},()=>payList(cid))};
 m.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{m.remove();openForm('pays',S.pays.find(x=>x.id==b.dataset.e),()=>payList(cid))});
 m.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{if(confirm('حذف هذه الدفعة؟')){S.pays=S.pays.filter(x=>x.id!=b.dataset.d);save();m.remove();render();payList(cid)}})}
 function expList(cid){const k=S.cases.find(x=>x.id==cid);if(!k)return;const a=S.exps.filter(e=>e.caseId==cid).sort(byDate),sm=f=>a.filter(f).reduce((s,e)=>s+ +e.amt,0),tot=sm(()=>1),cl2=sm(e=>e.kind!='مصروف للمكتب');
-const m=modal(`<h3>مصروفات القضية – ${esc(cs(cid))}</h3>${tbl(['تاريخ الإيداع / الصرف','النوع','البيان','على حساب','القيمة',''],a.map(e=>`<tr><td>${e.date}</td><td>${esc(e.cat)||'—'}</td><td>${esc(e.notes)}</td><td>${badge(e.kind)}</td><td>${money(e.amt)}</td><td><button class="btn o s" data-e="${e.id}">تعديل</button> <button class="btn r s" data-d="${e.id}">×</button></td></tr>`))}<div class="sum">إجمالي المصروفات: <b>${money(tot)}</b> · نيابة عن العميل: ${money(cl2)} · مصروفات المكتب: ${money(tot-cl2)}</div><p style="color:var(--mu);font-size:13px;margin:8px 0 0">المصروفات المدفوعة نيابة عن العميل لا تُحسب أتعابًا للمكتب.</p><div class="bar" style="margin-top:12px"><button class="btn" id="ea">+ إضافة مصروف</button><button class="btn o" id="ex">إغلاق</button></div>`);
+const m=modal(`<h3>مصروفات القضية – ${esc(cs(cid))}</h3>${tbl(['تاريخ الإيداع / الصرف','النوع','البيان','على حساب','القيمة',''],a.map(e=>`<tr><td>${esc(e.date)}</td><td>${esc(e.cat)||'—'}</td><td>${esc(e.notes)}</td><td>${badge(e.kind)}</td><td>${money(e.amt)}</td><td><button class="btn o s" data-e="${e.id}">تعديل</button> <button class="btn r s" data-d="${e.id}">×</button></td></tr>`))}<div class="sum">إجمالي المصروفات: <b>${money(tot)}</b> · نيابة عن العميل: ${money(cl2)} · مصروفات المكتب: ${money(tot-cl2)}</div><p style="color:var(--mu);font-size:13px;margin:8px 0 0">المصروفات المدفوعة نيابة عن العميل لا تُحسب أتعابًا للمكتب.</p><div class="bar" style="margin-top:12px"><button class="btn" id="ea">+ إضافة مصروف</button><button class="btn o" id="ex">إغلاق</button></div>`);
 m.firstChild.style.maxWidth='760px';m.querySelector('#ex').onclick=()=>m.remove();
 m.querySelector('#ea').onclick=()=>{m.remove();openForm('exps',{id:uid(),caseId:cid,date:today,kind:'نيابة عن العميل'},()=>expList(cid))};
 m.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{m.remove();openForm('exps',S.exps.find(x=>x.id==b.dataset.e),()=>expList(cid))});
@@ -842,9 +1015,9 @@ const docRec=(ent,id)=>S[ent].find(x=>x.id==id);
 const fmtSz=n=>n>1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB';
 const docAll=()=>['clients','cases'].flatMap(ent=>S[ent].flatMap(r=>(r.docs||[]).map(x=>Object.assign({ent,r},x))));
 const docSoon=n=>docAll().filter(x=>x.exp&&dayDiff(x.exp)<=n).sort((a,b)=>a.exp>b.exp?1:a.exp<b.exp?-1:0);
-const docExpBadge=x=>{if(!x.exp)return '';const n=dayDiff(x.exp);return n<0?`<span class="badge x">انتهى منذ ${-n} يوم</span>`:n==0?'<span class="badge x">ينتهي اليوم</span>':n<=30?`<span class="badge w">ينتهي بعد ${n} يوم</span>`:`<span class="badge">ينتهي ${x.exp}</span>`};
+const docExpBadge=x=>{if(!x.exp)return '';const n=dayDiff(x.exp);return n<0?`<span class="badge x">انتهى منذ ${-n} يوم</span>`:n==0?'<span class="badge x">ينتهي اليوم</span>':n<=30?`<span class="badge w">ينتهي بعد ${n} يوم</span>`:`<span class="badge">ينتهي ${esc(x.exp)}</span>`};
 function docCard(ent,id){const r=docRec(ent,id);if(!r)return '';const a=(r.docs||[]).slice().sort((x,y)=>x.date<y.date?1:-1);
-return `<div class="card"><h3>🗄 المستندات <span class="cnt">${a.length}</span> <button class="btn s" onclick="docUpload('${ent}','${id}')">+ رفع مستند</button></h3>${tbl(['المستند','النوع','التاريخ','الصلاحية',''],a.map(x=>`<tr><td>${esc(x.name)}<br><small style="color:var(--mu)">${fmtSz(x.size||0)}${x.note?' · '+esc(x.note):''}</small></td><td>${esc(x.type)}</td><td>${x.date}</td><td>${docExpBadge(x)||'—'}</td><td><div class="act"><button class="btn s" onclick="docOpen('${x.id}','${ent}','${id}')">فتح</button><button class="btn r s" onclick="docDel('${ent}','${id}','${x.id}')">×</button></div></td></tr>`))}</div>`}
+return `<div class="card"><h3>🗄 المستندات <span class="cnt">${a.length}</span> <button class="btn s" onclick="docUpload('${ent}','${id}')">+ رفع مستند</button></h3>${tbl(['المستند','النوع','التاريخ','الصلاحية',''],a.map(x=>`<tr><td>${esc(x.name)}<br><small style="color:var(--mu)">${fmtSz(x.size||0)}${x.note?' · '+esc(x.note):''}</small></td><td>${esc(x.type)}</td><td>${esc(x.date)}</td><td>${docExpBadge(x)||'—'}</td><td><div class="act"><button class="btn s" onclick="docOpen('${x.id}','${ent}','${id}')">فتح</button><button class="btn r s" onclick="docDel('${ent}','${id}','${x.id}')">×</button></div></td></tr>`))}</div>`}
 function docCompress(f){return new Promise(res=>{if(!/^image\/(jpeg|png|webp)$/.test(f.type)||f.size<300*1024)return res(f);const im=new Image(),u=URL.createObjectURL(f);im.onerror=()=>{URL.revokeObjectURL(u);res(f)};im.onload=()=>{const sc=Math.min(1,1800/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>res(b&&b.size<f.size?new File([b],f.name.replace(/\.\w+$/,'')+'.jpg',{type:'image/jpeg'}):f),'image/jpeg',.82)};im.src=u})}
 function docUpload(ent,id){const r=docRec(ent,id);if(!r)return;
 const m=modal(`<h3>رفع مستند – ${esc(ent=='clients'?r.name:cs(id))}</h3><div class="ffg"><div class="fld w2"><label>الملفات (صور أو PDF، حتى 10 ميجا للملف) *</label><input type="file" id="du1" multiple accept="image/*,application/pdf,.doc,.docx"></div><div class="fld"><label>النوع</label><select id="du2">${DOCT.map(t=>`<option>${t}</option>`).join('')}</select></div><div class="fld"><label>تاريخ انتهاء الصلاحية (للتوكيلات، اختياري)</label><input type="date" id="du3"></div><div class="fld w2"><label>ملاحظة</label><input id="du4"></div></div><div class="bar fbar"><button class="btn" id="duok">رفع</button><button class="btn o" id="dux">إلغاء</button></div>`);
@@ -862,7 +1035,7 @@ const {data,error}=await sb.storage.from(BK).createSignedUrl(x.path,300);if(erro
 if(w)w.location=data.signedUrl;else location.href=data.signedUrl}
 async function docDel(ent,id,did){const r=docRec(ent,id),x=r&&(r.docs||[]).find(y=>y.id==did);if(!x||!confirm('حذف المستند «'+x.name+'» نهائيًا من الأرشيف؟ لا يمكن استعادته.'))return;
 const {error}=await sb.storage.from(BK).remove([x.path]);if(error){alert('تعذّر حذف الملف: '+error.message);return}r.docs=r.docs.filter(y=>y.id!=did);save();render()}
-function docDashCard(){const a=docSoon(30);if(!a.length)return '';return `<div class="card al"><h3>🗄 مستندات / توكيلات تنتهي قريبًا <span class="cnt">${a.length}</span></h3>${tbl(['المستند','الخاص بـ','الصلاحية'],a.slice(0,8).map(x=>`<tr class="k" onclick="go('${x.ent=='clients'?'client':'case'}:${x.r.id}')"><td>${esc(x.type)} – ${esc(x.name)}</td><td>${esc(x.ent=='clients'?x.r.name:cs(x.r.id))}</td><td>${x.exp}<br>${docExpBadge(x)}</td></tr>`))}</div>`}
+function docDashCard(){const a=docSoon(30);if(!a.length)return '';return `<div class="card al"><h3>🗄 مستندات / توكيلات تنتهي قريبًا <span class="cnt">${a.length}</span></h3>${tbl(['المستند','الخاص بـ','الصلاحية'],a.slice(0,8).map(x=>`<tr class="k" onclick="go('${x.ent=='clients'?'client':'case'}:${x.r.id}')"><td>${esc(x.type)} – ${esc(x.name)}</td><td>${esc(x.ent=='clients'?x.r.name:cs(x.r.id))}</td><td>${esc(x.exp)}<br>${docExpBadge(x)}</td></tr>`))}</div>`}
 /* ===== الأقساط ===== */
 const instPay=i=>i.payId&&S.pays.some(p=>p.id==i.payId);
 const instAll=()=>S.cases.flatMap(k=>(k.inst||[]).map(x=>Object.assign({k},x)));
@@ -872,7 +1045,7 @@ const instOn=ds=>instOpen().filter(x=>x.due==ds);
 const instBadge=x=>{if(instPay(x))return '<span class="badge n">مدفوع ✓</span>';const n=dayDiff(x.due);return n<0?`<span class="badge x">متأخر ${-n} يوم</span>`:n==0?'<span class="badge x">يستحق اليوم</span>':n<=7?`<span class="badge w">بعد ${n} يوم</span>`:`<span class="badge">بعد ${n} يوم</span>`};
 const addM=(st,n)=>{const x=new Date(st+'T00:00'),dd=x.getDate();x.setDate(1);x.setMonth(x.getMonth()+n);const last=new Date(x.getFullYear(),x.getMonth()+1,0).getDate();x.setDate(Math.min(dd,last));return ymd(x)};
 function instCard(k){const a=(k.inst||[]).slice().sort((x,y)=>x.due>y.due?1:x.due<y.due?-1:0),tot=a.reduce((s,x)=>s+ +x.amt,0),pd=a.filter(instPay).reduce((s,x)=>s+ +x.amt,0),rem=(+k.fee||0)-paid(k.id);
-return `<div class="card"><h3>📅 الأقساط <span class="bar" style="display:inline-flex;margin-inline-start:8px"><button class="btn s" onclick="instGen('${k.id}')">جدولة أقساط</button><button class="btn o s" onclick="instForm('${k.id}')">+ قسط</button></span></h3>${tbl(['الاستحقاق','المبلغ','البيان','الحالة',''],a.map(x=>`<tr><td>${x.due}</td><td>${money(x.amt)}</td><td>${esc(x.note)}</td><td>${instBadge(x)}</td><td><div class="act">${instPay(x)?`<button class="btn o s" onclick="instUnpay('${k.id}','${x.id}')">إلغاء السداد</button>`:`<button class="btn s" onclick="instDo('${k.id}','${x.id}')">تسجيل السداد</button><button class="btn o s" onclick="instForm('${k.id}','${x.id}')">تعديل</button>`}<button class="btn r s" onclick="instDel('${k.id}','${x.id}')">×</button></div></td></tr>`))}${(()=>{const o=a.filter(x=>!instPay(x)&&x.due<today);return o.length?`<div class="note" style="color:var(--red);margin-top:10px">⚠ أقساط متأخرة: ${o.length} بإجمالي ${money(o.reduce((s,x)=>s+ +x.amt,0))}</div>`:''})()}<div class="sum">إجمالي الأقساط: <b>${money(tot)}</b> · المسدد منها: ${money(pd)} · المتبقي من الأقساط: <b>${money(tot-pd)}</b>${tot!=rem&&a.length?`<br><small style="color:var(--mu)">المتبقي على القضية (الأتعاب − المحصّل) = ${money(rem)}؛ ${tot-pd>rem?'مجموع الأقساط المتبقية يزيد عنه':'مجموع الأقساط المتبقية أقل منه'}.</small>`:''}</div></div>`}
+return `<div class="card"><h3>📅 الأقساط <span class="bar" style="display:inline-flex;margin-inline-start:8px"><button class="btn s" onclick="instGen('${k.id}')">جدولة أقساط</button><button class="btn o s" onclick="instForm('${k.id}')">+ قسط</button></span></h3>${tbl(['الاستحقاق','المبلغ','البيان','الحالة',''],a.map(x=>`<tr><td>${esc(x.due)}</td><td>${money(x.amt)}</td><td>${esc(x.note)}</td><td>${instBadge(x)}</td><td><div class="act">${instPay(x)?`<button class="btn o s" onclick="instUnpay('${k.id}','${x.id}')">إلغاء السداد</button>`:`<button class="btn s" onclick="instDo('${k.id}','${x.id}')">تسجيل السداد</button><button class="btn o s" onclick="instForm('${k.id}','${x.id}')">تعديل</button>`}<button class="btn r s" onclick="instDel('${k.id}','${x.id}')">×</button></div></td></tr>`))}${(()=>{const o=a.filter(x=>!instPay(x)&&x.due<today);return o.length?`<div class="note" style="color:var(--red);margin-top:10px">⚠ أقساط متأخرة: ${o.length} بإجمالي ${money(o.reduce((s,x)=>s+ +x.amt,0))}</div>`:''})()}<div class="sum">إجمالي الأقساط: <b>${money(tot)}</b> · المسدد منها: ${money(pd)} · المتبقي من الأقساط: <b>${money(tot-pd)}</b>${tot!=rem&&a.length?`<br><small style="color:var(--mu)">المتبقي على القضية (الأتعاب − المحصّل) = ${money(rem)}؛ ${tot-pd>rem?'مجموع الأقساط المتبقية يزيد عنه':'مجموع الأقساط المتبقية أقل منه'}.</small>`:''}</div></div>`}
 function instGen(cid){const k=S.cases.find(x=>x.id==cid);if(!k)return;const rem=Math.max(0,(+k.fee||0)-paid(cid));
 const m=modal(`<h3>جدولة أقساط – ${esc(cs(cid))}</h3><div class="ffg"><div class="fld"><label>المبلغ المراد تقسيمه (ج.م) *</label><input type="number" id="ig1" min="1" step="any" value="${rem||''}"></div><div class="fld"><label>عدد الأقساط *</label><input type="number" id="ig2" min="1" max="60" value="3"></div><div class="fld"><label>تاريخ أول قسط *</label><input type="date" id="ig3" value="${addM(today,1)}"></div><div class="fld"><label>الفاصل بين الأقساط (شهور)</label><input type="number" id="ig4" min="1" max="12" value="1"></div></div><div class="sum" id="igp"></div><div class="bar fbar"><button class="btn" id="igok">إنشاء الأقساط</button><button class="btn o" id="igx">إلغاء</button></div>`);
 const g=i=>m.querySelector(i);
@@ -886,15 +1059,15 @@ const m=modal(`<h3>${ex?'تعديل':'إضافة'} قسط – ${esc(cs(cid))}</h
 m.querySelector('#ifx').onclick=()=>m.remove();
 m.querySelector('#ifok').onclick=()=>{const du=m.querySelector('#if1').value,am=+m.querySelector('#if2').value;if(!du||!(am>0)){alert('أدخل تاريخ الاستحقاق ومبلغًا أكبر من صفر.');return}r.due=du;r.amt=am;r.note=(m.querySelector('#if3').value||'').trim();if(!k.inst)k.inst=[];if(!ex)k.inst.push(r);save();m.remove();render()}}
 function instDo(cid,id){const k=S.cases.find(x=>x.id==cid),x=k&&(k.inst||[]).find(y=>y.id==id);if(!x)return;
-const m=modal(`<h3>تسجيل سداد قسط – ${esc(cs(cid))}</h3><p>القسط: <b>${money(x.amt)}</b> المستحق في ${x.due}. سيُسجَّل كتحصيل فعلي في الحسابات.</p><div class="ffg"><div class="fld"><label>تاريخ السداد</label><input type="date" id="ip1" value="${today}"></div><div class="fld"><label>طريقة التحصيل</label><select id="ip2">${['نقدًا','تحويل بنكي','شيك','محفظة إلكترونية'].map(o=>`<option>${o}</option>`).join('')}</select></div></div><div class="bar fbar"><button class="btn" id="ipok">تأكيد السداد</button><button class="btn o" id="ipx">إلغاء</button></div>`);
+const m=modal(`<h3>تسجيل سداد قسط – ${esc(cs(cid))}</h3><p>القسط: <b>${money(x.amt)}</b> المستحق في ${esc(x.due)}. سيُسجَّل كتحصيل فعلي في الحسابات.</p><div class="ffg"><div class="fld"><label>تاريخ السداد</label><input type="date" id="ip1" value="${today}"></div><div class="fld"><label>طريقة التحصيل</label><select id="ip2">${['نقدًا','تحويل بنكي','شيك','محفظة إلكترونية'].map(o=>`<option>${o}</option>`).join('')}</select></div></div><div class="bar fbar"><button class="btn" id="ipok">تأكيد السداد</button><button class="btn o" id="ipx">إلغاء</button></div>`);
 m.querySelector('#ipx').onclick=()=>m.remove();
 m.querySelector('#ipok').onclick=()=>{const oth=S.pays.filter(p=>p.caseId==cid).reduce((a,p)=>a+ +p.amt,0);if(+k.fee>0&&oth+ +x.amt>+k.fee&&!confirm('إجمالي التحصيلات ('+mt(oth+ +x.amt)+') سيتجاوز الأتعاب المتفق عليها ('+mt(k.fee)+'). هل تريد المتابعة؟'))return;
 const p={id:uid(),caseId:cid,date:m.querySelector('#ip1').value||today,amt:+x.amt,method:m.querySelector('#ip2').value,notes:'سداد '+(x.note||'قسط')};stampRno(p);S.pays.push(p);x.payId=p.id;save();m.remove();render();offerReceipt(p.id)}}
 function instUnpay(cid,id){const k=S.cases.find(x=>x.id==cid),x=k&&(k.inst||[]).find(y=>y.id==id);if(!x||!confirm('إلغاء سداد هذا القسط؟ سيُحذف التحصيل المرتبط به من الحسابات (يمكن استعادته من سلة المحذوفات).'))return;S.pays=S.pays.filter(p=>p.id!=x.payId);delete x.payId;save();render()}
 function instDel(cid,id){const k=S.cases.find(x=>x.id==cid);if(!k)return;const x=(k.inst||[]).find(y=>y.id==id);if(!x||!confirm('حذف هذا القسط من الجدول؟'+(instPay(x)?' (التحصيل المسجَّل يبقى كما هو)':'')))return;k.inst=k.inst.filter(y=>y.id!=id);save();render()}
-function instDashCard(){const a=instSoon(7);if(!a.length)return '';return `<div class="card al"><h3>📅 أقساط مستحقة <span class="cnt">${a.length}</span></h3>${tbl(['العميل','القضية','المبلغ','الاستحقاق',''],a.slice(0,8).map(x=>`<tr class="k" onclick="go('case:${x.k.id}')"><td>${esc(cl(x.k.client))}</td><td>${esc(cs(x.k.id))}</td><td>${money(x.amt)}</td><td>${x.due}<br>${instBadge(x)}</td><td onclick="event.stopPropagation()"><button class="btn s" onclick="instDo('${x.k.id}','${x.id}')">تسجيل السداد</button></td></tr>`))}<p style="color:var(--mu);font-size:12.5px;margin:8px 0 0">تشمل المتأخرة وما يستحق خلال 7 أيام.</p></div>`}
-function instClientCard(cid){const a=instAll().filter(x=>x.k.client==cid).sort((x,y)=>x.due>y.due?1:x.due<y.due?-1:0);if(!a.length)return '';const ov=a.filter(x=>!instPay(x)&&x.due<today);return `<div class="card"><h3>📅 الأقساط${ov.length?` <span class="badge x">${ov.length} متأخر · ${money(ov.reduce((s,x)=>s+ +x.amt,0))}</span>`:''}</h3>${tbl(['القضية','الاستحقاق','المبلغ','الحالة'],a.map(x=>`<tr class="k" onclick="go('case:${x.k.id}')"><td>${esc(cs(x.k.id))}</td><td>${x.due}</td><td>${money(x.amt)}</td><td>${instBadge(x)}</td></tr>`))}</div>`}
-P.alerts=function(){return head('التنبيهات','')+`<div class="note">${alertsOn()?'حان وقت التذكير. ':''}يظهر تنبيه جلسات الغد في لوحة التحكم الساعة ${hourLabel()} من اليوم السابق للجلسة بتوقيت جهازك، ويمكنك تغييرها من <a href="#" onclick="go('settings');return false">الإعدادات</a>. التنبيه يعمل أثناء فتح التطبيق، وإن فتحته بعد الموعد يظهر مباشرة.</div><div class="card"><h3>جلسات الغد (${tom().length})</h3>${tbl(SH,sessRows(tom()))}</div><div class="card"><h3>جلسات اليوم</h3>${tbl(SH,sessRows(S.sessions.filter(s=>!s.done&&s.date==today)))}</div>${admAlertCard(1)}${dlDashCard()}${instDashCard()}${docDashCard()}<div class="card"><h3>✔ المهام المستحقة (متأخرة واليوم)</h3>${tbl(['المهمة','العميل','الاستحقاق'],dueT().map(t=>`<tr class="k" onclick="go('tasks','due')"><td>${esc(t.title)} ${catTag(t)}</td><td>${esc(cl(t.client))}</td><td>${t.due} ${dueBadge(t)}</td></tr>`))}</div>`};
+function instDashCard(){const a=instSoon(7);if(!a.length)return '';return `<div class="card al"><h3>📅 أقساط مستحقة <span class="cnt">${a.length}</span></h3>${tbl(['العميل','القضية','المبلغ','الاستحقاق',''],a.slice(0,8).map(x=>`<tr class="k" onclick="go('case:${x.k.id}')"><td>${esc(cl(x.k.client))}</td><td>${esc(cs(x.k.id))}</td><td>${money(x.amt)}</td><td>${esc(x.due)}<br>${instBadge(x)}</td><td onclick="event.stopPropagation()"><button class="btn s" onclick="instDo('${x.k.id}','${x.id}')">تسجيل السداد</button></td></tr>`))}<p style="color:var(--mu);font-size:12.5px;margin:8px 0 0">تشمل المتأخرة وما يستحق خلال 7 أيام.</p></div>`}
+function instClientCard(cid){const a=instAll().filter(x=>x.k.client==cid).sort((x,y)=>x.due>y.due?1:x.due<y.due?-1:0);if(!a.length)return '';const ov=a.filter(x=>!instPay(x)&&x.due<today);return `<div class="card"><h3>📅 الأقساط${ov.length?` <span class="badge x">${ov.length} متأخر · ${money(ov.reduce((s,x)=>s+ +x.amt,0))}</span>`:''}</h3>${tbl(['القضية','الاستحقاق','المبلغ','الحالة'],a.map(x=>`<tr class="k" onclick="go('case:${x.k.id}')"><td>${esc(cs(x.k.id))}</td><td>${esc(x.due)}</td><td>${money(x.amt)}</td><td>${instBadge(x)}</td></tr>`))}</div>`}
+P.alerts=function(){return head('التنبيهات','')+`<div class="note">${alertsOn()?'حان وقت التذكير. ':''}يظهر تنبيه جلسات الغد في لوحة التحكم الساعة ${hourLabel()} من اليوم السابق للجلسة بتوقيت جهازك، ويمكنك تغييرها من <a href="#" onclick="go('settings');return false">الإعدادات</a>. التنبيه يعمل أثناء فتح التطبيق، وإن فتحته بعد الموعد يظهر مباشرة.</div><div class="card"><h3>جلسات الغد (${tom().length})</h3>${tbl(SH,sessRows(tom()))}</div><div class="card"><h3>جلسات اليوم</h3>${tbl(SH,sessRows(S.sessions.filter(s=>!s.done&&s.date==today)))}</div>${admAlertCard(1)}${dlDashCard()}${instDashCard()}${docDashCard()}<div class="card"><h3>✔ المهام المستحقة (متأخرة واليوم)</h3>${tbl(['المهمة','العميل','الاستحقاق'],dueT().map(t=>`<tr class="k" onclick="go('tasks','due')"><td>${esc(t.title)} ${catTag(t)}</td><td>${esc(cl(t.client))}</td><td>${esc(t.due)} ${dueBadge(t)}</td></tr>`))}</div>`};
 const DLT=[['استئناف (مدني / تجاري / عمالي / أسرة)',40],['استئناف في مادة مستعجلة',15],['استئناف حكم جنحة (حضوري)',10],['معارضة في حكم جنحة غيابي',10],['نقض (مدني / تجاري / جنائي)',60],['طعن أمام المحكمة الإدارية العليا',60],['ميعاد آخر (تحدد الأيام)',0]];
 const ymd=x=>x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');
 const dlEnd=(st,n)=>{const x=new Date(st+'T00:00');x.setDate(x.getDate()+(+n||0));return ymd(x)};
@@ -914,8 +1087,8 @@ const dlAll=()=>S.cases.flatMap(k=>(k.dl||[]).map(x=>Object.assign({k},x)));
 const dlSoon=n=>dlAll().filter(x=>!x.done&&dayDiff(x.end)<=n).sort((a,b)=>a.end>b.end?1:a.end<b.end?-1:0);
 const dlOn=ds=>dlAll().filter(x=>!x.done&&x.end==ds);
 function dlCard(k){const a=(k.dl||[]).slice().sort((x,y)=>x.end>y.end?1:x.end<y.end?-1:0);
-return `<div class="card"><h3>⏰ المواعيد القانونية والطعون <button class="btn s" onclick="dlForm('${k.id}')">+</button></h3>${dlStages(k)}${tbl(['الميعاد','من تاريخ','ينتهي في','الحالة',''],a.map(x=>`<tr><td>${esc(x.type)}${x.note?`<br><small style="color:var(--mu)">${esc(x.note)}</small>`:''}</td><td>${x.start}<br><small>${x.days} يوم</small></td><td><b>${x.end}</b><br><small>${esc(wd(x.end))}</small></td><td>${dlBadge(x)}</td><td><div class="act">${x.done?'':`<button class="btn s" onclick="dlDone('${k.id}','${x.id}')">تم</button>`}<button class="btn o s" onclick="dlForm('${k.id}','${x.id}')">تعديل</button><button class="btn r s" onclick="dlDel('${k.id}','${x.id}')">×</button></div></td></tr>`))}<p style="color:var(--mu);font-size:12.5px;margin:8px 0 0">المواعيد إرشادية ويراجعها المحامي: الحكم الغيابي يبدأ ميعاده غالبًا من الإعلان لا من صدور الحكم، ولا يُحسب يوم البداية. إن وافق آخر يوم عطلة رسمية فالقانون يمدّه لأول يوم عمل، لكن النظام لا يعتمد هذا الامتداد، فقدّم الإجراء قبل آخر يوم بمدة كافية.</p></div>`}
-function dlDashCard(){const a=dlSoon(15);if(!a.length)return '';return `<div class="card al"><h3>⏰ مواعيد قانونية قريبة <span class="cnt">${a.length}</span></h3>${tbl(['القضية','الميعاد','ينتهي في',''],a.slice(0,8).map(x=>`<tr class="k" onclick="go('case:${x.k.id}')"><td>${esc(cs(x.k.id))}<br><small style="color:var(--mu)">${esc(cl(x.k.client))}</small></td><td>${esc(x.type)}</td><td>${x.end}<br>${dlBadge(x)}</td><td onclick="event.stopPropagation()"><button class="btn s" onclick="dlDone('${x.k.id}','${x.id}')">تم</button></td></tr>`))}</div>`}
+return `<div class="card"><h3>⏰ المواعيد القانونية والطعون <button class="btn s" onclick="dlForm('${k.id}')">+</button></h3>${dlStages(k)}${tbl(['الميعاد','من تاريخ','ينتهي في','الحالة',''],a.map(x=>`<tr><td>${esc(x.type)}${x.note?`<br><small style="color:var(--mu)">${esc(x.note)}</small>`:''}</td><td>${esc(x.start)}<br><small>${x.days} يوم</small></td><td><b>${esc(x.end)}</b><br><small>${esc(wd(x.end))}</small></td><td>${dlBadge(x)}</td><td><div class="act">${x.done?'':`<button class="btn s" onclick="dlDone('${k.id}','${x.id}')">تم</button>`}<button class="btn o s" onclick="dlForm('${k.id}','${x.id}')">تعديل</button><button class="btn r s" onclick="dlDel('${k.id}','${x.id}')">×</button></div></td></tr>`))}<p style="color:var(--mu);font-size:12.5px;margin:8px 0 0">المواعيد إرشادية ويراجعها المحامي: الحكم الغيابي يبدأ ميعاده غالبًا من الإعلان لا من صدور الحكم، ولا يُحسب يوم البداية. إن وافق آخر يوم عطلة رسمية فالقانون يمدّه لأول يوم عمل، لكن النظام لا يعتمد هذا الامتداد، فقدّم الإجراء قبل آخر يوم بمدة كافية.</p></div>`}
+function dlDashCard(){const a=dlSoon(15);if(!a.length)return '';return `<div class="card al"><h3>⏰ مواعيد قانونية قريبة <span class="cnt">${a.length}</span></h3>${tbl(['القضية','الميعاد','ينتهي في',''],a.slice(0,8).map(x=>`<tr class="k" onclick="go('case:${x.k.id}')"><td>${esc(cs(x.k.id))}<br><small style="color:var(--mu)">${esc(cl(x.k.client))}</small></td><td>${esc(x.type)}</td><td>${esc(x.end)}<br>${dlBadge(x)}</td><td onclick="event.stopPropagation()"><button class="btn s" onclick="dlDone('${x.k.id}','${x.id}')">تم</button></td></tr>`))}</div>`}
 function dlForm(cid,id,st0,stg){const k=S.cases.find(x=>x.id==cid);if(!k)return;const ex=id?(k.dl||[]).find(x=>x.id==id):null,CU=DLT[DLT.length-1][0];
 const L=dlList(k).filter(x=>x[0]!=CU).map(x=>[x[0],x[1],x[2]||'']);
 if(ex&&!L.some(x=>x[0]==ex.type)){const lg=DLT.find(x=>x[0]==ex.type);if(lg)L.push([lg[0],lg[1],''])}
@@ -1024,120 +1197,12 @@ document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;const ms=docu
 (async()=>{if(KB_CONFIG.url.startsWith('YOUR')){loginUI('لم تُضبط إعدادات Supabase بعد. افتح الملف وضع الرابط والمفتاح العام في KB_CONFIG (راجع README).');return}
 sb=supabase.createClient(KB_CONFIG.url,KB_CONFIG.key);const {data}=await sb.auth.getSession();data.session?start():loginUI()})();
 </script>
-<style id="kbTplCss">
-#tplPrint{display:none}
-.kbt{align-items:flex-start;overflow:auto}
-.kbtm{max-width:1120px!important;margin:auto}
-.kbt-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
-.kbt-top h3{margin:0;font-size:19px}
-.kbt-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:10px}
-.kbt-card{background:#fff;border:1px solid #DCE4DE;border-top:2px solid #B8860B;border-radius:12px;padding:14px;text-align:right;cursor:pointer;font:inherit;color:#0F172A;transition:border-color .15s,background .15s,transform .05s}
-.kbt-card:hover{border-color:#B8860B;background:#FBF8EE}.kbt-card:active{transform:translateY(1px)}
-.kbt-card b{display:block;font-family:Cairo,'IBM Plex Sans Arabic',sans-serif;font-size:17px;font-weight:800;color:#0B3B2E;margin:6px 0 4px}
-.kbt-card span{font-size:13px;font-weight:500;color:#334155}
-.kbt-grid{display:grid;grid-template-columns:minmax(300px,380px) 1fr;gap:14px;align-items:start}
-.kbt-form{max-height:72vh;overflow:auto;padding-left:4px}
-.kbt-form label{display:block;margin:9px 0 3px;font-size:13px;font-weight:700;color:#0B3B2E}
-.kbt-taf{margin-top:6px;padding:6px 10px;background:#F6F9F7;border-right:3px solid #B8860B;border-radius:6px;font-size:13px;font-weight:600;color:#0F172A}
-.kbt-note{font-size:12.5px;color:#334155;font-weight:500;margin:12px 0 0}
-.kbt-prev{background:#E9EEEA;padding:10px;border-radius:10px;max-height:72vh;overflow:auto}
-.kbsheet{background:#fff;padding:20px 22px;box-shadow:0 1px 4px #0f172a22;min-height:420px}
-@media(max-width:900px){.kbt-grid{grid-template-columns:1fr}.kbt-form,.kbt-prev{max-height:none}}
-.kbdoc{font-family:'IBM Plex Sans Arabic',Tajawal,Cairo,sans-serif;color:#0F172A;direction:rtl;line-height:1.9;font-size:13px;text-align:right}
-.kbdoc table.kbt0{width:100%;border-collapse:collapse;border:0}
-.kbdoc table.kbt0 td{padding:0!important;border:0!important;background:transparent!important;font-weight:400!important;color:#0F172A!important;vertical-align:top}
-.kbdoc .kh{text-align:center;padding-bottom:6px}
-.kbdoc .kn{font-family:Cairo,'IBM Plex Sans Arabic',sans-serif;font-weight:800;font-size:1.5em;color:#0B3B2E;line-height:1.5}
-.kbdoc .kr{font-weight:600;font-size:.92em;color:#0F172A;line-height:1.6}
-.kbdoc .kline{height:0;border-top:2px solid #B8860B;border-bottom:1px solid #B8860B;padding-top:2px;margin:8px 0}
-.kbdoc .kf{text-align:center;font-size:.88em;font-weight:500;line-height:1.7;padding-top:2px}
-.kbdoc .kdate{text-align:left;font-weight:600;font-size:.95em}
-.kbdoc h2.kt{font-family:Cairo,'IBM Plex Sans Arabic',sans-serif;text-align:center;font-weight:800;font-size:1.45em;color:#0B3B2E;margin:8px 0 10px;text-decoration:underline;text-decoration-color:#B8860B;text-underline-offset:6px}
-.kbdoc h3{font-family:Cairo,'IBM Plex Sans Arabic',sans-serif;font-size:1.05em;font-weight:700;color:#0B3B2E;margin:12px 0 2px}
-.kbdoc p{margin:4px 0;color:#0F172A;font-weight:400}.kbdoc b{font-weight:700}
-.kbdoc ol{margin:2px 0;padding-inline-start:26px}.kbdoc li{margin:2px 0}
-.kbdoc .kre{display:grid;grid-template-columns:minmax(110px,26%) 1fr;margin-top:6px}
-.kbdoc .kmar{border-left:1.5px solid #0B3B2E;padding-left:8px;font-weight:600;font-size:.92em;line-height:1.8}
-.kbdoc .kbody{padding-right:14px}
-.kbdoc .kdocs{list-style:decimal;margin:6px 0}.kbdoc .kdocs li{border-bottom:1px dotted #94A3B8;padding:2px 0}
-.kbdoc .kinfo{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:4px 16px;border:1px solid #CBD5CF;border-right:3px solid #B8860B;padding:8px 12px;margin:8px 0}
-.kbdoc .ksig{display:flex;justify-content:space-around;gap:20px;margin-top:34px;text-align:center;page-break-inside:avoid}
-.kbdoc .ksig>div{flex:1}.kbdoc .sl{height:46px;border-bottom:1px solid #0F172A;margin:6px 14px 4px}.kbdoc .ksig small{font-size:.85em;font-weight:500}
-@media print{
-body.tpl-printing>*:not(#tplPrint){display:none!important}
-body.tpl-printing{background:#fff!important}
-body.tpl-printing::before{display:none!important}
-body.tpl-printing #tplPrint{display:block!important}
-.kbdoc thead{display:table-header-group}.kbdoc tfoot{display:table-footer-group}
-.kbdoc h3,.kbdoc .ksig{page-break-inside:avoid}
-}
-</style>
-<style id="kbV2">
-#gsb .gsrow{display:flex;gap:8px;align-items:center;max-width:1200px;margin:auto}
-#gsb #gsi{flex:1;min-width:0;max-width:none;margin:0}
-#backBtn{flex-shrink:0;border-radius:12px;padding:9px 14px;white-space:nowrap}#backBtn:disabled{opacity:.4;cursor:default}
-#mnavBtn{flex-shrink:0;border-radius:12px;padding:9px 12px}
-#micbar{position:fixed;bottom:18px;inset-inline:0;margin:auto;width:max-content;max-width:92vw;background:#B42318;color:#fff;padding:8px 14px;border-radius:30px;z-index:60;display:none;gap:12px;align-items:center;font-weight:700;box-shadow:0 6px 20px #0f172a55}
-#micbar button{background:#fff;color:#B42318;border:0;border-radius:20px;padding:3px 12px;font:inherit;font-weight:700;cursor:pointer}
-.sg{display:grid;grid-template-columns:1fr 1fr;column-gap:14px}.sg .w2{grid-column:1/-1}
-.sg label{display:block;margin:8px 0 3px;font-size:13px;font-weight:600;color:#334155}.sg label.tg{display:inline-flex;margin:6px 0;margin-inline-start:0}
-.sg small{color:#475569;font-size:12.5px;display:block;margin-top:3px}
-.setbar{position:sticky;bottom:0;z-index:5;background:#FCFDFC;border:1px solid #C59B27;border-radius:12px;padding:10px 14px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;box-shadow:0 -4px 14px #0f172a1a;margin-top:10px}
-.fsamp{font-family:var(--kbtf,'Katibeh','Aref Ruqaa',serif);font-size:32px;text-align:center;padding:10px;border:1px dashed #C59B27;border-radius:10px;background:#FBF8EE;color:#0B3B2E}
-details.dt{margin:10px 0}details.dt summary{cursor:pointer;font-weight:700;color:#0B3B2E}
-@media(max-width:600px){.sg{grid-template-columns:1fr}}
-.kbt-chk{display:flex!important;gap:6px;align-items:center}.kbt-chk input{width:auto}
-.kbt-row{display:flex;gap:4px;margin-bottom:5px;align-items:center;flex-wrap:wrap}
-.kbt-row input[type=checkbox]{width:auto}.kbt-row input[type=date]{width:136px}.kbt-row input[type=number]{width:92px}.kbt-row input:not([type]){flex:1;min-width:110px}
-.kbt-form .fsb input{margin-bottom:2px}
-.kbdoc .klogo{display:block;margin:0 auto 4px;max-height:18mm;max-width:60mm}.kbdoc .khimg{display:block;margin:0 auto;max-width:100%;max-height:40mm}
-.kbdoc.kbc h2.kt,.kbdoc.kball h2.kt,.kbdoc.kbc .kn{font-family:var(--kbtf,'Katibeh'),'Aref Ruqaa','Amiri',serif;font-weight:400}
-.kbdoc.kbc h2.kt,.kbdoc.kball h2.kt{font-size:2.3em;line-height:1.35;margin:4px 0 8px}
-.kbdoc.kbc .kn{font-size:1.9em;line-height:1.4}
-.kbdoc.kbc{line-height:1.65}.kbdoc.kbc p{margin:3px 0}.kbdoc.kbc h3{margin:8px 0 1px}.kbdoc.kbc li{margin:1px 0}.kbdoc.kbc .ksig{margin-top:22px}
-.kbdoc table.kbt0 table.kbtb{width:100%;border-collapse:collapse;margin:4px 0;font-size:.95em}
-.kbdoc table.kbt0 table.kbtb th{border:1px solid #94A3B8;background:#E6EFE9;padding:3px 6px;text-align:right;font-weight:700;color:#0B3B2E}
-.kbdoc table.kbt0 table.kbtb td{border:1px solid #94A3B8!important;padding:3px 6px!important;background:#fff!important;font-weight:400!important;text-align:right}
-.kbdoc table.kbt0 table.kbtb td.nm2{text-align:left;white-space:nowrap}
-.kbdoc .kbsm{font-size:.88em;color:#334155}
-.kbdoc ol.ktl{margin:2px 0;padding-inline-start:24px}
-@media print{#tplPrint .kbdoc p{margin:2px 0}#tplPrint .kbdoc h3{margin:7px 0 1px}#tplPrint .kbdoc.kbc .ksig{margin-top:18px}#tplPrint .kbdoc tr{page-break-inside:avoid}#micbar{display:none!important}}
-</style>
-<style id="kbV3">
-/* طباعة نظيفة بلا قصّ + عرض أفضل على الجوال */
-.kbdoc table.kbt0{width:100%;table-layout:fixed}
-.kbdoc table.kbt0>tbody>tr>td{overflow-wrap:anywhere}
-.kbdoc table.kbt0 table.kbtb{table-layout:fixed;word-break:break-word;overflow-wrap:anywhere}
-.kbdoc table.kbt0 table.kbtb thead{display:table-header-group}
-.kbdoc table.kbt0 table.kbtb tr{page-break-inside:avoid;break-inside:avoid}
-.kbdoc h2.kt,.kbdoc h3{page-break-after:avoid;break-after:avoid}
-.kbdoc table.kbt0 table.kbtb tr.grp td{background:#F3EAD0!important;font-weight:700!important;color:#0B3B2E}
-.kbdoc table.kbt0 table.kroll td.res{height:15mm;min-width:20mm}
-.kbdoc .chk{display:inline-block;width:4mm;height:4mm;border:1px solid #0F172A;vertical-align:middle;margin-inline-end:3px}
-.kbsheet{overflow-x:auto}
-@media print{
-#tplPrint .kbdoc{overflow:visible!important;width:100%}
-#tplPrint .kbdoc table.kbt0 table.kbtb{font-size:.9em;width:100%}
-#tplPrint .kbdoc table.kbt0 table.kroll td{padding:3px 5px!important}
-}
-@media(max-width:700px){
-.kbtm{padding:10px!important}
-.kbt-top h3{font-size:16px}
-.kbt-top .bar{width:100%}.kbt-top .bar .btn{flex:1}
-.kbsheet{padding:10px 8px}.kbsheet .kbdoc{min-width:620px}
-.kbt-row{flex-direction:column;align-items:stretch}.kbt-row input[type=date],.kbt-row input[type=number]{width:100%}
-.tabs{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}.tab{white-space:nowrap;flex:0 0 auto}
-.top{flex-direction:column;align-items:stretch}.top .bar{width:100%}
-.mb{max-width:96vw!important}
-td .act{flex-wrap:wrap}
-}
-</style>
 <script>
 (function(){
 'use strict';
 const OFFICE=new Proxy({},{get:(_,k)=>{const o=(window.kbCfg&&window.kbCfg().office)||{};return o[k]!=null?o[k]:''}});
 const LAW=()=>((window.kbCfg&&window.kbCfg().ses.lawyer)||'كرم البربري');
-const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+/* esc: يُستخدم التعريف العام */
 const nl2br=s=>esc(s).replace(/\n/g,'<br>');
 const blank=s=>esc(s)||'…………';
 const todayIso=()=>{const x=new Date();return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
@@ -1688,30 +1753,6 @@ window.kbTemplates={open:showList,tafqeet};
 })();
 </script>
 
-<style id="kbV4">
-/* خط المطبوعات: النص والعناوين الفرعية بخط أميري (العناوين الرئيسية والترويسة بلا تغيير) */
-.kbdoc{font-family:'Amiri','Aref Ruqaa',serif}
-.kbdoc h3{font-family:'Amiri','Aref Ruqaa',serif;font-size:1.22em;font-weight:700}
-.kbdoc .kr,.kbdoc .kf{font-family:'IBM Plex Sans Arabic',Tajawal,Cairo,sans-serif}
-.kbdoc table.kbt0 table.kbtb,.kbdoc table.kbt0 table.kbtb th,.kbdoc table.kbt0 table.kbtb td{font-family:'Amiri','Aref Ruqaa',serif}
-</style>
-<style id="gcCss">
-/* ===== الربط مع جهات اتصال جوجل ===== */
-.gcw{display:flex;gap:6px;align-items:stretch}
-.gcw input{flex:1;min-width:0}
-.gcb{flex:none;white-space:nowrap;padding:6px 10px;font-size:13px}
-.gcm{max-width:520px}
-.gcacct{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--mu);margin-bottom:10px}
-.gcl{margin-top:8px;max-height:46vh;overflow:auto;border:1px solid var(--bd);border-radius:10px}
-.gcr{display:flex;width:100%;justify-content:space-between;align-items:center;gap:10px;text-align:right;background:none;border:0;border-bottom:1px solid var(--bd);padding:9px 12px;font:inherit;color:var(--tx);cursor:pointer}
-.gcr:last-child{border-bottom:0}
-.gcr:hover,.gcr:focus-visible{background:var(--bg2);outline:0}
-.gcr b{display:block;font-weight:600}
-.gcr small{color:var(--mu)}
-.gcr .gcn{direction:ltr;unicode-bidi:plaintext;font-weight:600;color:var(--g);white-space:nowrap}
-.gcst{font-size:12.5px;color:var(--mu);margin-top:6px}
-.gcerr{color:var(--red);font-size:13px;margin-top:10px;line-height:1.8}
-</style>
 <script id="gcContacts">
 (function(){
 'use strict';
@@ -1962,6 +2003,11 @@ window.addEventListener('resize',function(){if(window.innerWidth>800)s.classList
 sync()}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
+</script>
+<script id="kbTblWrap">
+(function(){let q=0;function wrap(){q=0;document.querySelectorAll('main table,#mw table').forEach(t=>{if(t.closest('.tw,.kbdoc,.nowrap-tbl'))return;const w=document.createElement('div');w.className='tw';t.parentNode.insertBefore(w,t);w.appendChild(t)})}
+function card(){document.querySelectorAll('.tw>table:not([class])').forEach(t=>{if(t.dataset.kbc)return;const hs=[...t.querySelectorAll('thead th')].map(h=>h.textContent.trim());t.dataset.kbc='1';if(hs.length<4)return;t.classList.add('kbcard');t.querySelectorAll('tbody tr').forEach(r=>{const c=[...r.children];if(c.some(td=>td.colSpan>1))return;c.forEach((td,i)=>td.setAttribute('data-label',hs[i]||''))})})}
+new MutationObserver(()=>{if(!q)q=requestAnimationFrame(()=>{wrap();card()})}).observe(document.body,{childList:true,subtree:true});wrap();card()})();
 </script>
 </body>
 </html>
