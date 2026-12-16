@@ -157,9 +157,55 @@ a.btn{text-decoration:none;display:inline-block}a.btn[aria-disabled=true]{opacit
 <script>
 if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}
 </script>
+<style id="mobFix">
+/* ===== إصلاح الموبايل فقط (حتى 800px) — لا يؤثر على الكمبيوتر ===== */
+.sclose{display:none}
+@media(max-width:800px){
+html{overflow-x:hidden;max-width:100%}
+body{overflow-x:clip;max-width:100%;position:relative}
+body.sbo{overflow:hidden}
+#app{display:block!important;width:100%;max-width:100%;min-height:100vh;overflow-x:clip}
+#mw{display:block!important;width:100%;max-width:100%;min-width:0;overflow-x:clip}
+#mw>main,main{width:100%!important;max-width:100%!important;min-width:0;margin:0!important;padding:12px!important;overflow-x:clip;overflow-wrap:anywhere;word-break:break-word}
+#gsb{width:100%;max-width:100%;overflow:visible}
+#gsb .gsrow{max-width:100%;min-width:0}
+/* القائمة الجانبية: خارج الشاشة تماماً افتراضياً */
+aside#side,aside{position:fixed!important;top:0!important;bottom:0;right:0!important;left:auto!important;height:100%!important;width:min(280px,85vw)!important;max-width:85vw;z-index:1000;transform:translateX(110%);visibility:hidden;pointer-events:none;transition:transform .25s ease,visibility 0s linear .25s;overflow-y:auto;overflow-x:hidden;padding-top:calc(18px + env(safe-area-inset-top,0px));-webkit-overflow-scrolling:touch}
+aside#side.open,aside.open{transform:translateX(0);visibility:visible;pointer-events:auto;transition:transform .25s ease,visibility 0s;box-shadow:-8px 0 30px #0f172a66}
+#side.open+#sbBack{z-index:999!important}
+.sclose{display:flex;align-items:center;justify-content:center;position:absolute;top:calc(10px + env(safe-area-inset-top,0px));left:10px;width:36px;height:36px;border-radius:50%;border:1px solid #ffffff55;background:#ffffff1f;color:#fff;font-size:18px;line-height:1;cursor:pointer;padding:0}
+/* زر القائمة ظاهر فوق المحتوى */
+#mnavBtn{display:inline-flex!important;align-items:center;justify-content:center;min-width:42px;min-height:40px;font-size:18px;line-height:1;position:relative;z-index:12}
+/* الكروت والشبكات */
+.grid,.two,.ffg,.fsg,.sg{min-width:0;max-width:100%}
+.two{grid-template-columns:minmax(0,1fr)!important}
+.grid{grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr))!important}
+.card,.stat,.two>*,.grid>*,.top,.top>*,.bar,.bar>*,.act,.tabs,.note,.sum,.kv>div{min-width:0;max-width:100%}
+.card,.note,.sum{overflow-wrap:anywhere;word-break:break-word}
+.bar select,.bar input,.srch{max-width:100%}
+.srch{width:100%}
+a,.card a,td a{overflow-wrap:anywhere;word-break:break-all}
+img,svg,video,canvas,iframe{max-width:100%;height:auto}
+pre,code{white-space:pre-wrap;overflow-wrap:anywhere;max-width:100%}
+/* الجداول: تمرير داخلي فقط دون إزاحة الصفحة */
+.tw{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.card table{max-width:100%}
+.card>table,main>table{display:block;overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch}
+td{overflow-wrap:anywhere}
+/* التقويم / الأجندة */
+.cal{grid-template-columns:repeat(7,minmax(0,1fr))!important;gap:2px;max-width:100%;width:100%}
+.cal>div{min-width:0;max-width:100%;overflow:hidden;padding:2px;font-size:10px}
+.ev{max-width:100%;min-width:0;font-size:9.5px;padding:1px 2px}
+/* النوافذ والنماذج */
+.modal{padding:8px;max-width:100vw}
+.mb{max-width:100%!important;min-width:0}
+.fbar{bottom:-20px}
+.bars{max-width:100%;overflow:hidden}
+}
+</style>
 </head>
 <body>
-<div id="st"></div><div id="app"><aside id="side"><div class="logo"><b>⚖ مكتب كرم البربري</b><small>KARAM EL BARBARY | LEGAL OFFICE PRO</small></div><nav id="nav"></nav><div style="padding:10px"><button class="btn o s" style="width:100%;color:#fff" onclick="logout()">تسجيل الخروج</button></div></aside><div id="sbBack" onclick="closeSide()"></div><div id="mw"><div id="gsb"><div class="gsrow"><button type="button" class="btn s mnav" id="mnavBtn" onclick="document.getElementById('side').classList.toggle('open')" aria-label="القائمة">☰</button><button type="button" class="btn o" id="backBtn" onclick="goBack()">‹ رجوع</button><div id="gsi"><i>🔍</i><input id="gs" type="search" autocomplete="off" placeholder="بحث شامل: اسم الموكل أو الخصم أو رقم القضية أو المحكمة / الدائرة…  ( / )"><div id="gsr"></div></div></div></div><main id="main"></main></div></div>
+<div id="st"></div><div id="app"><aside id="side"><button type="button" class="sclose" id="sclose" aria-label="إغلاق القائمة" onclick="closeSide()">✕</button><div class="logo"><b>⚖ مكتب كرم البربري</b><small>KARAM EL BARBARY | LEGAL OFFICE PRO</small></div><nav id="nav"></nav><div style="padding:10px"><button class="btn o s" style="width:100%;color:#fff" onclick="logout()">تسجيل الخروج</button></div></aside><div id="sbBack" onclick="closeSide()"></div><div id="mw"><div id="gsb"><div class="gsrow"><button type="button" class="btn s mnav" id="mnavBtn" onclick="document.getElementById('side').classList.toggle('open')" aria-label="القائمة">☰</button><button type="button" class="btn o" id="backBtn" onclick="goBack()">‹ رجوع</button><div id="gsi"><i>🔍</i><input id="gs" type="search" autocomplete="off" placeholder="بحث شامل: اسم الموكل أو الخصم أو رقم القضية أو المحكمة / الدائرة…  ( / )"><div id="gsr"></div></div></div></div><main id="main"></main></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
 const uid=()=>Math.random().toString(36).slice(2,9);
@@ -1887,5 +1933,17 @@ window.gcAttach=function(root){
 })();
 </script>
 
+<script>
+(function(){
+function init(){
+var s=document.getElementById('side'),b=document.getElementById('mnavBtn');
+if(!s||!b)return;
+function sync(){var o=s.classList.contains('open');b.setAttribute('aria-expanded',o?'true':'false');document.body.classList.toggle('sbo',o&&window.innerWidth<=800)}
+try{new MutationObserver(sync).observe(s,{attributes:true,attributeFilter:['class']})}catch(e){}
+window.addEventListener('resize',function(){if(window.innerWidth>800)s.classList.remove('open');sync()});
+sync()}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();
+</script>
 </body>
 </html>
