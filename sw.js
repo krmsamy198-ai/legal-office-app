@@ -1,6 +1,6 @@
 // Service worker بسيط: الشبكة أولاً، ثم النسخة المخزنة عند انقطاع الاتصال
-const CACHE = 'legal-office-pro-v1';
-const SHELL = ['./', './index.html', './icon.png', './icon-192.png', './manifest.json'];
+const CACHE = 'legal-office-pro-v2';
+const SHELL = ['./', './index.html', './style.css', './app.js', './icon.png', './icon-192.png', './manifest.json'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
 });
