@@ -1791,7 +1791,7 @@ function stk(){if(raf)return;raf=requestAnimationFrame(function(){raf=0;
 var g=document.getElementById('gsb');if(g)document.documentElement.style.setProperty('--gsbh',(g.offsetHeight||58)+'px');
 document.querySelectorAll('#main .tw').forEach(function(w){
 if(mob()){w.classList.remove('kbst');return}
-var t=w.querySelector(':scope>table');if(!t||!t.tHead){w.classList.remove('kbst');return}
+var t=w.querySelector(':scope>table');if(!t||!t.tHead||w.closest('.cc')){w.classList.remove('kbst');return}
 w.classList.remove('kbst');var fits=t.scrollWidth<=w.clientWidth+1;if(fits)w.classList.add('kbst')})})}
 window.addEventListener('resize',stk);stk();
 /* ===== 3) اختصارات لوحة المفاتيح ===== */
