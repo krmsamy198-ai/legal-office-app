@@ -13,13 +13,29 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Legal Office Pro">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Tajawal:wght@400;500;700&family=Katibeh&family=Aref+Ruqaa:wght@400;700&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap"></noscript>
+<style>
+#kbSplash{position:fixed;inset:0;z-index:9990;display:flex;align-items:center;justify-content:center;padding:20px;background:linear-gradient(180deg,#0B3B2E,#0f2a20);color:#E8F0EC;font-family:Cairo,Tahoma,Arial,sans-serif;transition:opacity .3s ease}
+#kbSplash.out{opacity:0;pointer-events:none}
+#kbSplash .sp-box{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;max-width:320px}
+#kbSplash .sp-mark{font-size:44px;line-height:1;color:#C9A24A}
+#kbSplash b{font-size:21px;color:#C9A24A}
+#kbSplash small{opacity:.7;font-size:11px;letter-spacing:.5px}
+#kbSplash .sp-bar{width:180px;height:3px;margin-top:14px;border-radius:3px;background:#ffffff22;overflow:hidden}
+#kbSplash .sp-bar i{display:block;height:100%;width:40%;border-radius:3px;background:#C9A24A;animation:spbar 1.2s ease-in-out infinite}
+#kbSplash p{margin:8px 0 0;font-size:13px;opacity:.8}
+@keyframes spbar{0%{transform:translateX(120%)}100%{transform:translateX(-320%)}}
+@media(prefers-reduced-motion:reduce){#kbSplash .sp-bar i{animation:none;width:100%;opacity:.6}#kbSplash{transition:none}}
+@media print{#kbSplash{display:none!important}}
+</style>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div id="st"></div><div id="app"><aside id="side" aria-label="القائمة الرئيسية" tabindex="-1"><button type="button" class="sclose" id="sclose" aria-label="إغلاق القائمة" onclick="closeSide()">✕</button><div class="logo"><b>⚖ مكتب كرم البربري</b><small>KARAM EL BARBARY | LEGAL OFFICE PRO</small></div><nav id="nav"></nav><div style="padding:10px"><button class="btn o s" style="width:100%;color:#fff" onclick="logout()">تسجيل الخروج</button></div></aside><div id="sbBack" aria-hidden="true" onclick="closeSide()"></div><div id="mw"><div id="gsb"><div class="gsrow"><button type="button" class="btn s mnav" id="mnavBtn" onclick="toggleSide()" aria-controls="side" aria-expanded="false" aria-label="فتح القائمة">☰</button><button type="button" class="btn o" id="backBtn" onclick="goBack()">‹ رجوع</button><div id="gsi"><i>🔍</i><input id="gs" type="search" autocomplete="off" placeholder="بحث شامل: اسم الموكل أو الخصم أو رقم القضية أو المحكمة / الدائرة…  ( / )"><div id="gsr"></div></div></div></div><main id="main"></main></div></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<div id="kbSplash" role="status" aria-live="polite"><div class="sp-box"><div class="sp-mark" aria-hidden="true">⚖</div><b>مكتب كرم البربري</b><small>KARAM EL BARBARY | LEGAL OFFICE PRO</small><div class="sp-bar" aria-hidden="true"><i></i></div><p id="spMsg">جارٍ فتح البرنامج…</p></div></div>
+<script>window.kbSplash=(function(){var el=document.getElementById('kbSplash'),done=false;function hide(){if(done)return;done=true;if(!el)return;el.classList.add('out');setTimeout(function(){if(el&&el.parentNode)el.parentNode.removeChild(el)},350)}return{msg:function(t){var m=document.getElementById('spMsg');if(m)m.textContent=t},hide:hide}})();setTimeout(function(){window.kbSplash.hide()},30000);</script>
+<div id="st"></div><div id="app"><aside id="side" aria-label="القائمة الرئيسية" tabindex="-1"><button type="button" class="sclose" id="sclose" aria-label="إغلاق القائمة" onclick="closeSide()">✕</button><div class="logo"><b>⚖ مكتب كرم البربري</b><small>KARAM EL BARBARY | LEGAL OFFICE PRO</small></div><nav id="nav"></nav><div style="padding:10px 10px 0"><button class="btn o s" style="width:100%;color:#fff" onclick="closeSide();kbLockMenu()">🔒 قفل التطبيق</button></div><div style="padding:10px"><button class="btn o s" style="width:100%;color:#fff" onclick="logout()">تسجيل الخروج</button></div></aside><div id="sbBack" aria-hidden="true" onclick="closeSide()"></div><div id="mw"><div id="gsb"><div class="gsrow"><button type="button" class="btn s mnav" id="mnavBtn" onclick="toggleSide()" aria-controls="side" aria-expanded="false" aria-label="فتح القائمة">☰</button><button type="button" class="btn o" id="backBtn" onclick="goBack()">‹ رجوع</button><div id="gsi"><i>🔍</i><input id="gs" type="search" autocomplete="off" placeholder="بحث شامل: اسم الموكل أو الخصم أو رقم القضية أو المحكمة / الدائرة…  ( / )"><div id="gsr"></div></div></div></div><main id="main"></main></div></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js" defer></script>
 
-<script src="app.js"></script>
+<script src="app.js" defer></script>
 </body>
 </html>

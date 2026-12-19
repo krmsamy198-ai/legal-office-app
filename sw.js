@@ -1,20 +1,16 @@
-// Service worker بسيط: الشبكة أولاً، ثم النسخة المخزنة عند انقطاع الاتصال
-const CACHE = 'legal-office-pro-v2';
-const SHELL = ['./', './index.html', './style.css', './app.js', './icon.png', './icon-192.png', './manifest.json'];
-self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
-});
-self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
-});
-self.addEventListener('fetch', e => {
-  const req = e.request;
-  if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
-  e.respondWith(
-    fetch(req).then(res => {
-      const copy = res.clone();
-      caches.open(CACHE).then(c => c.put(req, copy));
-      return res;
-    }).catch(() => caches.match(req).then(r => r || caches.match('./index.html')))
-  );
-});
+/* عامل الخدمة — يحفظ ملفات البرنامج ليفتح بدون إنترنت (البيانات تُحفظ بشكل منفصل داخل البرنامج) */
+const V='legal-office-pro-v3';
+const CORE=['./','./index.html','./style.css','./app.js','./icon.png','./icon-192.png','./manifest.json',
+'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js'];
+const EXT=['cdn.jsdelivr.net','cdnjs.cloudflare.com','fonts.googleapis.com','fonts.gstatic.com'];
+self.addEventListener('install',e=>{self.skipWaiting();
+e.waitUntil(caches.open(V).then(c=>Promise.all(CORE.map(u=>c.add(new Request(u,{cache:'reload'})).catch(()=>{})))))});
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
+function netFirst(req,ms){return new Promise(res=>{let done=false;const give=r=>{if(!done){done=true;res(r)}};
+const fromCache=()=>caches.match(req,{ignoreSearch:true}).then(m=>m||(req.mode==='navigate'?caches.match('./index.html'):null));
+const t=setTimeout(()=>fromCache().then(m=>{if(m)give(m)}),ms);
+fetch(req).then(r=>{clearTimeout(t);if(r&&r.ok){const cp=r.clone();caches.open(V).then(c=>c.put(req,cp)).catch(()=>{})}give(r)}).catch(()=>{clearTimeout(t);fromCache().then(m=>give(m||Response.error()))})})}
+function cacheFirst(req){return caches.match(req).then(m=>m||fetch(req).then(r=>{if(r&&(r.ok||r.type==='opaque')){const cp=r.clone();caches.open(V).then(c=>c.put(req,cp)).catch(()=>{})}return r}))}
+self.addEventListener('fetch',e=>{const req=e.request;if(req.method!=='GET')return;const u=new URL(req.url);
+if(u.origin===location.origin){e.respondWith(netFirst(req,3500));return}
+if(EXT.includes(u.hostname))e.respondWith(cacheFirst(req))});

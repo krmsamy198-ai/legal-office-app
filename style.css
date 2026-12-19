@@ -373,3 +373,46 @@ body.sbc aside#side>div:last-child button::before{content:"⎋";font-size:16px}
 .tw.kbst thead th{position:sticky;top:var(--gsbh,58px);z-index:2;box-shadow:0 1px 0 #C9D6CE}
 }
 @media print{.sbtg{display:none!important}.tw.kbst thead th{position:static}}
+
+/* ===== إضافات: نوافذ التأكيد، قفل التطبيق، وضع بدون إنترنت، ألوان الحالات ===== */
+.kbcf{position:fixed;inset:0;z-index:10050;display:flex;align-items:center;justify-content:center;padding:16px;background:#0f172a73;backdrop-filter:blur(2px);animation:fin .15s ease}
+.kbcb{width:100%;max-width:400px;max-height:92vh;overflow:auto;background:var(--card);color:var(--tx);border:1px solid var(--bd);border-top:3px solid var(--gold);border-radius:16px;padding:20px;box-shadow:0 18px 50px #0f172a40;outline:none}
+.kbci{width:42px;height:42px;border-radius:50%;margin:0 auto 10px;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700;background:#0B3B2E14;color:var(--g)}
+.kbci.dg{background:#B423181a;color:var(--red)}
+.kbcm{text-align:center;line-height:1.75;font-size:15px;margin-bottom:16px}
+.kbca{display:flex;gap:8px;margin-top:6px}.kbca .btn{flex:1}.kbca.col{flex-direction:column}
+.btn.dg{background:#B42318;color:#fff}
+.kbh{margin:0 0 8px;font-size:17px;color:var(--g)}.kbp{margin:0 0 12px;color:var(--mu);font-size:13.5px;line-height:1.7}
+.kbcb label{display:block;margin:10px 0 4px;font-size:13px;color:var(--mu)}
+.kbcb label.kbck{display:flex;gap:8px;align-items:center;margin-top:12px;color:var(--tx)}
+.kbcb input:not([type=checkbox]),.kbcb select{width:100%;padding:9px 10px;border:1px solid var(--bd);border-radius:9px;background:var(--bg);color:var(--tx);font:inherit}
+.kbcb .kbl-err{min-height:20px;margin-top:8px;color:var(--red);font-size:13px}
+#kbLock{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;padding:20px;background:linear-gradient(180deg,#0B3B2E,#0f2a20);color:#E8F0EC}
+#kbLock .kblb{width:100%;max-width:340px;display:flex;flex-direction:column;gap:10px;text-align:center}
+#kbLock .kbl-mark{font-size:40px;color:#C9A24A;line-height:1}
+#kbLock b{color:#C9A24A;font-size:19px}
+#kbLock p{margin:0 0 6px;opacity:.8;font-size:14px}
+#kbLock input{text-align:center;font-size:20px;letter-spacing:4px;padding:11px;border-radius:10px;border:1px solid #a88a3d88;background:#ffffff12;color:#fff;font-family:inherit}
+#kbLock input::placeholder{letter-spacing:0;font-size:15px;color:#ffffff88}
+#kbLock .btn{width:100%;padding:11px;background:#B8860B;color:#1a1a1a}
+#kbLock .btn.o{background:none;color:#fff;border:1px solid #ffffff55}
+#kbLock a{color:#C9A24A;font-size:13px;margin-top:6px}
+#kbLock .kbl-err{min-height:18px;color:#ffb4a8;font-size:13px}
+#kbOff{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:10px 22px 0;padding:9px 12px;border:1px solid #E3C46B;background:#FBF3DC;color:#5B4300;border-radius:12px;font-size:14px}
+:root[data-theme="dark"] #kbOff{background:#2a2412;border-color:#6b5a22;color:#e9d9a6}
+@media(max-width:800px){#kbOff{margin:8px 12px 0}}
+/* ألوان ثابتة لحالات القضايا والجلسات */
+.badge[data-st="متداولة"]{background:#1B7A4B22;color:#0F6B3F}
+.badge[data-st="مؤجلة"]{background:#B8860B2b;color:#8A6508}
+.badge[data-st="محجوزة للحكم"]{background:#3B5BA828;color:#2F4C93}
+.badge[data-st="عرض"]{background:#0E7C8628;color:#0B6A74}
+.badge[data-st="منتهية"]{background:#47556926;color:#475569}
+.badge[data-st="قادمة"]{background:#1B7A4B22;color:#0F6B3F}
+.badge[data-st^="تمت"]{background:#16A34A22;color:#15803D}
+:root[data-theme="dark"] .badge[data-st="متداولة"],:root[data-theme="dark"] .badge[data-st="قادمة"]{background:#2f6b5466;color:#8fcfae}
+:root[data-theme="dark"] .badge[data-st="مؤجلة"]{background:#c9ab5a33;color:#d8bd72}
+:root[data-theme="dark"] .badge[data-st="محجوزة للحكم"]{background:#5b7bd033;color:#a9bff2}
+:root[data-theme="dark"] .badge[data-st="عرض"]{background:#2aa5b333;color:#7fd4de}
+:root[data-theme="dark"] .badge[data-st="منتهية"]{background:#64748b40;color:#b6c2d1}
+:root[data-theme="dark"] .badge[data-st^="تمت"]{background:#22c55e30;color:#86e0a8}
+@media print{#kbOff,.kbcf,#kbLock,#kbSplash{display:none!important}}
