@@ -48,10 +48,9 @@ function kbLockHide(){if(!KBL.locked)return;KBL.locked=false;if(KBL.el){KBL.el.r
 document.querySelectorAll('[data-kbi]').forEach(x=>{x.inert=false;delete x.dataset.kbi});KBL.last=Date.now()}
 function kbLockShow(){const c=KBL.cfg();if(KBL.locked||!c)return;KBL.locked=true;
 const el=document.createElement('div');el.id='kbLock';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','التطبيق مقفل');
-el.innerHTML='<form class="kblb" autocomplete="off"><div class="kbl-mark">⚖</div><b>مكتب كرم البربري</b><p>التطبيق مقفل</p>'
-+'<input id="kblpw" type="password" '+(c.num?'inputmode="numeric" ':'')+'placeholder="'+(c.num?'أدخل الرمز':'أدخل الرمز السري')+'" aria-label="الرمز السري" autocomplete="off">'
-+'<div class="kbl-err" id="kblerr" role="alert"></div><button class="btn" type="submit">فتح</button>'
-+(c.cred?'<button class="btn o" id="kblbio" type="button">🖐 فتح بالبصمة أو الوجه</button>':'')
+el.innerHTML='<form class="kblb" autocomplete="off"><div class="kbl-mark">⚖</div><b>مكتب كرم البربري</b><p>التطبيق مقفل</p><div class="kbl-err" id="kblerr" role="alert"></div>'
++(c.cred?'<button class="btn" id="kblbio" type="button">☝ افتح ببصمة الإصبع</button><a href="#" id="kblalt">استخدام الرمز الاحتياطي</a>':'')
++'<div id="kblcode"'+(c.cred?' style="display:none"':'')+'><input id="kblpw" type="password" '+(c.num?'inputmode="numeric" ':'')+'placeholder="'+(c.num?'أدخل الرمز':'أدخل الرمز السري')+'" aria-label="الرمز السري" autocomplete="off"><button class="btn" type="submit" style="margin-top:10px">فتح</button></div>'
 +'<a href="#" id="kblforgot">نسيت الرمز؟</a></form>';
 document.body.appendChild(el);KBL.el=el;
 [...document.body.children].forEach(x=>{if(x!==el&&x.tagName!=='SCRIPT'&&!x.inert){x.inert=true;x.dataset.kbi='1'}});
@@ -63,11 +62,12 @@ try{ok=(await kbHash(v,kbUn64(c.salt)))===c.hash}catch(e){err.textContent='تع�
 if(ok){KBL.fails=0;kbLockHide()}else{KBL.fails++;pw.value='';
 if(KBL.fails>=5){KBL.until=Date.now()+30000*Math.min(8,KBL.fails-4);err.textContent='محاولات خاطئة كثيرة. انتظر قليلًا.'}else err.textContent='الرمز غير صحيح.';pw.focus()}};
 const bio=el.querySelector('#kblbio');
-if(bio)bio.onclick=async()=>{err.textContent='';try{await kbBioGet(c.cred);KBL.fails=0;kbLockHide()}catch(e){err.textContent=(e&&e.name==='NotAllowedError')?'أُلغي التحقق بالبصمة. استخدم الرمز.':'تعذّر التحقق بالبصمة. استخدم الرمز.'}};
+const tryBio=async auto=>{err.textContent='';try{await kbBioGet(c.cred);KBL.fails=0;kbLockHide()}catch(e){if(!auto)err.textContent=(e&&e.name==='NotAllowedError')?'لم تُقبل البصمة. حاول مرة أخرى أو استخدم الرمز الاحتياطي.':'تعذّر التحقق بالبصمة. استخدم الرمز الاحتياطي.'}};
+if(bio){bio.onclick=()=>tryBio(false);el.querySelector('#kblalt').onclick=ev=>{ev.preventDefault();el.querySelector('#kblcode').style.display='block';try{pw.focus()}catch(e){}};if(!document.hidden)setTimeout(()=>tryBio(true),350)}
 el.querySelector('#kblforgot').onclick=async ev=>{ev.preventDefault();
 if(!await kbC('سيُلغى القفل ويُسجَّل خروجك من هذا الجهاز، ثم تدخل من جديد ببريدك وكلمة مرورك. هل تريد المتابعة؟',{danger:false}))return;
 try{localStorage.removeItem(KBL.k)}catch(e){}kbLockHide();try{await logout()}catch(e){location.reload()}};
-setTimeout(()=>{try{pw.focus()}catch(e){}},50)}
+if(!c.cred)setTimeout(()=>{try{pw.focus()}catch(e){}},50)}
 (function(){const act=()=>{KBL.last=Date.now()};
 ['pointerdown','keydown','touchstart','wheel','scroll'].forEach(t=>document.addEventListener(t,act,{capture:true,passive:true}));
 const lim=()=>{const c=KBL.cfg();return c?Math.max(1,+c.mins||5)*60000:0};
@@ -80,12 +80,12 @@ const kbMinLbl=n=>n==1?'دقيقة واحدة':n==2?'دقيقتان':n<=10?n+' �
 async function kbLockForm(mode){const c=KBL.cfg(),bio=await kbBioAvail(),needCur=mode!=='new';
 const title=mode==='new'?'تفعيل قفل التطبيق':mode==='chg'?'تغيير إعدادات القفل':'إيقاف القفل';
 let h='<h3 class="kbh">🔒 '+title+'</h3>';
-if(mode==='new')h+='<p class="kbp">اختر رمزًا سريًا (٤ خانات أو أكثر: أرقام أو كلمة). القفل خاص بهذا الجهاز فقط، ولا يغيّر كلمة مرور حسابك.</p>';
+if(mode==='new')h+='<p class="kbp">القفل خاص بهذا الجهاز فقط، ولا يغيّر كلمة مرور حسابك. فعّل بصمة الإصبع للفتح اليومي، واختر رمزًا احتياطيًا (٤ خانات أو أكثر) لا تستخدمه إلا إن تعطلت البصمة.</p>';
 if(needCur)h+='<label for="kbf0">الرمز الحالي</label><input type="password" id="kbf0" autocomplete="off">';
 if(mode!=='off'){h+='<label for="kbf1">'+(mode==='chg'?'الرمز الجديد (اتركه فارغًا للإبقاء على الحالي)':'الرمز السري')+'</label><input type="password" id="kbf1" autocomplete="off">'
 +'<label for="kbf2">تأكيد الرمز</label><input type="password" id="kbf2" autocomplete="off">'
 +'<label for="kbf3">يُقفل تلقائيًا بعد عدم الاستخدام لمدة</label><select id="kbf3">'+[1,2,5,10,15,30].map(n=>'<option value="'+n+'"'+((c?c.mins:5)==n?' selected':'')+'>'+kbMinLbl(n)+'</option>').join('')+'</select>';
-if(bio)h+='<label class="kbck"><input type="checkbox" id="kbf4"'+((c?!!c.cred:true)?' checked':'')+'> السماح بالفتح بالبصمة أو الوجه على هذا الجهاز</label>'}
+if(bio)h+='<label class="kbck"><input type="checkbox" id="kbf4"'+((c?!!c.cred:true)?' checked':'')+'> الفتح ببصمة الإصبع (الرمز يبقى احتياطيًا)</label>'}
 h+='<div class="kbl-err" id="kbfe" role="alert"></div><div class="kbca"><button class="btn'+(mode==='off'?' dg':'')+'" id="kbfok" type="button">'+(mode==='off'?'إيقاف القفل':'حفظ')+'</button><button class="btn o" id="kbfx" type="button">إلغاء</button></div>';
 const dg=kbDlg(h),q=s=>dg.box.querySelector(s),err=q('#kbfe');q('#kbfx').onclick=dg.close;
 setTimeout(()=>{const f=q('#kbf0')||q('#kbf1');if(f)f.focus()},40);
