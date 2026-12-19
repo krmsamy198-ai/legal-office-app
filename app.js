@@ -1552,6 +1552,8 @@ document.addEventListener('change',e=>{
 const addD=(s,n)=>{const x=new Date(s+'T00:00');x.setDate(x.getDate()+n);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
 function rollDate(){return rl.mode==='today'?todayIso():rl.mode==='tom'?addD(todayIso(),1):(rl.date||todayIso())}
 function rollTasks(){const dt=rollDate();return S.tasks.filter(t=>isAdm(t)&&t.status!=='منجزة'&&((t.due===dt&&!rl.off[t.id])||rl.extra[t.id])).sort((a,b)=>a.due>b.due?1:a.due<b.due?-1:(+a.seq||0)-(+b.seq||0))}
+function rollPending(dt){let p=addD(dt,-1);while([5,6].includes(new Date(p+'T00:00').getDay()))p=addD(p,-1);
+return S.sessions.filter(s=>!s.done&&!s.result&&s.date>=p&&s.date<dt&&S.cases.find(k=>k.id===s.caseId&&k.status!=='منتهية')).sort((a,b)=>a.date>b.date?1:a.date<b.date?-1:0)}
 function rollBody(){
   const dt=rollDate(),ss=S.sessions.filter(s=>s.date===dt),G={};
   ss.forEach(s=>{const k=S.cases.find(x=>x.id===s.caseId)||{},key=(k.court||'—')+'\u0001'+(k.circuit||'—');(G[key]=G[key]||[]).push(s)});
@@ -1569,13 +1571,14 @@ function rollBody(){
       rows+='<tr><td>'+numFmt(n)+'</td><td><b>'+esc((k.no||'')+'/'+(k.year||''))+'</b><br><span class="kbsm">'+esc(k.type||'')+(k.subject?' — '+esc(k.subject):'')+'</span></td><td><b>'+(esc(c.name)||'—')+'</b><br><span class="kbsm">ضد: '+(esc(k.opp)||'—')+'</span></td><td><b>القرار السابق:</b> '+(esc(pv)||'—')+'<br><b>المطلوب:</b> '+(esc(s.req)||'—')+(s.docs?'<br><b>مستندات:</b> '+esc(s.docs):'')+'</td><td class="res"></td></tr>';
     });
   });
-  const tk=rollTasks();
+  const tk=rollTasks(),pn=rollPending(dt);let an=0;
+  const pRow=s=>{const k=S.cases.find(x=>x.id===s.caseId)||{},c=S.clients.find(x=>x.id===k.client)||{};return '<tr><td>'+numFmt(++an)+'</td><td>'+sd(dt)+'</td><td><b>'+esc(k.no?k.no+'/'+k.year:'')+'</b> '+esc([k.court,k.circuit].filter(Boolean).join(' – '))+'<br>'+(esc(c.name)||'—')+' ضد '+(esc(k.opp)||'—')+'</td><td><b>تسجيل نتيجة جلسة '+sd(s.date)+'</b><br><span class="kbsm">لم يُدوَّن قرارها'+(s.req?' — المطلوب: '+esc(s.req):'')+'</span></td><td class="res"><span class="chk"></span> تم</td></tr>'};
   let h='<div class="kdate">'+esc(OFFICE.city)+' – '+arDate(todayIso())+'</div><h2 class="kt">رول الجلسات</h2>';
-  h+='<div class="kinfo"><div><b>تاريخ الرول:</b> '+arDate(dt)+'</div><div><b>عدد الجلسات:</b> '+numFmt(ss.length)+'</div><div><b>عدد المحاكم / الدوائر:</b> '+numFmt(keys.length)+'</div><div><b>الأعمال الإدارية:</b> '+numFmt(tk.length)+'</div></div>';
+  h+='<div class="kinfo"><div><b>تاريخ الرول:</b> '+arDate(dt)+'</div><div><b>عدد الجلسات:</b> '+numFmt(ss.length)+'</div><div><b>عدد المحاكم / الدوائر:</b> '+numFmt(keys.length)+'</div><div><b>الأعمال الإدارية:</b> '+numFmt(tk.length+pn.length)+'</div></div>';
   h+='<h3>أولًا: الجلسات</h3><table class="kbtb kroll"><colgroup><col style="width:5%"><col style="width:19%"><col style="width:22%"><col style="width:28%"><col style="width:26%"></colgroup><thead><tr><th>م</th><th>القضية</th><th>الموكل / الخصم</th><th>الطلب / القرار السابق</th><th>النتيجة (تُكتب يدويًا)</th></tr></thead><tbody>'+(rows||'<tr><td colspan="5" style="text-align:center">لا توجد جلسات في هذا التاريخ</td></tr>')+'</tbody></table>';
-  h+='<h3>ثانيًا: الأعمال الإدارية المطلوبة</h3><table class="kbtb kroll"><colgroup><col style="width:7%"><col style="width:11%"><col style="width:28%"><col style="width:26%"><col style="width:28%"></colgroup><thead><tr><th>التسلسل</th><th>الاستحقاق</th><th>القضية / الموكل / الخصم</th><th>الإجراء المطلوب</th><th>تم التنفيذ / النتيجة</th></tr></thead><tbody>'+(tk.length?tk.map(t=>{
+  h+='<h3>ثانيًا: الأعمال الإدارية المطلوبة</h3><table class="kbtb kroll"><colgroup><col style="width:7%"><col style="width:11%"><col style="width:28%"><col style="width:26%"><col style="width:28%"></colgroup><thead><tr><th>م</th><th>الاستحقاق</th><th>القضية / الموكل / الخصم</th><th>الإجراء المطلوب</th><th>تم التنفيذ / النتيجة</th></tr></thead><tbody>'+((pn.length||tk.length)?pn.map(pRow).join('')+tk.map(t=>{
     const i=admInfo(t);
-    return '<tr><td>'+esc(admNo(t))+'</td><td>'+sd(t.due)+(t.due<dt?'<br><span class="kbsm">(متأخر)</span>':'')+'</td><td><b>'+esc(i.no)+'</b> '+esc(i.court)+'<br>'+(esc(i.cl)||'—')+' ضد '+(esc(i.opp)||'—')+'</td><td><b>'+esc(t.title)+'</b>'+(t.notes?'<br><span class="kbsm">'+esc(t.notes)+'</span>':'')+'</td><td class="res"><span class="chk"></span> تم</td></tr>'}).join(''):'<tr><td colspan="5" style="text-align:center">لا توجد أعمال إدارية لهذا الرول</td></tr>')+'</tbody></table>';
+    return '<tr><td>'+numFmt(++an)+'<br><span class="kbsm">'+esc(admNo(t))+'</span></td><td>'+sd(t.due)+(t.due<dt?'<br><span class="kbsm">(متأخر)</span>':'')+'</td><td><b>'+esc(i.no)+'</b> '+esc(i.court)+'<br>'+(esc(i.cl)||'—')+' ضد '+(esc(i.opp)||'—')+'</td><td><b>'+esc(t.title)+'</b>'+(t.notes?'<br><span class="kbsm">'+esc(t.notes)+'</span>':'')+'</td><td class="res"><span class="chk"></span> تم</td></tr>'}).join(''):'<tr><td colspan="5" style="text-align:center">لا توجد أعمال إدارية لهذا الرول</td></tr>')+'</tbody></table>';
   return h;
 }
 function rollRender(){
@@ -1584,7 +1587,7 @@ function rollRender(){
   const all=S.tasks.filter(t=>isAdm(t)&&t.status!=='منجزة').sort((a,b)=>a.due>b.due?1:a.due<b.due?-1:(+a.seq||0)-(+b.seq||0));
   const rd=(v,l)=>'<label class="kbt-chk"><input type="radio" name="rlm" data-s="rlm" value="'+v+'"'+(rl.mode===v?' checked':'')+'> '+l+'</label>';
   let f='<p class="kbt-note" style="margin-top:0">اختر تاريخ الرول؛ تُجلب الجلسات والأعمال الإدارية المطابقة تلقائيًا، ويمكنك ضمّ أعمال إدارية أخرى بتاريخ مختلف.</p><label>تاريخ الرول</label>'+rd('today','اليوم')+rd('tom','الغد')+rd('date','تاريخ محدد')+(rl.mode==='date'?'<input type="date" data-s="rld" value="'+esc(rl.date)+'">':'');
-  f+='<div class="fsb"><h4>الأعمال الإدارية</h4><p>المعلَّمة تظهر في الجزء السفلي من الورقة.</p>'+(all.map(t=>{
+  f+='<div class="fsb"><h4>الأعمال الإدارية</h4><p>المعلَّمة تظهر في الجزء السفلي من الورقة.</p>'+(rollPending(dt).length?'<p>✓ أُضيفت تلقائيًا '+rollPending(dt).length+' جلسة لم يُدوَّن قرارها.</p>':'')+(all.map(t=>{
     const auto=t.due===dt,on=auto?!rl.off[t.id]:!!rl.extra[t.id],i=admInfo(t);
     return '<label class="kbt-chk"><input type="checkbox" data-s="rlt" data-id="'+esc(t.id)+'"'+(on?' checked':'')+'> <span><b>'+esc(admNo(t))+'</b> '+esc(t.title)+' — '+esc(i.no)+' ('+esc(i.cl)+') · '+sd(t.due)+(auto?' ✓ بتاريخ الرول':(t.due<dt?' ⚠ متأخر':''))+'</span></label>'}).join('')||'<p>لا توجد أعمال إدارية قائمة.</p>')+'</div>';
   box.innerHTML='<div class="kbt-top"><h3>🖨 رول الجلسات — '+sd(dt)+'</h3><div class="bar"><button type="button" class="btn" data-a="print">🖨 طباعة / حفظ PDF</button><button type="button" class="btn o" data-a="close">إغلاق</button></div></div><div class="kbt-grid"><div class="kbt-form">'+f+'</div><div class="kbt-prev"><div class="kbsheet" id="kbtSheet">'+shell(rollBody(),'kball')+'</div></div></div>';
