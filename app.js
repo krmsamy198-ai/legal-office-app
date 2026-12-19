@@ -300,7 +300,7 @@ rec.cat=c;const k=S.cases.find(x=>x.id==rec.caseId);if(k)rec.client=k.client||re
 if(c=='إدارية'&&!rec.seq)rec.seq=nextSeq();
 if(!isNew&&od&&od!=rec.due)(rec.hist=rec.hist||[]).push({at:today,from:od,to:rec.due});
 if(rec.caseId){try{localStorage.setItem(LCK,rec.caseId)}catch(e){}}
-const i=S.tasks.findIndex(x=>x.id==rec.id);i<0?S.tasks.push(rec):S.tasks[i]=rec;save();m.remove();render();after&&after()}}
+const i=S.tasks.findIndex(x=>x.id==rec.id);i<0?S.tasks.push(rec):S.tasks[i]=rec;save();m.remove();render();after&&after();taskAsk(rec,isNew?(rec.status=='منجزة'?null:'new'):(od&&od!=rec.due?'post':null))}}
 function caseTask(cid,cat){const k=S.cases.find(x=>x.id==cid);if(!k)return;const r=newTask(cat||'مكتبية');r.caseId=cid;r.client=k.client;taskForm(r)}
 /* ===== أقسام قابلة للطي في صفحة القضية (العنوان فقط افتراضيًا) ===== */
 const COL=new Set();
@@ -327,7 +327,7 @@ document.addEventListener('keydown',e=>{
   e.preventDefault();colToggle(h)
 });
 function taskLogCard(k){const a=S.tasks.filter(t=>t.caseId==k.id).sort((x,y)=>(x.status=='منجزة')-(y.status=='منجزة')||(x.due>y.due?1:x.due<y.due?-1:0)),op=a.filter(t=>t.status!='منجزة').length;
-return `<div class="card"><h3>✔ سجل المهمات <span class="cnt">${op}</span> <span class="bar" style="display:inline-flex;margin-inline-start:8px"><button class="btn s" onclick="caseTask('${k.id}','مكتبية')">+ مكتبية</button><button class="btn gd s" onclick="caseTask('${k.id}','إدارية')">+ إدارية</button></span></h3>${tbl(['المهمة','النوع','الاستحقاق','الحالة',''],a.map(t=>`<tr><td>${isAdm(t)?`<b>${admNo(t)}</b> `:''}${esc(t.title)}${t.notes?`<br><small style="color:var(--mu)">${esc(t.notes)}</small>`:''}</td><td>${catTag(t)}${t.type?`<br><small>${esc(t.type)}</small>`:''}</td><td>${esc(t.due)}${t.status!='منجزة'?'<br>'+dueBadge(t):''}${(t.hist||[]).length?`<br><small style="color:var(--mu)">أُجّلت ${t.hist.length} مرة</small>`:''}</td><td>${badge(t.status)}</td><td><div class="act">${t.status!='منجزة'?`<button class="btn s" onclick="doneT('${t.id}')">${isAdm(t)?'تم التنفيذ':'إنجاز'}</button><button class="btn o s" onclick="postponeT('${t.id}')">تأجيل</button>`:''}<button class="btn o s" onclick="openForm('tasks',S.tasks.find(x=>x.id=='${t.id}'))">تعديل</button></div></td></tr>`))}</div>`}
+return `<div class="card"><h3>✔ سجل المهمات <span class="cnt">${op}</span> <span class="bar" style="display:inline-flex;margin-inline-start:8px"><button class="btn s" onclick="caseTask('${k.id}','مكتبية')">+ مكتبية</button><button class="btn gd s" onclick="caseTask('${k.id}','إدارية')">+ إدارية</button></span></h3>${tbl(['المهمة','النوع','الاستحقاق','الحالة',''],a.map(t=>`<tr><td>${isAdm(t)?`<b>${admNo(t)}</b> `:''}${esc(t.title)}${t.notes?`<br><small style="color:var(--mu)">${esc(t.notes)}</small>`:''}</td><td>${catTag(t)}${t.type?`<br><small>${esc(t.type)}</small>`:''}</td><td>${esc(t.due)}${t.status!='منجزة'?'<br>'+dueBadge(t):''}${(t.hist||[]).length?`<br><small style="color:var(--mu)">أُجّلت ${t.hist.length} مرة</small>`:''}</td><td>${badge(t.status)}</td><td><div class="act">${t.status!='منجزة'?`<button class="btn s" onclick="doneT('${t.id}')">${isAdm(t)?'تم التنفيذ':'إنجاز'}</button><button class="btn o s" onclick="postponeT('${t.id}')">تأجيل</button>`:''}${taskBtn(t)}<button class="btn o s" onclick="openForm('tasks',S.tasks.find(x=>x.id=='${t.id}'))">تعديل</button></div></td></tr>`))}</div>`}
 function postponeT(id){const t=S.tasks.find(x=>x.id==id);if(!t)return;const base=t.due<today?today:t.due;
 const m=modal(`<h3>تأجيل / تعديل موعد المهمة</h3><p><b>${esc(t.title)}</b><br>الموعد الحالي: ${esc(t.due)}</p><div class="ffg"><div class="fld"><label>الموعد الجديد *</label><input type="date" id="pt1" value="${addDays(base,1)}"></div><div class="fld"><label>سبب التأجيل (اختياري)</label><input id="pt2"></div></div><div class="bar" style="margin:8px 0">${[1,2,3,7].map(n=>`<button type="button" class="btn o s" data-n="${n}">+${n} يوم</button>`).join('')}</div><p style="color:var(--mu);font-size:13px">يتحدّث التنبيه المرتبط بالمهمة تلقائيًا بحسب الموعد الجديد.</p><div class="bar fbar"><button class="btn" id="ptok">حفظ الموعد الجديد</button><button class="btn o" id="ptx">إلغاء</button></div>`);
 const g=s=>m.querySelector(s);g('#ptx').onclick=()=>m.remove();
@@ -335,7 +335,7 @@ m.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{g('#pt1').value=addDays
 g('#ptok').onclick=()=>{const nd=g('#pt1').value,why=g('#pt2').value.trim();if(!nd){alert('اختر الموعد الجديد.');return}if(nd==t.due){m.remove();return}
 (t.hist=t.hist||[]).push({at:today,from:t.due,to:nd,why});const k=S.cases.find(x=>x.id==t.caseId);
 if(k&&isAdm(t)){k.timeline=k.timeline||[];k.timeline.push({t:today,x:'تأجيل عمل إداري «'+t.title+'» من '+t.due+' إلى '+nd+(why?' – '+why:'')})}
-t.due=nd;save();m.remove();render()}}
+t.due=nd;save();m.remove();render();taskAsk(t,'post')}}
 function admAlertCard(force){const a=admTom();if(!a.length)return '';
 if(!force&&!alertsOn())return `<div class="note">لديك ${a.length} عمل إداري مستحق غدًا. يظهر تنبيه التذكير الساعة ${hourLabel()}، أو افتح <a href="#" onclick="go('alerts');return false">صفحة التنبيهات</a> الآن.</div>`;
 return `<div class="card al"><h3>🚶 تنبيه: أعمال إدارية مستحقة غدًا (${a.length})</h3>${tbl(['م','الإجراء','القضية / الموكل','الاستحقاق',''],a.sort((x,y)=>(+x.seq||0)-(+y.seq||0)).map(t=>{const i=admInfo(t);return `<tr><td>${admNo(t)}</td><td>${esc(t.title)}</td><td class="k" onclick="go('case:${t.caseId}')">${esc(cs(t.caseId))}<br>${esc(i.cl)}</td><td>${esc(t.due)}</td><td><div class="act"><button class="btn s" onclick="doneT('${t.id}')">تم التنفيذ</button><button class="btn o s" onclick="postponeT('${t.id}')">تأجيل</button></div></td></tr>`}))}</div>`}
@@ -656,7 +656,7 @@ const CT=[['','كل المهام'],['مكتبية','🖋 مهام مكتبية']
 const base=S.tasks.filter(t=>!tc||tcat(t)==tc);
 const r=base.filter(t=>(m(t)||qi(cl(t.client))||qi(cs(t.caseId))||qi(admNo(t)))&&f(t)).sort((a,b)=>a.due>b.due?1:a.due<b.due?-1:(+a.seq||0)-(+b.seq||0));
 const dc=t=>`<td style="${op(t)&&t.due<today?'color:var(--red);font-weight:700':''}">${esc(t.due)}${op(t)?'<br>'+dueBadge(t):''}${(t.hist||[]).length?`<br><small style="color:var(--mu)">أُجّلت ${t.hist.length} مرة</small>`:''}</td>`;
-const ac=t=>`<td><div class="act">${op(t)?`<button class="btn s" onclick="doneT('${t.id}')">${isAdm(t)?'تم التنفيذ':'إنجاز'}</button><button class="btn o s" onclick="postponeT('${t.id}')">تأجيل</button>`:''}<button class="btn o s" onclick="openForm('tasks',S.tasks.find(x=>x.id=='${t.id}'))">تعديل</button><button class="btn r s" onclick="del('tasks','${t.id}')">×</button></div></td>`;
+const ac=t=>`<td><div class="act">${op(t)?`<button class="btn s" onclick="doneT('${t.id}')">${isAdm(t)?'تم التنفيذ':'إنجاز'}</button><button class="btn o s" onclick="postponeT('${t.id}')">تأجيل</button>`:''}${taskBtn(t)}<button class="btn o s" onclick="openForm('tasks',S.tasks.find(x=>x.id=='${t.id}'))">تعديل</button><button class="btn r s" onclick="del('tasks','${t.id}')">×</button></div></td>`;
 return head('المهام','',search()+`<button class="btn" onclick="openForm('tasks',newTask('مكتبية'))">+ مهمة مكتبية</button><button class="btn gd" onclick="openForm('tasks',newTask('إدارية'))">+ مهمة إدارية</button>`)
 +`<div class="tabs">${CT.map(([k,l])=>`<button class="tab ${tc==k?'on':''}" onclick="tcf='${k}';render()">${l}<span class="cnt">${S.tasks.filter(t=>!k||tcat(t)==k).length}</span></button>`).join('')}</div>`
 +`<div class="tabs">${L.map(([k,l])=>`<button class="tab ${cf==k?'on':''}" onclick="flt='${k}';render()">${l}<span class="cnt">${base.filter(F[k]).length}</span></button>`).join('')}</div>`
@@ -691,7 +691,37 @@ if(s.done){const dec=g('#es5');s.txt=(g('#es6')||'').trim();s.todo=(g('#es7')||'
 if(old!==nd&&k)k.timeline.push({t:today,x:`تعديل موعد الجلسة من ${old} إلى ${nd}`});
 save();m.remove();render()}}
 async function delCase(id){if(!await kbC('سيُحذف ملف القضية مع جلساتها وتحصيلاتها ومصروفاتها المرتبطة. هل تريد المتابعة؟'))return;S.cases.forEach(k=>{if(k.parent==id)k.parent=''});S.cases=S.cases.filter(k=>k.id!=id);['sessions','pays','exps'].forEach(a=>S[a]=S[a].filter(x=>x.caseId!=id));S.tasks.forEach(t=>{if(t.caseId==id)t.caseId=''});save();render()}
-function doneT(id){const t=S.tasks.find(x=>x.id==id);if(!t)return;t.status='منجزة';t.doneAt=today;const k=S.cases.find(x=>x.id==t.caseId);if(k&&isAdm(t)){k.timeline=k.timeline||[];k.timeline.push({t:today,x:'تم تنفيذ عمل إداري: '+t.title})}save();render()}
+function doneT(id){const t=S.tasks.find(x=>x.id==id);if(!t)return;t.status='منجزة';t.doneAt=today;const k=S.cases.find(x=>x.id==t.caseId);if(k&&isAdm(t)){k.timeline=k.timeline||[];k.timeline.push({t:today,x:'تم تنفيذ عمل إداري: '+t.title})}save();render();taskAsk(t,'done')}
+/* ===== إبلاغ العميل بالمهام ===== */
+(()=>{const s=document.createElement('style');s.textContent='#kbAsk{position:fixed;inset-inline:12px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:1100;display:flex;justify-content:center;pointer-events:none}#kbAsk>div{pointer-events:auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--pb);color:#fff;padding:10px 14px;border-radius:14px;box-shadow:0 10px 30px #0f172a44;font-size:14px;max-width:460px;animation:pop .2s ease}#kbAsk .btn{background:#fff;color:#0B3B2E;border-color:#fff}#kbAsk .btn.o{background:transparent;color:#fff;border-color:#ffffff88}';document.head.appendChild(s)})();
+let askT=null;
+function kbAsk(txt,yes,fn){const o=document.getElementById('kbAsk');if(o)o.remove();clearTimeout(askT);
+const w=document.createElement('div');w.id='kbAsk';w.innerHTML='<div><span>'+esc(txt)+'</span><button class="btn s" id="kaY">'+esc(yes)+'</button><button class="btn o s" id="kaN">لاحقًا</button></div>';document.body.appendChild(w);
+const end=()=>{clearTimeout(askT);w.remove()};
+w.querySelector('#kaN').onclick=end;w.querySelector('#kaY').onclick=()=>{end();fn()};askT=setTimeout(end,14000)}
+function taskAsk(t,mode){if(!t||!t.caseId||!mode)return;if(!S.cases.find(x=>x.id==t.caseId))return;
+const nm='«'+(String(t.title||'').length>32?String(t.title).slice(0,32)+'…':(t.title||'المهمة'))+'»';
+kbAsk(mode=='done'?'تم إنجاز '+nm+'. تبلّغ العميل؟':mode=='post'?'تم تأجيل '+nm+'. تبلّغ العميل؟':'تم حفظ '+nm+'. تبلّغ العميل بموعدها؟','إبلاغ',()=>taskNotify(t.id,mode))}
+const taskKey=t=>(t.status||'')+'|'+(t.due||'')+'|'+((t.hist||[]).length);
+const taskChanged=t=>!!(t.ntf&&t.ntf.k!=taskKey(t));
+function taskBtn(t){if(!t.caseId)return '';return '<button class="btn o s" onclick="taskNotify(\''+t.id+'\')">إبلاغ العميل'+(taskChanged(t)?' <span style="color:var(--red)" title="تغيّرت المهمة منذ آخر إبلاغ">●</span>':'')+'</button>'}
+function taskNotify(id,mode){const t=S.tasks.find(x=>x.id==id);if(!t)return;const k=S.cases.find(x=>x.id==t.caseId);if(!k){alert('اربط المهمة بقضية أولًا.');return}
+const c=S.clients.find(x=>x.id==k.client)||{},h=t.hist||[],lh=h[h.length-1];
+if(!mode)mode=t.status=='منجزة'?'done':(lh&&(t.ntf?h.length>(t.ntf.h||0):lh.at==today)?'post':'new');
+const sig=(CFG.office&&CFG.office.full)||'',ref=(k.no||'')+'/'+(k.year||'')+(k.subject?' ('+k.subject+')':'');
+const dd=x=>(x==today?'اليوم – ':x==d(1)?'غدًا – ':'')+fmtD(x);
+let body;
+if(mode=='done')body='نفيدكم بأنه تم إنجاز «'+t.title+'» في القضية رقم '+ref+(t.doneAt?' بتاريخ '+fmtD(t.doneAt):'')+'.';
+else if(mode=='post'&&lh)body='نفيدكم بأنه تم تأجيل «'+t.title+'» في القضية رقم '+ref+' من '+fmtD(lh.from)+' إلى '+fmtD(lh.to)+(lh.why?'، والسبب: '+lh.why:'')+'.';
+else body='نحيطكم علمًا بأن موعد «'+t.title+'» في القضية رقم '+ref+' هو '+dd(t.due)+'.';
+const txt='السيد/ '+(c.name||'')+'\nتحية طيبة،\n'+body+'\nمع التحية،\n'+sig;
+const ph=[c.phone,c.phone2].filter(Boolean);
+const m=modal('<h3>إبلاغ العميل</h3><div style="border:1px solid var(--bd);border-right:3px solid var(--gold);border-radius:10px;padding:9px 12px;margin:0 0 10px;background:var(--bg2)"><b>'+esc(t.title)+'</b><br><small style="color:var(--mu)">'+[t.cat,t.type].filter(Boolean).map(esc).join(' · ')+(t.cat||t.type?' · ':'')+'الاستحقاق: '+esc(t.due||'—')+' · الحالة: '+esc(t.status||'—')+'</small><br><small style="color:var(--mu)">القضية: '+esc(cs(t.caseId))+'</small></div><p style="margin:0 0 8px;color:var(--mu)">'+esc(c.name||'—')+(ph.length==1?' · <span dir="ltr">'+esc(ph[0])+'</span>':'')+'</p>'+(ph.length>1?'<select id="np">'+ph.map(p=>'<option value="'+esc(p)+'">'+esc(p)+'</option>').join('')+'</select>':'')+(ph.length?'':'<div class="note">لا يوجد رقم هاتف مسجّل لهذا العميل.</div>')+'<textarea id="nt" rows="7" style="margin-top:8px">'+esc(txt)+'</textarea><div class="bar" style="margin-top:12px">'+(ph.length?'<a class="btn" id="ngo" target="_blank" rel="noopener noreferrer" href="#">فتح واتساب</a>':'<button class="btn" id="ncp">نسخ الرسالة</button>')+'<button class="btn o" id="nx">إلغاء</button></div>');
+const g=s=>m.querySelector(s),sel=g('#np'),ta=g('#nt'),gb=g('#ngo'),cp=g('#ncp');let logged=false;
+g('#nx').onclick=()=>m.remove();
+const mark=()=>{if(logged)return;logged=true;t.ntf={at:today,k:taskKey(t),h:(t.hist||[]).length};S.msgs.push({sid:uid(),caseId:k.id,type:'إبلاغ مهمة',at:today});save();render()};
+if(gb){const upd=()=>{gb.href='https://wa.me/'+intl(sel?sel.value:ph[0])+'?text='+encodeURIComponent(ta.value)};upd();ta.oninput=upd;if(sel)sel.onchange=upd;gb.onclick=()=>{upd();mark();setTimeout(()=>m.remove(),300)}}
+if(cp)cp.onclick=async()=>{let ok=false;try{await navigator.clipboard.writeText(ta.value);ok=true}catch(e){try{ta.select();ok=document.execCommand('copy')}catch(e2){}}if(ok){mark();cp.textContent='تم النسخ ✓'}else cp.textContent='تعذّر النسخ، انسخ النص يدويًا'}}
 const fmtD=x=>new Date(x+'T00:00').toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
 const intl=p=>{p=String(p||'').replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/\D/g,'');if(p.startsWith('00'))p=p.slice(2);else if(p.startsWith('0'))p=(CFG.wa.cc||'20')+p.slice(1);return p};
 const rhGet=()=>Math.min(23,Math.max(0,+CFG.rem.hour||0));
