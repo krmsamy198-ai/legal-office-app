@@ -1413,7 +1413,7 @@ const sd=x=>x?new Date(x+'T00:00').toLocaleDateString('ar-EG',{year:'numeric',mo
 function stmInit(id){
   const k=S.cases.find(x=>x.id==id);if(!k)return false;
   const pays=S.pays.filter(p=>p.caseId==id).sort(byD).map(p=>({d:p.date,a:+p.amt||0,r:p.rno||'',n:[p.method,p.notes].filter(Boolean).join(' – ')}));
-  const exps=S.exps.filter(e=>e.caseId==id).sort(byD).map(e=>({inc:e.kind!='مصروف للمكتب',d:e.date,t:[e.cat,e.notes].filter(Boolean).join(' – '),a:+e.amt||0,kd:e.kind||''}));
+  const exps=S.exps.filter(e=>e.caseId==id).sort(byD).map(e=>({inc:e.kind!='مصروف للمكتب',d:e.date,t:[e.cat,e.notes].filter(Boolean).join(' – '),a:+e.amt||0,kd:e.kind||'',off:expOff(e),pst:expOff(e)?'':(e.pst=='مسدد'?'مسدد':'مطلوب'),pd:expPd(e)}));
   const paid=pays.reduce((s,p)=>s+p.a,0);
   stm={id,ses:true,tasks:true,tl:true,notes:false,fee:true,exp:true,total:+k.fee||0,paid,paidAuto:true,rem:(+k.fee||0)-paid,remMan:false,pays,exps};
   return true;
@@ -1458,8 +1458,21 @@ function stmBody(){
     if(stm.pays.length)h+='<table class="kbtb"><thead><tr><th>تاريخ الدفعة</th><th>رقم الإيصال</th><th>البيان</th><th>المبلغ</th></tr></thead><tbody>'+stm.pays.map(p=>'<tr><td>'+sd(p.d)+'</td><td>'+(esc(p.r)||'—')+'</td><td>'+(esc(p.n)||'دفعة أتعاب')+'</td><td class="nm2">'+mny(p.a)+'</td></tr>').join('')+'</tbody></table>';
   }
   if(stm.exp){
-    const ex=stm.exps.filter(e=>e.inc),tot=ex.reduce((s,e)=>s+(+e.a||0),0);
-    h+='<h3>المصروفات</h3>'+(ex.length?'<table class="kbtb"><thead><tr><th>التاريخ</th><th>البيان</th><th>على حساب</th><th>القيمة</th></tr></thead><tbody>'+ex.map(e=>'<tr><td>'+sd(e.d)+'</td><td>'+(esc(e.t)||'—')+'</td><td>'+(esc(e.kd)||'—')+'</td><td class="nm2">'+mny(e.a)+'</td></tr>').join('')+'<tr><td colspan="3"><b>إجمالي المصروفات</b></td><td class="nm2"><b>'+mny(tot)+'</b></td></tr></tbody></table><p class="kbsm">المصروفات المدفوعة نيابة عن الموكل لا تُحسب ضمن الأتعاب.</p>':'<p>لا توجد مصروفات مسجّلة.</p>');
+    const ex=stm.exps.filter(e=>e.inc);
+    const pdOf=e=>e.off?0:(e.pst=='مسدد'?(+e.a||0):Math.min(+e.pd||0,+e.a||0));
+    const rmOf=e=>e.off?0:Math.max(0,(+e.a||0)-pdOf(e));
+    const unp=ex.filter(e=>!e.off&&e.pst!='مسدد'),pdl=ex.filter(e=>!e.off&&e.pst=='مسدد'),off=ex.filter(e=>e.off);
+    const sm=(arr,f)=>arr.reduce((t,e)=>t+f(e),0);
+    const row=(e,mode)=>'<tr><td>'+sd(e.d)+'</td><td>'+(esc(e.t)||'—')+'</td><td>'+(esc(e.kd)||'—')+'</td><td class="nm2">'+mny(e.a)+'</td>'+(mode=='unp'?'<td class="nm2">'+mny(pdOf(e))+'</td><td class="nm2">'+mny(rmOf(e))+'</td>':'')+'</tr>';
+    h+='<h3>المصروفات</h3>';
+    if(!ex.length)h+='<p>لا توجد مصروفات مسجّلة.</p>';
+    else{
+      if(unp.length)h+='<h4>مصروفات غير مسددة</h4><table class="kbtb"><thead><tr><th>التاريخ</th><th>البيان</th><th>على حساب</th><th>القيمة</th><th>المسدد منها</th><th>المتبقي</th></tr></thead><tbody>'+unp.map(e=>row(e,'unp')).join('')+'<tr><td colspan="3"><b>إجمالي غير المسدد</b></td><td class="nm2"><b>'+mny(sm(unp,e=>+e.a||0))+'</b></td><td class="nm2"><b>'+mny(sm(unp,pdOf))+'</b></td><td class="nm2"><b>'+mny(sm(unp,rmOf))+'</b></td></tr></tbody></table>';
+      if(pdl.length)h+='<h4>مصروفات مسددة</h4><table class="kbtb"><thead><tr><th>التاريخ</th><th>البيان</th><th>على حساب</th><th>القيمة</th></tr></thead><tbody>'+pdl.map(e=>row(e,'pd')).join('')+'<tr><td colspan="3"><b>إجمالي المسدد</b></td><td class="nm2"><b>'+mny(sm(pdl,e=>+e.a||0))+'</b></td></tr></tbody></table>';
+      if(off.length)h+='<h4>مصروفات المكتب</h4><table class="kbtb"><thead><tr><th>التاريخ</th><th>البيان</th><th>على حساب</th><th>القيمة</th></tr></thead><tbody>'+off.map(e=>row(e,'off')).join('')+'<tr><td colspan="3"><b>إجمالي مصروفات المكتب</b></td><td class="nm2"><b>'+mny(sm(off,e=>+e.a||0))+'</b></td></tr></tbody></table>';
+      const cl=ex.filter(e=>!e.off),totAll=sm(ex,e=>+e.a||0);
+      h+='<table class="kbtb"><thead><tr><th>إجمالي المصروفات</th><th>إجمالي المسدد</th><th>إجمالي غير المسدد</th></tr></thead><tbody><tr><td class="nm2"><b>'+mny(totAll)+'</b></td><td class="nm2"><b>'+mny(sm(cl,pdOf))+'</b></td><td class="nm2"><b>'+mny(sm(cl,rmOf))+'</b></td></tr></tbody></table><p class="kbsm">المصروفات المدفوعة نيابة عن الموكل لا تُحسب ضمن الأتعاب.</p>';
+    }
   }
   return h+sig(['المحامي المسؤول']);
 }
@@ -1478,7 +1491,7 @@ function stmRender(){
   }
   if(stm.exp){
     f+='<div class="fsb"><h4>المصروفات (قابلة للتعديل)</h4><p>علّم المصروفات التي تظهر في البيان. مصروفات المكتب غير معلَّمة افتراضيًا.</p>'
-      +stm.exps.map((e,i)=>'<div class="kbt-row"><input type="checkbox" data-s="exp" data-i="'+i+'" data-f="inc"'+(e.inc?' checked':'')+'><input type="date" data-s="exp" data-i="'+i+'" data-f="d" value="'+esc(e.d)+'"><input data-s="exp" data-i="'+i+'" data-f="t" placeholder="البيان" value="'+esc(e.t)+'"><input type="number" min="0" step="any" data-s="exp" data-i="'+i+'" data-f="a" value="'+e.a+'"><button type="button" class="btn r s" data-x="delexp" data-i="'+i+'">×</button></div>').join('')
+      +stm.exps.map((e,i)=>'<div class="kbt-row"><input type="checkbox" data-s="exp" data-i="'+i+'" data-f="inc"'+(e.inc?' checked':'')+'><input type="date" data-s="exp" data-i="'+i+'" data-f="d" value="'+esc(e.d)+'"><input data-s="exp" data-i="'+i+'" data-f="t" placeholder="البيان" value="'+esc(e.t)+'"><input type="number" min="0" step="any" data-s="exp" data-i="'+i+'" data-f="a" value="'+e.a+'">'+(e.off?'':'<select data-s="exp" data-i="'+i+'" data-f="pst"><option value="مطلوب"'+(e.pst!='مسدد'?' selected':'')+'>غير مسدد</option><option value="مسدد"'+(e.pst=='مسدد'?' selected':'')+'>مسدد</option></select>')+'<button type="button" class="btn r s" data-x="delexp" data-i="'+i+'">×</button></div>').join('')
       +'<button type="button" class="btn o s" data-x="addexp">+ مصروف</button></div>';
   }
   const k=S.cases.find(x=>x.id==stm.id)||{};
@@ -1505,7 +1518,7 @@ document.addEventListener('click',async e=>{
   else if(x==='delpay')stm.pays.splice(i,1);
   else if(x==='auto'){stm.paidAuto=true;stm.remMan=false}
   else if(x==='delexp')stm.exps.splice(i,1);
-  else if(x==='addexp')stm.exps.push({inc:true,d:todayIso(),t:'',a:0,kd:'نيابة عن العميل'});
+  else if(x==='addexp')stm.exps.push({inc:true,d:todayIso(),t:'',a:0,kd:'نيابة عن العميل',off:false,pst:'مطلوب',pd:0});
   else if(x==='reset')stmInit(stm.id);
   else if(x==='commit'){
     stmCalc();const k=S.cases.find(y=>y.id==stm.id);if(!k)return;
