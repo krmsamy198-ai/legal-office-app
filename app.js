@@ -730,7 +730,7 @@ const alertsOn=()=>new Date().getHours()>=rhGet();
 const tom=()=>S.sessions.filter(s=>!s.done&&s.date==d(1));
 const caseSt=id=>(S.cases.find(x=>x.id==id)||{}).status;
 const nodL=()=>S.sessions.filter(s=>s.pend&&!s.postRem&&caseSt(s.caseId)!='منتهية');
-function pendSweep(){if(!ready||!CFG.ses.autoPend)return;let ch=false;S.sessions.forEach(s=>{if(!s.pend&&!s.done&&!s.postRem&&s.date<today){s.pend=true;s.pd=s.date;ch=true}});if(ch&&!OFFLINE)save()}
+function pendSweep(){if(!ready||!CFG.ses.autoPend)return;let ch=false;S.sessions.forEach(s=>{if(!s.pend&&!s.done&&!s.postRem&&s.date<=today){s.pend=true;s.pd=s.date;ch=true}});if(ch&&!OFFLINE)save()}
 const postSent=s=>S.msgs.some(x=>x.sid==s.id&&x.type=='تأجيل');
 const sesStat=s=>{const pr=s.postRem?` <span class="badge n">تم إرسال التذكير ✓ ${esc(s.postRem)}</span>`:'';
 if(sTab=='nod')return s.done?badge('سُجِّل القرار – بانتظار تأكيد التذكير'):s.date>today?badge('عُدِّل الموعد – بانتظار تأكيد التذكير'):postSent(s)?badge('فُتح واتساب – بانتظار التأكيد'):badge('بانتظار القرار');
