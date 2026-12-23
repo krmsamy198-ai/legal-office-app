@@ -817,20 +817,93 @@ m.querySelector('#pok').onclick=()=>{const v=+m.querySelector('#pa').value||0;if
 e.paidAmt=expPd(e)+v;e.pdate=m.querySelector('#pd').value||today;e.pmeth=m.querySelector('#pm').value;
 if(e.paidAmt>=(+e.amt||0)-0.001){e.paidAmt=+e.amt||0;e.pst='مسدد'}else e.pst='مطلوب';
 save();m.remove();render();back&&back()}}
+/* ===== تذكير المصروفات: ملف PDF (A4، متعدد الصفحات) يُرسم داخل المتصفح بدون مكتبات ===== */
+async function expPages(k,c,it){
+try{await Promise.race([Promise.all([500,700,800].map(w=>document.fonts.load(w+' 14px Cairo','تذكير'))),new Promise(r=>setTimeout(r,3000))])}catch(e){}
+const W=620,H=877,M=26,R=W-M,G='#0B3B2E',GD='#C9A24A',LN='#e6dfcd',pages=[];let cv,x,y;
+const font=(sz,w)=>x.font=w+' '+sz+'px Cairo,"IBM Plex Sans Arabic",Tahoma,sans-serif';
+const text=(t,px,py,sz,w,col,al)=>{font(sz,w);x.fillStyle=col;x.textAlign=al||'right';x.fillText(t,px,py)};
+const box=(px,py,w,h,col)=>{x.fillStyle=col;x.fillRect(px,py,w,h)};
+const wrap=(t,max,sz,w)=>{font(sz,w);const out=[];let l='';String(t).split(/\s+/).filter(Boolean).forEach(wd=>{const n=l?l+' '+wd:wd;if(x.measureText(n).width<=max){l=n;return}if(l)out.push(l);l=wd;
+while(x.measureText(l).width>max&&l.length>1){let i=l.length-1;while(i>1&&x.measureText(l.slice(0,i)).width>max)i--;out.push(l.slice(0,i));l=l.slice(i)}});if(l)out.push(l);return out.length?out:['—']};
+const num=n=>String(n==null?'':n).replace(/\d/g,v=>'٠١٢٣٤٥٦٧٨٩'[v]);
+const dt=v=>v?new Date(v+'T00:00').toLocaleDateString('ar-EG'):'—';
+const page=()=>{cv=document.createElement('canvas');cv.width=W*2;cv.height=H*2;x=cv.getContext('2d');x.scale(2,2);x.direction='rtl';x.textBaseline='middle';box(0,0,W,H,'#fff');pages.push(cv);y=0};
+const o=CFG.office||{};
+page();
+box(0,0,W,92,G);box(0,92,W,4,GD);
+text('⚖ '+(o.name||''),W/2,18,13,700,GD,'center');
+text('تذكير بالمصروفات المستحقة',W/2,48,25,800,'#fff','center');
+text('تاريخ الإصدار: '+dt(today),W/2,77,11,500,'#dfe8e3','center');
+y=110;
+/* بيانات القضية: خلايا مضغوطة، العنوان والقيمة في سطر واحد */
+const half=(R-M)/2;
+const cell=(lb,v,px,w)=>{font(11,500);const lw=x.measureText(lb+':').width+8;return{lb,px,w,lw,ls:wrap(v||'—',w-lw-16,13,700)}};
+const row=cs=>{const h=Math.max(...cs.map(q=>q.ls.length))*19+5;cs.forEach(q=>{x.strokeStyle=LN;x.strokeRect(q.px,y,q.w,h);text(q.lb+':',q.px+q.w-8,y+12,11,500,'#6c7a73');q.ls.forEach((l,i)=>text(l,q.px+q.w-8-q.lw,y+12+i*19,13,700,'#14231d'))});y+=h};
+row([cell('الموكل',c.name,M,R-M)]);
+row([cell('رقم القضية',num(k.no)+' لسنة '+num(k.year),M+half,half),cell('النوع',k.type,M,half)]);
+row([cell('المحكمة',k.court,M+half,half),cell('الدائرة',num(k.circuit),M,half)]);
+row([cell('الموضوع',k.subject,M,R-M)]);
+y+=10;
+const cols=[[R,34,'م'],[R-34,312,'البيان'],[R-346,112,'تاريخ المصروف'],[R-458,R-M-458,'المستحق']];
+const thead=()=>{box(M,y,R-M,24,G);cols.forEach(q=>text(q[2],q[0]-q[1]/2,y+12,12,700,'#fff','center'));y+=24};
+const bottom=H-58;
+const newPage=head=>{page();box(0,0,W,32,G);box(0,32,W,3,GD);text('تابع تذكير بالمصروفات – قضية '+num(k.no)+' لسنة '+num(k.year),W/2,16,13,700,'#fff','center');y=46;if(head)thead()};
+thead();
+let tot=0;
+it.forEach((e,i)=>{const rem=expRem(e);tot+=rem;
+let ls=wrap([e.cat,e.notes].filter(Boolean).join(' – ')||'مصروف',296,12,500);
+if(expPd(e)>0)ls=ls.concat(wrap('(المتبقي من '+mt(e.amt)+')',296,12,500));
+let first=true;while(ls.length){let fit=Math.floor((bottom-y-6)/18);
+if(fit<Math.min(ls.length,3)){newPage(true);fit=Math.floor((bottom-y-6)/18)}
+const part=ls.splice(0,fit),h=part.length*18+6;
+if(i%2)box(M,y,R-M,h,'#faf8f2');
+if(first){text(num(i+1),cols[0][0]-17,y+12,12,500,'#14231d','center');text(dt(e.date),cols[2][0]-56,y+12,12,500,'#14231d','center');text(mt(rem),cols[3][0]-cols[3][1]/2,y+12,12,800,'#14231d','center')}
+part.forEach((l,j)=>text(l,cols[1][0]-8,y+12+j*18,12,500,'#14231d'));
+y+=h;box(M,y,R-M,1,LN);first=false}});
+if(y+68>bottom)newPage(false);
+y+=8;box(M,y,R-M,34,GD);text('الإجمالي المطلوب سداده',R-12,y+17,15,800,'#14231d');text(mt(tot),M+12,y+17,20,800,'#14231d','left');
+y+=48;text('برجاء التكرم بالسداد، مع خالص الشكر والتقدير',W/2,y,13,700,'#14231d','center');
+pages.forEach((p,i)=>{x=p.getContext('2d');box(0,H-48,W,48,G);
+const f=(t,py)=>{let sz=11;font(sz,500);while(sz>7&&x.measureText(t).width>W-110){sz--;font(sz,500)}text(t,W/2,py,sz,500,'#fff','center')};
+f(o.addr||'',H-33);f('هاتف وواتساب: '+num(o.tel),H-15);
+if(pages.length>1)text(num(i+1)+' / '+num(pages.length),M,H-15,11,700,GD,'left')});
+return pages}
+/* يبني ملف PDF من صور الصفحات (JPEG) */
+function pagesPdf(pages){const enc=new TextEncoder(),parts=[],off=[];let len=0;
+const put=v=>{const u=typeof v=='string'?enc.encode(v):v;parts.push(u);len+=u.length};
+const obj=(n,dict,stream)=>{off[n]=len;put(n+' 0 obj\n'+dict+'\n');if(stream){put('stream\n');put(stream);put('\nendstream\n')}put('endobj\n')};
+put('%PDF-1.4\n');
+obj(1,'<</Type/Catalog/Pages 2 0 R>>');
+obj(2,'<</Type/Pages/Count '+pages.length+'/Kids['+pages.map((p,i)=>(3+i*3)+' 0 R').join(' ')+']>>');
+pages.forEach((cv,i)=>{const n=3+i*3,bin=atob(cv.toDataURL('image/jpeg',0.92).split(',')[1]),img=Uint8Array.from(bin,ch=>ch.charCodeAt(0)),draw='q 595 0 0 842 0 0 cm /I Do Q';
+obj(n,'<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Resources<</XObject<</I '+(n+2)+' 0 R>>>>/Contents '+(n+1)+' 0 R>>');
+obj(n+1,'<</Length '+draw.length+'>>',draw);
+obj(n+2,'<</Type/XObject/Subtype/Image/Width '+cv.width+'/Height '+cv.height+'/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length '+img.length+'>>',img)});
+const xref=len,count=3+pages.length*3;
+put('xref\n0 '+count+'\n0000000000 65535 f \n');
+for(let n=1;n<count;n++)put(String(off[n]).padStart(10,'0')+' 00000 n \n');
+put('trailer\n<</Size '+count+'/Root 1 0 R>>\nstartxref\n'+xref+'\n%%EOF');
+return new Blob(parts,{type:'application/pdf'})}
 function expRemind(cid,ids){const k=S.cases.find(x=>x.id==cid)||{},c=S.clients.find(x=>x.id==k.client)||{};
 const it=ids.map(i=>S.exps.find(x=>x.id==i)).filter(e=>e&&expRem(e)>0);if(!it.length){expList(cid);return}
-const tot=it.reduce((s,e)=>s+expRem(e),0),sig=(CFG.office&&CFG.office.full)||'';
-const lines=it.map((e,i)=>(i+1)+'- '+([e.cat,e.notes].filter(Boolean).join(' – ')||'مصروف')+(e.date?' ('+e.date+')':'')+': '+mt(expRem(e))+(expPd(e)>0?' (المتبقي من '+mt(e.amt)+')':'')).join('\n');
-const txt='السيد/ '+(c.name||'')+'\nتحية طيبة،\nنفيدكم بأن المصروفات المطلوب سدادها في القضية رقم '+(k.no||'')+'/'+(k.year||'')+(k.subject?' ('+k.subject+')':'')+' بإجمالي '+mt(tot)+'، وتفصيلها:\n'+lines+'\nبرجاء التفضل بالسداد.\nمع التحية،\n'+sig;
+const ref=(k.no||'')+'/'+(k.year||''),cap='تذكير بالمصروفات المستحقة – قضية '+ref,fname=('تذكير بالمصروفات - قضية '+(k.no||'')+'-'+(k.year||'')).replace(/[\\/:*?"<>|]/g,'-')+'.pdf';
 const ph=[c.phone,c.phone2].filter(Boolean),pv=it.filter(e=>e.rmN),lastD=pv.map(e=>e.rmAt||'').sort().pop(),maxN=pv.reduce((s,e)=>Math.max(s,e.rmN||0),0);
-const m=modal(`<h3>تذكير بالمصروفات المطلوب سدادها عبر واتساب</h3>${pv.length?`<div class="note">سبق فتح تذكير لـ ${pv.length==it.length?'هذه البنود':'بعض هذه البنود'} (آخر مرة ${esc(lastD)}، حتى ${maxN} ${maxN==1?'مرة':'مرات'}). تأكد قبل الإرسال حتى لا يتكرر.</div>`:''}<label>إلى</label>${ph.length?`<select id="wp">${ph.map(p=>`<option value="${esc(p)}">${esc(p)}</option>`).join('')}</select><small id="wn" style="color:var(--mu)"></small>`:'<div class="note">لا يوجد رقم هاتف مسجّل لهذا العميل. أضفه من ملف العميل.</div>'}<label>نص الرسالة (قابل للتعديل قبل الإرسال)</label><textarea id="wt" rows="11">${esc(txt)}</textarea><div class="bar" style="margin-top:12px"><a class="btn" id="wgo" target="_blank" rel="noopener noreferrer" href="#" ${ph.length?'':'aria-disabled="true"'}>فتح واتساب</a><button class="btn o" id="wcp">نسخ نص الرسالة</button><button class="btn o" id="wx">إغلاق</button></div><p style="color:var(--mu);font-size:13px">لا يُرسل شيء تلقائيًا: تفتح المحادثة برسالتك وتضغط إرسال بنفسك. عند فتح واتساب يُسجَّل تاريخ التذكير وعدد مرات التذكير على كل بند.</p>`);
-const sel=m.querySelector('#wp'),ta=m.querySelector('#wt'),gb=m.querySelector('#wgo'),cp=m.querySelector('#wcp');let logged=false;
+const m=modal(`<h3>تذكير بالمصروفات المستحقة (PDF)</h3>${pv.length?`<div class="note">سبق فتح تذكير لـ ${pv.length==it.length?'هذه البنود':'بعض هذه البنود'} (آخر مرة ${esc(lastD)}، حتى ${maxN} ${maxN==1?'مرة':'مرات'}). تأكد قبل الإرسال حتى لا يتكرر.</div>`:''}<label>إلى</label>${ph.length?`<select id="wp">${ph.map(p=>`<option value="${esc(p)}">${esc(p)}</option>`).join('')}</select><small id="wn" style="color:var(--mu)"></small>`:'<div class="note">لا يوجد رقم هاتف مسجّل لهذا العميل. أضفه من ملف العميل.</div>'}<div id="wpv" style="margin-top:10px;max-height:45vh;overflow:auto;background:#8881;padding:8px;border-radius:8px">جارٍ تجهيز الملف…</div><div class="bar" style="margin-top:12px"><a class="btn" id="wgo" target="_blank" rel="noopener noreferrer" href="#" aria-disabled="true">إرسال PDF على واتساب</a><button class="btn o" id="wsh" style="display:none">📤 مشاركة الملف</button><button class="btn o" id="wdl" disabled>⬇ حفظ PDF</button><button class="btn o" id="wx">إغلاق</button></div><p style="color:var(--mu);font-size:13px">زر الإرسال ينزّل الملف ويفتح محادثة العميل: أرفقه من 📎 ← مستند (أو اسحبه من التنزيلات) ثم اضغط إرسال.</p>`);
+const sel=m.querySelector('#wp'),gb=m.querySelector('#wgo'),sh=m.querySelector('#wsh'),dl=m.querySelector('#wdl');let blob=null,logged=false;
+const mark=()=>{if(!logged){logged=true;it.forEach(e=>{e.rmAt=today;e.rmN=(e.rmN||0)+1});S.msgs.push({sid:uid(),caseId:cid,type:'مطالبة مصروفات',at:today});save()}};
+const down=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fname;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)};
+const upd=()=>{if(sel){m.querySelector('#wn').textContent='يُفتح بالرقم +'+intl(sel.value);gb.href='https://wa.me/'+intl(sel.value)+'?text='+encodeURIComponent(cap)}};
+if(sel){sel.onchange=upd;upd()}
 m.querySelector('#wx').onclick=()=>{m.remove();expList(cid)};
-const link=()=>'https://wa.me/'+(sel?intl(sel.value):'')+'?text='+encodeURIComponent(ta.value);
-const upd=()=>{if(sel){m.querySelector('#wn').textContent='يُفتح بالرقم +'+intl(sel.value);gb.href=link()}};
-if(sel){sel.onchange=upd;ta.oninput=upd;upd()}
-gb.onclick=ev=>{if(!sel){ev.preventDefault();return}gb.href=link();if(!logged){logged=true;it.forEach(e=>{e.rmAt=today;e.rmN=(e.rmN||0)+1});S.msgs.push({sid:uid(),caseId:cid,type:'مطالبة مصروفات',at:today});save()}gb.textContent='فُتح واتساب ✓'};
-cp.onclick=async()=>{let ok=false;try{await navigator.clipboard.writeText(ta.value);ok=true}catch(e){try{ta.select();ok=document.execCommand('copy')}catch(e2){}}cp.textContent=ok?'تم النسخ ✓':'تعذّر النسخ، حدّد النص وانسخه يدويًا'}}
+gb.onclick=ev=>{if(!sel||!blob){ev.preventDefault();return}down();mark();gb.textContent='تم تنزيل الملف وفتح واتساب ✓'};
+dl.onclick=()=>{if(blob)down()};
+(async()=>{try{const pages=await expPages(k,c,it);blob=pagesPdf(pages);
+const pv2=m.querySelector('#wpv');pv2.textContent='';pages.forEach(p=>{const im=new Image();im.src=p.toDataURL('image/jpeg',0.85);im.alt=cap;im.style.cssText='display:block;width:100%;margin:0 0 8px';pv2.appendChild(im)});
+dl.disabled=false;if(sel)gb.removeAttribute('aria-disabled');
+const file=new File([blob],fname,{type:'application/pdf'});
+if(navigator.canShare&&navigator.canShare({files:[file]})){sh.style.display='';sh.onclick=async()=>{try{await navigator.share({files:[file],title:cap});mark()}catch(e){}}}
+}catch(e){m.querySelector('#wpv').textContent='تعذّر تجهيز ملف PDF: '+e.message}})()}
 /* ===== نسخة احتياطية كاملة (بيانات + ملفات المستندات) وتذكير ===== */
 const bkAge=()=>{let v='';try{v=localStorage.getItem('kb_lastbk')||''}catch(e){}return v?-dayDiff(v):null};
 function bkCard(){if(!ready)return '';const a=bkAge();if(a!==null&&a<7)return '';
