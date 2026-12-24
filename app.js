@@ -819,65 +819,85 @@ if(e.paidAmt>=(+e.amt||0)-0.001){e.paidAmt=+e.amt||0;e.pst='مسدد'}else e.pst
 save();m.remove();render();back&&back()}}
 /* ===== تذكير المصروفات: ملف PDF (A4، متعدد الصفحات) يُرسم داخل المتصفح بدون مكتبات ===== */
 async function expPages(k,c,it){
-try{await Promise.race([Promise.all([500,700,800].map(w=>document.fonts.load(w+' 14px Cairo','تذكير'))),new Promise(r=>setTimeout(r,3000))])}catch(e){}
-const W=620,H=877,M=26,R=W-M,G='#0B3B2E',GD='#C9A24A',LN='#e6dfcd',pages=[];let cv,x,y;
-const font=(sz,w)=>x.font=w+' '+sz+'px Cairo,"IBM Plex Sans Arabic",Tahoma,sans-serif';
-const text=(t,px,py,sz,w,col,al)=>{font(sz,w);x.fillStyle=col;x.textAlign=al||'right';x.fillText(t,px,py)};
+const o=CFG.office||{},p=CFG.print||{},TF=tfStack(p.tfont),BF="'IBM Plex Sans Arabic',Tajawal,Cairo,Tahoma,sans-serif",HF="Cairo,'IBM Plex Sans Arabic',sans-serif";
+const fs=clampN(p.fs,9,16,12)*4/3,lh=clampN(p.lh,1.2,2.4,1.55),mar=clampN(p.mar,5,30,14)*3.78;
+const[W,H]={A5:[559,794],Letter:[816,1056]}[p.size]||[794,1123];
+const loadImg=u=>new Promise(res=>{if(!u)return res(null);const im=new Image();im.crossOrigin='anonymous';im.onload=()=>res(im);im.onerror=()=>res(null);im.src=u;setTimeout(()=>res(null),4000)});
+const fam=TF.split(',')[0];
+try{await Promise.race([Promise.all(['400 30px '+fam,"400 14px 'IBM Plex Sans Arabic'","600 14px 'IBM Plex Sans Arabic'","700 14px 'IBM Plex Sans Arabic'",'800 14px Cairo','700 14px Cairo'].map(f=>document.fonts.load(f,'تذكير'))),new Promise(r=>setTimeout(r,4000))])}catch(e){}
+const head=p.hdr?await loadImg(o.head):null,logo=p.hdr&&!head?await loadImg(o.logo):null;
+const G='#0B3B2E',GD='#B8860B',TX='#0F172A',BD='#94A3B8',R=W-mar,IW=W-2*mar,row=fs*lh,pages=[];let x,y;
+const font=(sz,w,f)=>x.font=w+' '+sz+'px '+(f||BF);
+const text=(t,px,py,sz,w,col,al,f)=>{font(sz,w,f);x.fillStyle=col;x.textAlign=al||'right';x.fillText(t,px,py)};
+/* سطر واحد يصغر خطه حتى يتسع */
+const fit=(t,px,py,max,sz,w,col,al,f)=>{font(sz,w,f);while(sz>8&&x.measureText(t).width>max){sz--;font(sz,w,f)}text(t,px,py,sz,w,col,al,f)};
 const box=(px,py,w,h,col)=>{x.fillStyle=col;x.fillRect(px,py,w,h)};
+const frame=(px,py,w,h,col)=>{x.strokeStyle=col;x.lineWidth=1;x.strokeRect(px,py,w,h)};
+const kline=py=>{box(mar,py,IW,2,GD);box(mar,py+5,IW,1,GD)};
 const wrap=(t,max,sz,w)=>{font(sz,w);const out=[];let l='';String(t).split(/\s+/).filter(Boolean).forEach(wd=>{const n=l?l+' '+wd:wd;if(x.measureText(n).width<=max){l=n;return}if(l)out.push(l);l=wd;
 while(x.measureText(l).width>max&&l.length>1){let i=l.length-1;while(i>1&&x.measureText(l.slice(0,i)).width>max)i--;out.push(l.slice(0,i));l=l.slice(i)}});if(l)out.push(l);return out.length?out:['—']};
 const num=n=>String(n==null?'':n).replace(/\d/g,v=>'٠١٢٣٤٥٦٧٨٩'[v]);
 const dt=v=>v?new Date(v+'T00:00').toLocaleDateString('ar-EG'):'—';
-const page=()=>{cv=document.createElement('canvas');cv.width=W*2;cv.height=H*2;x=cv.getContext('2d');x.scale(2,2);x.direction='rtl';x.textBaseline='middle';box(0,0,W,H,'#fff');pages.push(cv);y=0};
-const o=CFG.office||{};
+const ftH=p.ftr?fs*3.6+10:clampN(p.fsp,0,80,0)*3.78,bottom=H-mar*0.7-ftH;
+const page=()=>{const cv=document.createElement('canvas');cv.width=W*2;cv.height=H*2;x=cv.getContext('2d');x.scale(2,2);x.direction='rtl';x.textBaseline='middle';box(0,0,W,H,'#fff');pages.push(cv);y=mar*0.7};
 page();
-box(0,0,W,92,G);box(0,92,W,4,GD);
-text('⚖ '+(o.name||''),W/2,18,13,700,GD,'center');
-text('تذكير بالمصروفات المستحقة',W/2,48,25,800,'#fff','center');
-text('تاريخ الإصدار: '+dt(today),W/2,77,11,500,'#dfe8e3','center');
-y=110;
-/* بيانات القضية: خلايا مضغوطة، العنوان والقيمة في سطر واحد */
-const half=(R-M)/2;
-const cell=(lb,v,px,w)=>{font(11,500);const lw=x.measureText(lb+':').width+8;return{lb,px,w,lw,ls:wrap(v||'—',w-lw-16,13,700)}};
-const row=cs=>{const h=Math.max(...cs.map(q=>q.ls.length))*19+5;cs.forEach(q=>{x.strokeStyle=LN;x.strokeRect(q.px,y,q.w,h);text(q.lb+':',q.px+q.w-8,y+12,11,500,'#6c7a73');q.ls.forEach((l,i)=>text(l,q.px+q.w-8-q.lw,y+12+i*19,13,700,'#14231d'))});y+=h};
-row([cell('الموكل',c.name,M,R-M)]);
-row([cell('رقم القضية',num(k.no)+' لسنة '+num(k.year),M+half,half),cell('النوع',k.type,M,half)]);
-row([cell('المحكمة',k.court,M+half,half),cell('الدائرة',num(k.circuit),M,half)]);
-row([cell('الموضوع',k.subject,M,R-M)]);
-y+=10;
-const cols=[[R,34,'م'],[R-34,312,'البيان'],[R-346,112,'تاريخ المصروف'],[R-458,R-M-458,'المستحق']];
-const thead=()=>{box(M,y,R-M,24,G);cols.forEach(q=>text(q[2],q[0]-q[1]/2,y+12,12,700,'#fff','center'));y+=24};
-const bottom=H-58;
-const newPage=head=>{page();box(0,0,W,32,G);box(0,32,W,3,GD);text('تابع تذكير بالمصروفات – قضية '+num(k.no)+' لسنة '+num(k.year),W/2,16,13,700,'#fff','center');y=46;if(head)thead()};
+/* الترويسة من الإعدادات */
+if(!p.hdr)y+=clampN(p.hs,0,120,0)*3.78;
+else if(head){const s=Math.min(IW/head.width,151/head.height);x.drawImage(head,(W-head.width*s)/2,y,head.width*s,head.height*s);y+=head.height*s+8}
+else{if(logo){const s=Math.min(227/logo.width,68/logo.height);x.drawImage(logo,(W-logo.width*s)/2,y,logo.width*s,logo.height*s);y+=logo.height*s+4}
+const ns=fs*1.9;fit(o.name||'',W/2,y+ns*0.75,IW,ns,400,G,'center',TF);y+=ns*1.5;
+if(o.role){fit(o.role,W/2,y+fs*0.7,IW,fs*0.92,600,TX,'center');y+=fs*1.5}
+y+=6;kline(y);y+=14}
+text((o.city?o.city+' – ':'')+arDate(today),mar,y+fs*0.7,fs*0.95,600,TX,'left');y+=fs*1.5;
+const ts=fs*2.3,title='تذكير بالمصروفات المستحقة';fit(title,W/2,y+ts*0.7,IW,ts,400,G,'center',TF);
+font(ts,400,TF);const tw=Math.min(IW,x.measureText(title).width);box((W-tw)/2,y+ts*1.3,tw,2,GD);y+=ts*1.3+16;
+/* بيانات القضية */
+const half=(IW-24)/2;
+const cell=(lb,v,px,w)=>{font(fs,700);const lw=x.measureText(lb+': ').width+4;return{lb,px,w,lw,ls:wrap(v||'—',w-lw,fs,400)}};
+const rows=[[cell('الموكل',c.name,R-12,IW-24)],[cell('رقم القضية',num(k.no)+' لسنة '+num(k.year),R-12,half),cell('النوع',k.type,R-12-half,half)],[cell('المحكمة',k.court,R-12,half),cell('الدائرة',num(k.circuit),R-12-half,half)],[cell('الموضوع',k.subject,R-12,IW-24)]];
+const hs=rows.map(r=>Math.max(...r.map(q=>q.ls.length))*row+2),ih=hs.reduce((a,v)=>a+v,0)+14;
+frame(mar,y,IW,ih,'#CBD5CF');box(R-3,y,3,ih,GD);let cy=y+7;
+rows.forEach((r,i)=>{r.forEach(q=>{text(q.lb+':',q.px,cy+row/2,fs,700,G);q.ls.forEach((l,j)=>text(l,q.px-q.lw,cy+row/2+j*row,fs,400,TX))});cy+=hs[i]});
+y+=ih+12;
+text('المصروفات المستحقة',R,y+fs*0.8,fs*1.1,700,G,'right',HF);y+=fs*1.9;
+const cw=[IW*0.07,IW*0.53,IW*0.2,IW*0.2],cr=[R,R-cw[0],R-cw[0]-cw[1],R-cw[0]-cw[1]-cw[2]];
+const mid=i=>cr[i]-cw[i]/2;
+const cells=(py,h,bg)=>cw.forEach((w,i)=>{if(bg)box(cr[i]-w,py,w,h,bg);frame(cr[i]-w,py,w,h,BD)});
+const thH=row+6;
+const thead=()=>{cells(y,thH,'#E6EFE9');['م','البيان','تاريخ المصروف','المبلغ المستحق'].forEach((t,i)=>fit(t,mid(i),y+thH/2,cw[i]-6,fs*0.95,700,G,'center'));y+=thH};
+const newPage=table=>{page();text('تابع تذكير بالمصروفات – قضية '+num(k.no)+' لسنة '+num(k.year),W/2,y+fs,fs*1.1,700,G,'center',HF);y+=fs*2.2;kline(y);y+=16;if(table)thead()};
 thead();
-let tot=0;
+let tot=0;const sz=fs*0.95;
 it.forEach((e,i)=>{const rem=expRem(e);tot+=rem;
-let ls=wrap([e.cat,e.notes].filter(Boolean).join(' – ')||'مصروف',296,12,500);
-if(expPd(e)>0)ls=ls.concat(wrap('(المتبقي من '+mt(e.amt)+')',296,12,500));
-let first=true;while(ls.length){let fit=Math.floor((bottom-y-6)/18);
-if(fit<Math.min(ls.length,3)){newPage(true);fit=Math.floor((bottom-y-6)/18)}
-const part=ls.splice(0,fit),h=part.length*18+6;
-if(i%2)box(M,y,R-M,h,'#faf8f2');
-if(first){text(num(i+1),cols[0][0]-17,y+12,12,500,'#14231d','center');text(dt(e.date),cols[2][0]-56,y+12,12,500,'#14231d','center');text(mt(rem),cols[3][0]-cols[3][1]/2,y+12,12,800,'#14231d','center')}
-part.forEach((l,j)=>text(l,cols[1][0]-8,y+12+j*18,12,500,'#14231d'));
-y+=h;box(M,y,R-M,1,LN);first=false}});
-if(y+68>bottom)newPage(false);
-y+=8;box(M,y,R-M,34,GD);text('الإجمالي المطلوب سداده',R-12,y+17,15,800,'#14231d');text(mt(tot),M+12,y+17,20,800,'#14231d','left');
-y+=48;text('برجاء التكرم بالسداد، مع خالص الشكر والتقدير',W/2,y,13,700,'#14231d','center');
-pages.forEach((p,i)=>{x=p.getContext('2d');box(0,H-48,W,48,G);
-const f=(t,py)=>{let sz=11;font(sz,500);while(sz>7&&x.measureText(t).width>W-110){sz--;font(sz,500)}text(t,W/2,py,sz,500,'#fff','center')};
-f(o.addr||'',H-33);f('هاتف وواتساب: '+num(o.tel),H-15);
-if(pages.length>1)text(num(i+1)+' / '+num(pages.length),M,H-15,11,700,GD,'left')});
+let ls=wrap([e.cat,e.notes].filter(Boolean).join(' – ')||'مصروف',cw[1]-16,sz,400);
+if(expPd(e)>0)ls=ls.concat(wrap('(المتبقي من '+mt(e.amt)+')',cw[1]-16,sz,400));
+let first=true;while(ls.length){let n=Math.floor((bottom-y-8)/row);
+if(n<Math.min(ls.length,3)){newPage(true);n=Math.floor((bottom-y-8)/row)}
+const part=ls.splice(0,Math.max(1,n)),h=part.length*row+8,ty=y+4+row/2;
+cells(y,h);
+if(first){text(num(i+1),mid(0),ty,sz,400,TX,'center');fit(dt(e.date),mid(2),ty,cw[2]-8,sz,400,TX,'center');fit(mt(rem),mid(3),ty,cw[3]-8,sz,600,TX,'center')}
+part.forEach((l,j)=>text(l,cr[1]-8,ty+j*row,sz,400,TX));
+y+=h;first=false}});
+const totH=fs*1.3*lh+10;
+if(y+totH+fs*3>bottom)newPage(false);
+box(mar,y,IW,totH,'#FBF8EE');frame(mar,y,IW,totH,BD);frame(mar,y,cw[3],totH,BD);
+text('الإجمالي المطلوب سداده',mar+cw[3]+(IW-cw[3])/2,y+totH/2,fs*1.2,700,TX,'center');
+fit(mt(tot),mar+cw[3]/2,y+totH/2,cw[3]-8,fs*1.25,700,TX,'center');
+y+=totH+fs*1.6;fit('برجاء التكرم بالسداد، وتفضلوا بقبول فائق الاحترام والتقدير،',W/2,y,IW,fs,400,TX,'center');
+pages.forEach((cv,i)=>{x=cv.getContext('2d');const fy=H-mar*0.7-ftH+4;
+if(p.ftr){kline(fy);fit(o.addr||'',W/2,fy+fs*1.5,IW,fs*0.88,500,TX,'center');fit('هاتف: '+(o.tel||'')+(o.email?' — '+o.email:''),W/2,fy+fs*2.9,IW,fs*0.88,500,TX,'center')}
+if(pages.length>1)text(num(i+1)+' / '+num(pages.length),mar,H-mar*0.35,10,600,G,'left')});
 return pages}
 /* يبني ملف PDF من صور الصفحات (JPEG) */
 function pagesPdf(pages){const enc=new TextEncoder(),parts=[],off=[];let len=0;
 const put=v=>{const u=typeof v=='string'?enc.encode(v):v;parts.push(u);len+=u.length};
 const obj=(n,dict,stream)=>{off[n]=len;put(n+' 0 obj\n'+dict+'\n');if(stream){put('stream\n');put(stream);put('\nendstream\n')}put('endobj\n')};
+const[PW,PH]={A5:[420,595],Letter:[612,792]}[(CFG.print||{}).size]||[595,842];
 put('%PDF-1.4\n');
 obj(1,'<</Type/Catalog/Pages 2 0 R>>');
 obj(2,'<</Type/Pages/Count '+pages.length+'/Kids['+pages.map((p,i)=>(3+i*3)+' 0 R').join(' ')+']>>');
-pages.forEach((cv,i)=>{const n=3+i*3,bin=atob(cv.toDataURL('image/jpeg',0.92).split(',')[1]),img=Uint8Array.from(bin,ch=>ch.charCodeAt(0)),draw='q 595 0 0 842 0 0 cm /I Do Q';
-obj(n,'<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Resources<</XObject<</I '+(n+2)+' 0 R>>>>/Contents '+(n+1)+' 0 R>>');
+pages.forEach((cv,i)=>{const n=3+i*3,bin=atob(cv.toDataURL('image/jpeg',0.92).split(',')[1]),img=Uint8Array.from(bin,ch=>ch.charCodeAt(0)),draw='q '+PW+' 0 0 '+PH+' 0 0 cm /I Do Q';
+obj(n,'<</Type/Page/Parent 2 0 R/MediaBox[0 0 '+PW+' '+PH+']/Resources<</XObject<</I '+(n+2)+' 0 R>>>>/Contents '+(n+1)+' 0 R>>');
 obj(n+1,'<</Length '+draw.length+'>>',draw);
 obj(n+2,'<</Type/XObject/Subtype/Image/Width '+cv.width+'/Height '+cv.height+'/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length '+img.length+'>>',img)});
 const xref=len,count=3+pages.length*3;
