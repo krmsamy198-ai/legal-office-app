@@ -848,6 +848,7 @@ else{if(logo){const s=Math.min(227/logo.width,68/logo.height);x.drawImage(logo,(
 const ns=fs*1.9;fit(o.name||'',W/2,y+ns*0.75,IW,ns,400,G,'center',TF);y+=ns*1.5;
 if(o.role){fit(o.role,W/2,y+fs*0.7,IW,fs*0.92,600,TX,'center');y+=fs*1.5}
 y+=6;kline(y);y+=14}
+const arDate=v=>new Date(v+'T00:00').toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
 text((o.city?o.city+' – ':'')+arDate(today),mar,y+fs*0.7,fs*0.95,600,TX,'left');y+=fs*1.5;
 const ts=fs*2.3,title='تذكير بالمصروفات المستحقة';fit(title,W/2,y+ts*0.7,IW,ts,400,G,'center',TF);
 font(ts,400,TF);const tw=Math.min(IW,x.measureText(title).width);box((W-tw)/2,y+ts*1.3,tw,2,GD);y+=ts*1.3+16;
