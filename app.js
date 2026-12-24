@@ -845,7 +845,7 @@ page();
 /* الترويسة من الإعدادات */
 if(!p.hdr)y+=clampN(p.hs,0,120,0)*3.78;
 else if(head){const s=Math.min(IW/head.width,151/head.height);x.drawImage(head,(W-head.width*s)/2,y,head.width*s,head.height*s);y+=head.height*s+8}
-else{const lw=logo?Math.min(120,logo.width*(76/logo.height)):0,lhg=logo?logo.height*(lw/logo.width):0,tw0=IW-(lw?lw+14:0),cx=mar+tw0/2,ns=fs*2,bh=Math.max(ns*1.5+(o.role?fs*1.6:0),lhg);
+else{const lw=logo?Math.min(120,logo.width*(76/logo.height)):0,lhg=logo?logo.height*(lw/logo.width):0,tw0=IW-(lw?lw+14:0),cx=mar+tw0/2,ns=fs*1.6,bh=Math.max(ns*1.5+(o.role?fs*1.6:0),lhg);
 if(logo)x.drawImage(logo,R-lw,y+(bh-lhg)/2,lw,lhg);
 let ty=y+(bh-ns*1.5-(o.role?fs*1.6:0))/2;fit(o.name||'',cx,ty+ns*0.75,tw0,ns,400,G,'center',TF);ty+=ns*1.5;
 if(o.role)fit(o.role,cx,ty+fs*0.7,tw0,fs,700,'#7A6330','center');
@@ -854,9 +854,9 @@ const arDate=v=>new Date(v+'T00:00').toLocaleDateString('ar-EG',{weekday:'long',
 text((o.city?o.city+' – ':'')+arDate(today),mar,y+fs*0.7,fs*0.95,600,TX,'left');
 const seq=S.msgs.filter(q=>q.caseId==k.id&&q.type=='مطالبة مصروفات').length+1;
 text('بيان رقم: '+num((k.no||'')+'/'+(k.year||'')+' – '+seq),R,y+fs*0.7,fs*0.95,700,G);y+=fs*1.5;
-const ts=fs*2.2,title='بيان مصروفات قضائية مستحقة';
+const ts=fs*1.6,title='بيان مصروفات قضائية مستحقة';
 font(ts,400,TF);const tw=Math.min(IW,x.measureText(title).width+56),tH=ts*1.6;
-frame((W-tw)/2,y,tw,tH,GD);frame((W-tw)/2+3,y+3,tw-6,tH-6,BD);fit(title,W/2,y+tH/2,tw-24,ts,400,G,'center',TF);y+=tH+14;
+frame((W-tw)/2,y,tw,tH,GD);frame((W-tw)/2+3,y+3,tw-6,tH-6,BD);fit(title,W/2,y+tH/2,tw-24,ts,400,G,'center',TF);y+=tH+10;
 /* بيانات القضية */
 const half=IW/2;
 const cell=(lb,v,i)=>{font(fs,700);const lw=x.measureText(lb+': ').width+6;return{lb,px:R-12-i*half,lw,ls:wrap(v||'—',half-24-lw,fs,400)}};
@@ -865,7 +865,7 @@ const hs=rows.map(r=>Math.max(...r.map(q=>q.ls.length))*row+8),ih=hs.reduce((a,v
 box(mar,y,IW,ih,'#FCFBF7');frame(mar,y,IW,ih,GD);box(R-3,y,3,ih,G);box(mar+half,y+6,1,ih-12,BD);let cy=y;
 rows.forEach((r,i)=>{if(i)box(mar+8,cy,IW-16,1,'#EDE6D3');r.forEach(q=>{const t=cy+4+row/2;text(q.lb+':',q.px,t,fs,700,G);q.ls.forEach((l,j)=>text(l,q.px-q.lw,t+j*row,fs,400,TX))});cy+=hs[i]});
 y+=ih+12;
-text('المصروفات المستحقة',R,y+fs*0.9,fs*1.35,700,G,'right',"Amiri,serif");y+=fs*2.1;
+text('المصروفات المستحقة',R,y+fs*0.9,fs*1.1,700,G,'right',"Amiri,serif");y+=fs*1.8;
 const cw=[IW*0.07,IW*0.53,IW*0.2,IW*0.2],cr=[R,R-cw[0],R-cw[0]-cw[1],R-cw[0]-cw[1]-cw[2]];
 const mid=i=>cr[i]-cw[i]/2;
 const cells=(py,h,bg)=>cw.forEach((w,i)=>{if(bg)box(cr[i]-w,py,w,h,bg);frame(cr[i]-w,py,w,h,BD)});
@@ -874,9 +874,14 @@ const thead=()=>{cells(y,thH,G);['م','البيان','تاريخ المصروف'
 const newPage=table=>{page();text('تابع بيان المصروفات القضائية – قضية '+num(k.no)+' لسنة '+num(k.year),W/2,y+fs,fs*1.1,700,G,'center',HF);y+=fs*2.2;kline(y);y+=16;if(table)thead()};
 thead();
 let tot=0;const sz=fs*0.95;
+const totH=fs*1.3*lh+8;
+const note=wrap('نحيط سيادتكم علماً بقيمة المصروفات الإدارية والقضائية المستحقة على ذمة القضية الموضحة أعلاه، ونرجو من سيادتكم التكرم بموافاتنا بقيمتها في أقرب وقت لاستكمال باقي الإجراءات.',IW-10,fs,400),noteH=note.length*row,payH=fs*3.5;
+const sigH=fs*4.2,endH=totH+10+noteH+8+payH+10+row+8+sigH;
 it.forEach((e,i)=>{const rem=expRem(e);tot+=rem;
 let ls=wrap([e.cat,e.notes].filter(Boolean).join(' – ')||'مصروف',cw[1]-16,sz,400);
 if(expPd(e)>0)ls=ls.concat(wrap('(المتبقي من '+mt(e.amt)+')',cw[1]-16,sz,400));
+/* آخر بند ينتقل مع الإجمالي بدل أن تبقى الخاتمة وحدها في صفحة */
+if(i&&i==it.length-1&&y+ls.length*row+8+endH>bottom)newPage(true);
 let first=true;while(ls.length){let n=Math.floor((bottom-y-8)/row);
 if(n<Math.min(ls.length,3)){newPage(true);n=Math.floor((bottom-y-8)/row)}
 const part=ls.splice(0,Math.max(1,n)),h=part.length*row+8,ty=y+4+row/2;
@@ -884,21 +889,18 @@ cells(y,h);
 if(first){text(num(i+1),mid(0),ty,sz,400,TX,'center');fit(dt(e.date),mid(2),ty,cw[2]-8,sz,400,TX,'center');fit(mt(rem),mid(3),ty,cw[3]-8,sz,700,TX,'center')}
 part.forEach((l,j)=>text(l,cr[1]-8,ty+j*row,sz,400,TX));
 y+=h;first=false}});
-const totH=fs*1.5*lh+12;
-const note=wrap('نحيط سيادتكم علماً بقيمة المصروفات الإدارية والقضائية المستحقة على ذمة القضية الموضحة أعلاه، ونرجو من سيادتكم التكرم بموافاتنا بقيمتها في أقرب وقت لاستكمال باقي الإجراءات.',IW-10,fs,400),noteH=note.length*row,payH=fs*4.2;
-const sigH=fs*5.4;
-if(y+totH+14+noteH+10+payH+14+row+sigH>bottom)newPage(false);
+if(y+endH>bottom)newPage(false);
 box(mar,y,IW,totH,'#F4EBD3');frame(mar,y,IW,totH,GD);box(mar+cw[3],y,1,totH,GD);
-text('الإجمالي المطلوب سداده',mar+cw[3]+(IW-cw[3])/2,y+totH/2,fs*1.35,700,G,'center');
-fit(mt(tot),mar+cw[3]/2,y+totH/2,cw[3]-8,fs*1.45,700,G,'center');
-y+=totH+14;note.forEach((l,i)=>text(l,W/2,y+row/2+i*row,fs,400,TX,'center'));y+=noteH+10;
+text('الإجمالي المطلوب سداده',mar+cw[3]+(IW-cw[3])/2,y+totH/2,fs*1.15,700,G,'center');
+fit(mt(tot),mar+cw[3]/2,y+totH/2,cw[3]-8,fs*1.2,700,G,'center');
+y+=totH+10;note.forEach((l,i)=>text(l,W/2,y+row/2+i*row,fs,400,TX,'center'));y+=noteH+8;
 box(mar+30,y,IW-60,payH,'#FCFBF7');frame(mar+30,y,IW-60,payH,GD);
-text('طرق السداد المتاحة',W/2,y+payH*0.3,fs*1.1,700,G,'center',"Amiri,serif");
+text('طرق السداد المتاحة',W/2,y+payH*0.3,fs,700,G,'center',"Amiri,serif");
 fit('نقداً بمقر المكتب، أو عبر التحويل (إنستا باي) على الرقم: 01066198215',W/2,y+payH*0.7,IW-80,fs,700,TX,'center');
-y+=payH+14;
+y+=payH+10;
 fit('هذا البيان خاص بالمصروفات ولا يشمل أتعاب المحاماة.',W/2,y+row/2,IW,fs,700,G,'center');y+=row+8;
 text('وتفضلوا بقبول فائق الاحترام،',W/2,y+fs,fs,400,TX,'center');
-text('توقيع المكتب',mar+90,y+fs*2.6,fs,700,G,'center');box(mar+20,y+fs*5,140,1,TX);
+text('توقيع المكتب',mar+90,y+fs*2,fs,700,G,'center');box(mar+20,y+fs*3.9,140,1,TX);
 pages.forEach((cv,i)=>{x=cv.getContext('2d');const fy=H-mar*0.7-ftH+4;
 if(p.ftr){kline(fy);fit(o.addr||'',W/2,fy+fs*1.5,IW,fs*0.88,500,TX,'center');fit('هاتف: '+(o.tel||'')+(o.email?' — '+o.email:''),W/2,fy+fs*2.9,IW,fs*0.88,500,TX,'center')}
 if(pages.length>1)text(num(i+1)+' / '+num(pages.length),mar,H-mar*0.35,10,600,G,'left')});
