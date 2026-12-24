@@ -824,9 +824,9 @@ const fs=clampN(p.fs,9,16,12)*4/3,lh=clampN(p.lh,1.2,2.4,1.55),mar=clampN(p.mar,
 const[W,H]={A5:[559,794],Letter:[816,1056]}[p.size]||[794,1123];
 const loadImg=u=>new Promise(res=>{if(!u)return res(null);const im=new Image();im.crossOrigin='anonymous';im.onload=()=>res(im);im.onerror=()=>res(null);im.src=u;setTimeout(()=>res(null),4000)});
 const fam=TF.split(',')[0];
-try{await Promise.race([Promise.all(['400 30px '+fam,"400 14px 'IBM Plex Sans Arabic'","600 14px 'IBM Plex Sans Arabic'","700 14px 'IBM Plex Sans Arabic'",'800 14px Cairo','700 14px Cairo'].map(f=>document.fonts.load(f,'تذكير'))),new Promise(r=>setTimeout(r,4000))])}catch(e){}
+try{await Promise.race([Promise.all(['400 30px '+fam,"400 14px 'IBM Plex Sans Arabic'","600 14px 'IBM Plex Sans Arabic'","700 14px 'IBM Plex Sans Arabic'",'800 14px Cairo','700 14px Cairo','700 18px Amiri'].map(f=>document.fonts.load(f,'تذكير'))),new Promise(r=>setTimeout(r,4000))])}catch(e){}
 const head=p.hdr?await loadImg(o.head):null,logo=p.hdr&&!head?await loadImg(o.logo):null;
-const G='#0B3B2E',GD='#B8860B',TX='#0F172A',BD='#94A3B8',R=W-mar,IW=W-2*mar,row=fs*lh,pages=[];let x,y;
+const G='#14213D',GD='#B59A5B',TX='#111827',BD='#D9CBA5',R=W-mar,IW=W-2*mar,row=fs*lh*1.2,pages=[];let x,y;
 const font=(sz,w,f)=>x.font=w+' '+sz+'px '+(f||BF);
 const text=(t,px,py,sz,w,col,al,f)=>{font(sz,w,f);x.fillStyle=col;x.textAlign=al||'right';x.fillText(t,px,py)};
 /* سطر واحد يصغر خطه حتى يتسع */
@@ -844,29 +844,31 @@ page();
 /* الترويسة من الإعدادات */
 if(!p.hdr)y+=clampN(p.hs,0,120,0)*3.78;
 else if(head){const s=Math.min(IW/head.width,151/head.height);x.drawImage(head,(W-head.width*s)/2,y,head.width*s,head.height*s);y+=head.height*s+8}
-else{if(logo){const s=Math.min(227/logo.width,68/logo.height);x.drawImage(logo,(W-logo.width*s)/2,y,logo.width*s,logo.height*s);y+=logo.height*s+4}
-const ns=fs*1.9;fit(o.name||'',W/2,y+ns*0.75,IW,ns,400,G,'center',TF);y+=ns*1.5;
-if(o.role){fit(o.role,W/2,y+fs*0.7,IW,fs*0.92,600,TX,'center');y+=fs*1.5}
-y+=6;kline(y);y+=14}
+else{const lw=logo?Math.min(120,logo.width*(76/logo.height)):0,lhg=logo?logo.height*(lw/logo.width):0,tw0=IW-(lw?lw+14:0),cx=mar+tw0/2,ns=fs*2,bh=Math.max(ns*1.5+(o.role?fs*1.6:0),lhg);
+if(logo)x.drawImage(logo,R-lw,y+(bh-lhg)/2,lw,lhg);
+let ty=y+(bh-ns*1.5-(o.role?fs*1.6:0))/2;fit(o.name||'',cx,ty+ns*0.75,tw0,ns,400,G,'center',TF);ty+=ns*1.5;
+if(o.role)fit(o.role,cx,ty+fs*0.7,tw0,fs*0.92,600,'#7A6330','center');
+y+=bh+8;kline(y);y+=14}
 const arDate=v=>new Date(v+'T00:00').toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
 text((o.city?o.city+' – ':'')+arDate(today),mar,y+fs*0.7,fs*0.95,600,TX,'left');y+=fs*1.5;
-const ts=fs*2.3,title='تذكير بالمصروفات المستحقة';fit(title,W/2,y+ts*0.7,IW,ts,400,G,'center',TF);
-font(ts,400,TF);const tw=Math.min(IW,x.measureText(title).width);box((W-tw)/2,y+ts*1.3,tw,2,GD);y+=ts*1.3+16;
+const ts=fs*2.2,title='بيان مصروفات قضائية مستحقة';
+font(ts,400,TF);const tw=Math.min(IW,x.measureText(title).width+56),tH=ts*1.6;
+frame((W-tw)/2,y,tw,tH,GD);frame((W-tw)/2+3,y+3,tw-6,tH-6,BD);fit(title,W/2,y+tH/2,tw-24,ts,400,G,'center',TF);y+=tH+14;
 /* بيانات القضية */
-const half=(IW-24)/2;
-const cell=(lb,v,px,w)=>{font(fs,700);const lw=x.measureText(lb+': ').width+4;return{lb,px,w,lw,ls:wrap(v||'—',w-lw,fs,400)}};
-const rows=[[cell('الموكل',c.name,R-12,IW-24)],[cell('رقم القضية',num(k.no)+' لسنة '+num(k.year),R-12,half),cell('النوع',k.type,R-12-half,half)],[cell('المحكمة',k.court,R-12,half),cell('الدائرة',num(k.circuit),R-12-half,half)],[cell('الموضوع',k.subject,R-12,IW-24)]];
-const hs=rows.map(r=>Math.max(...r.map(q=>q.ls.length))*row+2),ih=hs.reduce((a,v)=>a+v,0)+14;
-frame(mar,y,IW,ih,'#CBD5CF');box(R-3,y,3,ih,GD);let cy=y+7;
-rows.forEach((r,i)=>{r.forEach(q=>{text(q.lb+':',q.px,cy+row/2,fs,700,G);q.ls.forEach((l,j)=>text(l,q.px-q.lw,cy+row/2+j*row,fs,400,TX))});cy+=hs[i]});
+const half=IW/2;
+const cell=(lb,v,i)=>{font(fs,700);const lw=x.measureText(lb+': ').width+6;return{lb,px:R-12-i*half,lw,ls:wrap(v||'—',half-24-lw,fs,400)}};
+const rows=[[cell('الموكل',c.name,0),cell('رقم القضية',num(k.no)+' لسنة '+num(k.year),1)],[cell('المحكمة',k.court,0),cell('الموضوع',k.subject,1)],[cell('النوع',k.type,0),cell('الدائرة',num(k.circuit),1)]];
+const hs=rows.map(r=>Math.max(...r.map(q=>q.ls.length))*row+8),ih=hs.reduce((a,v)=>a+v,0);
+box(mar,y,IW,ih,'#FCFBF7');frame(mar,y,IW,ih,GD);box(R-3,y,3,ih,G);box(mar+half,y+6,1,ih-12,BD);let cy=y;
+rows.forEach((r,i)=>{if(i)box(mar+8,cy,IW-16,1,'#EDE6D3');r.forEach(q=>{const t=cy+4+row/2;text(q.lb+':',q.px,t,fs,700,G);q.ls.forEach((l,j)=>text(l,q.px-q.lw,t+j*row,fs,400,TX))});cy+=hs[i]});
 y+=ih+12;
-text('المصروفات المستحقة',R,y+fs*0.8,fs*1.1,700,G,'right',HF);y+=fs*1.9;
+text('المصروفات المستحقة',R,y+fs*0.9,fs*1.35,700,G,'right',"Amiri,serif");y+=fs*2.1;
 const cw=[IW*0.07,IW*0.53,IW*0.2,IW*0.2],cr=[R,R-cw[0],R-cw[0]-cw[1],R-cw[0]-cw[1]-cw[2]];
 const mid=i=>cr[i]-cw[i]/2;
 const cells=(py,h,bg)=>cw.forEach((w,i)=>{if(bg)box(cr[i]-w,py,w,h,bg);frame(cr[i]-w,py,w,h,BD)});
 const thH=row+6;
-const thead=()=>{cells(y,thH,'#E6EFE9');['م','البيان','تاريخ المصروف','المبلغ المستحق'].forEach((t,i)=>fit(t,mid(i),y+thH/2,cw[i]-6,fs*0.95,700,G,'center'));y+=thH};
-const newPage=table=>{page();text('تابع تذكير بالمصروفات – قضية '+num(k.no)+' لسنة '+num(k.year),W/2,y+fs,fs*1.1,700,G,'center',HF);y+=fs*2.2;kline(y);y+=16;if(table)thead()};
+const thead=()=>{cells(y,thH,G);['م','البيان','تاريخ المصروف','المبلغ المستحق'].forEach((t,i)=>fit(t,mid(i),y+thH/2,cw[i]-6,fs*0.95,700,'#fff','center'));y+=thH};
+const newPage=table=>{page();text('تابع بيان المصروفات القضائية – قضية '+num(k.no)+' لسنة '+num(k.year),W/2,y+fs,fs*1.1,700,G,'center',HF);y+=fs*2.2;kline(y);y+=16;if(table)thead()};
 thead();
 let tot=0;const sz=fs*0.95;
 it.forEach((e,i)=>{const rem=expRem(e);tot+=rem;
@@ -879,12 +881,16 @@ cells(y,h);
 if(first){text(num(i+1),mid(0),ty,sz,400,TX,'center');fit(dt(e.date),mid(2),ty,cw[2]-8,sz,400,TX,'center');fit(mt(rem),mid(3),ty,cw[3]-8,sz,600,TX,'center')}
 part.forEach((l,j)=>text(l,cr[1]-8,ty+j*row,sz,400,TX));
 y+=h;first=false}});
-const totH=fs*1.3*lh+10;
-if(y+totH+fs*3>bottom)newPage(false);
-box(mar,y,IW,totH,'#FBF8EE');frame(mar,y,IW,totH,BD);frame(mar,y,cw[3],totH,BD);
-text('الإجمالي المطلوب سداده',mar+cw[3]+(IW-cw[3])/2,y+totH/2,fs*1.2,700,TX,'center');
-fit(mt(tot),mar+cw[3]/2,y+totH/2,cw[3]-8,fs*1.25,700,TX,'center');
-y+=totH+fs*1.6;fit('برجاء التكرم بالسداد، وتفضلوا بقبول فائق الاحترام والتقدير،',W/2,y,IW,fs,400,TX,'center');
+const totH=fs*1.5*lh+12;
+const note=wrap('نحيط سيادتكم علماً بقيمة المصروفات الإدارية والقضائية المستحقة على ذمة القضية الموضحة أعلاه، ونرجو من سيادتكم التكرم بموافاتنا بقيمتها في أقرب وقت لاستكمال باقي الإجراءات.',IW-10,fs,400),noteH=note.length*row,payH=fs*4.2;
+if(y+totH+14+noteH+10+payH>bottom)newPage(false);
+box(mar,y,IW,totH,'#F4EBD3');frame(mar,y,IW,totH,GD);box(mar+cw[3],y,1,totH,GD);
+text('الإجمالي المطلوب سداده',mar+cw[3]+(IW-cw[3])/2,y+totH/2,fs*1.35,700,G,'center');
+fit(mt(tot),mar+cw[3]/2,y+totH/2,cw[3]-8,fs*1.45,700,G,'center');
+y+=totH+14;note.forEach((l,i)=>text(l,W/2,y+row/2+i*row,fs,400,TX,'center'));y+=noteH+10;
+box(mar+30,y,IW-60,payH,'#FCFBF7');frame(mar+30,y,IW-60,payH,GD);
+text('طرق السداد المتاحة',W/2,y+payH*0.3,fs*1.1,700,G,'center',"Amiri,serif");
+fit('نقداً بمقر المكتب، أو عبر التحويل (إنستا باي) على الرقم: 01066198215',W/2,y+payH*0.7,IW-80,fs*0.92,500,TX,'center');
 pages.forEach((cv,i)=>{x=cv.getContext('2d');const fy=H-mar*0.7-ftH+4;
 if(p.ftr){kline(fy);fit(o.addr||'',W/2,fy+fs*1.5,IW,fs*0.88,500,TX,'center');fit('هاتف: '+(o.tel||'')+(o.email?' — '+o.email:''),W/2,fy+fs*2.9,IW,fs*0.88,500,TX,'center')}
 if(pages.length>1)text(num(i+1)+' / '+num(pages.length),mar,H-mar*0.35,10,600,G,'left')});
@@ -908,7 +914,7 @@ put('trailer\n<</Size '+count+'/Root 1 0 R>>\nstartxref\n'+xref+'\n%%EOF');
 return new Blob(parts,{type:'application/pdf'})}
 function expRemind(cid,ids){const k=S.cases.find(x=>x.id==cid)||{},c=S.clients.find(x=>x.id==k.client)||{};
 const it=ids.map(i=>S.exps.find(x=>x.id==i)).filter(e=>e&&expRem(e)>0);if(!it.length){expList(cid);return}
-const ref=(k.no||'')+'/'+(k.year||''),cap='تذكير بالمصروفات المستحقة – قضية '+ref,fname=('تذكير بالمصروفات - قضية '+(k.no||'')+'-'+(k.year||'')).replace(/[\\/:*?"<>|]/g,'-')+'.pdf';
+const ref=(k.no||'')+'/'+(k.year||''),cap='بيان مصروفات قضائية مستحقة – قضية '+ref,fname=('بيان مصروفات قضائية مستحقة - قضية '+(k.no||'')+'-'+(k.year||'')).replace(/[\\/:*?"<>|]/g,'-')+'.pdf';
 const ph=[c.phone,c.phone2].filter(Boolean),pv=it.filter(e=>e.rmN),lastD=pv.map(e=>e.rmAt||'').sort().pop(),maxN=pv.reduce((s,e)=>Math.max(s,e.rmN||0),0);
 const m=modal(`<h3>تذكير بالمصروفات المستحقة (PDF)</h3>${pv.length?`<div class="note">سبق فتح تذكير لـ ${pv.length==it.length?'هذه البنود':'بعض هذه البنود'} (آخر مرة ${esc(lastD)}، حتى ${maxN} ${maxN==1?'مرة':'مرات'}). تأكد قبل الإرسال حتى لا يتكرر.</div>`:''}<label>إلى</label>${ph.length?`<select id="wp">${ph.map(p=>`<option value="${esc(p)}">${esc(p)}</option>`).join('')}</select><small id="wn" style="color:var(--mu)"></small>`:'<div class="note">لا يوجد رقم هاتف مسجّل لهذا العميل. أضفه من ملف العميل.</div>'}<div id="wpv" style="margin-top:10px;max-height:45vh;overflow:auto;background:#8881;padding:8px;border-radius:8px">جارٍ تجهيز الملف…</div><div class="bar" style="margin-top:12px"><a class="btn" id="wgo" target="_blank" rel="noopener noreferrer" href="#" aria-disabled="true">إرسال PDF على واتساب</a><button class="btn o" id="wsh" style="display:none">📤 مشاركة الملف</button><button class="btn o" id="wdl" disabled>⬇ حفظ PDF</button><button class="btn o" id="wx">إغلاق</button></div><p style="color:var(--mu);font-size:13px">زر الإرسال ينزّل الملف ويفتح محادثة العميل: أرفقه من 📎 ← مستند (أو اسحبه من التنزيلات) ثم اضغط إرسال.</p>`);
 const sel=m.querySelector('#wp'),gb=m.querySelector('#wgo'),sh=m.querySelector('#wsh'),dl=m.querySelector('#wdl');let blob=null,logged=false;
