@@ -2213,7 +2213,7 @@ if(w.docs.length){L.push('');L.push('■ مستندات / توكيلات تنت�
 L.push('');L.push('إجمالي المتبقي من الأتعاب: '+mt(w.rem));return L.join('\n')}
 P.weekly=function(){const w=wkData();
 const st=(l,v,bad)=>`<div class="stat${bad?' bad':''}" style="cursor:default"><small>${l}</small><b>${v}</b></div>`;
-const sessT=(a,res)=>tbl(['التاريخ','العميل','القضية',res?'القرار':'المطلوب'],a.map(s=>`<tr><td>${esc(s.date)}</td><td>${esc(wkCli(s))}</td><td>${esc(cs(s.caseId))}</td><td>${esc(res?(s.result||''):(s.req||''))}</td></tr>`));
+const sessT=(a,res)=>tbl(['التاريخ','العميل','القضية',res?'القرار':'المطلوب'],a.map(s=>`<tr${S.cases.some(c=>c.id==s.caseId)?` class="k" onclick="go('case:${s.caseId}')"`:''}><td>${esc(s.date)}</td><td>${esc(wkCli(s))}</td><td>${esc(cs(s.caseId))}</td><td>${esc(res?(s.result||''):(s.req||''))}</td></tr>`));
 const T=w.odT.concat(w.upT);
 let h=head('ملخص أسبوعي','',`<button class="btn o" onclick="wkCopy()">📋 نسخ كنص</button><button class="btn gd" onclick="wkWa()">💬 إرسال واتساب</button>`);
 h+=`<div class="note">الأسبوع الماضي: من ${esc(w.a)} إلى ${esc(w.t)} — والقادم: حتى ${esc(w.z)}.</div>`;
