@@ -2211,6 +2211,7 @@ if(w.dl.length){L.push('');L.push('■ مواعيد قانونية قريبة');
 if(w.inst.length){L.push('');L.push('■ أقساط مستحقة');w.inst.forEach(x=>L.push('• '+cs(x.k.id)+' — '+x.due+' — '+mt(x.amt)))}
 if(w.docs.length){L.push('');L.push('■ مستندات / توكيلات تنتهي قريبًا');w.docs.forEach(x=>L.push('• '+(x.name||'مستند')+' — '+wkOwn(x)+' — '+x.exp))}
 L.push('');L.push('إجمالي المتبقي من الأتعاب: '+mt(w.rem));return L.join('\n')}
+const wkRow=to=>to?`<tr class="k" onclick="go('${to}')">`:'<tr>';
 P.weekly=function(){const w=wkData();
 const st=(l,v,bad)=>`<div class="stat${bad?' bad':''}" style="cursor:default"><small>${l}</small><b>${v}</b></div>`;
 const sessT=(a,res)=>tbl(['التاريخ','العميل','القضية',res?'القرار':'المطلوب'],a.map(s=>`<tr${S.cases.some(c=>c.id==s.caseId)?` class="k" onclick="go('case:${s.caseId}')"`:''}><td>${esc(s.date)}</td><td>${esc(wkCli(s))}</td><td>${esc(cs(s.caseId))}</td><td>${esc(res?(s.result||''):(s.req||''))}</td></tr>`));
@@ -2221,10 +2222,10 @@ h+=`<div class="grid">${st('جلسات سُجّلت نتيجتها',w.held.lengt
 h+=`<div class="card"><h3>⌛ الجلسات القادمة (${w.up.length})</h3>${w.up.length?sessT(w.up):'<div class="note">لا توجد جلسات في الأيام السبعة القادمة.</div>'}</div>`;
 if(w.lost.length)h+=`<div class="card al"><h3>⚠ جلسات مرّت دون تسجيل نتيجة (${w.lost.length})</h3>${sessT(w.lost,0)}</div>`;
 if(w.held.length)h+=`<div class="card"><h3>✔ جلسات الأسبوع الماضي (${w.held.length})</h3>${sessT(w.held,1)}</div>`;
-if(T.length)h+=`<div class="card"><h3>✔ المهام المتأخرة والمستحقة خلال الأسبوع (${T.length})</h3>${tbl(['المهمة','العميل','الاستحقاق','الأولوية'],T.map(t=>`<tr><td>${esc(t.title)}</td><td>${esc(cl(t.client))}</td><td>${esc(t.due)} ${badge(t.due<today?'متأخرة':'قادمة')}</td><td>${badge(t.pri||'متوسطة')}</td></tr>`))}</div>`;
-if(w.dl.length)h+=`<div class="card"><h3>⚖ مواعيد قانونية قريبة (${w.dl.length})</h3>${tbl(['الميعاد','القضية','ينتهي','المتبقي'],w.dl.map(x=>`<tr><td>${esc(x.type)}</td><td>${esc(cs(x.k.id))}</td><td>${esc(x.end)}</td><td>${badge(dayDiff(x.end)<0?'متأخرة':'قادمة')} ${esc(wkIn(dayDiff(x.end)))}</td></tr>`))}</div>`;
-if(w.inst.length)h+=`<div class="card"><h3>₤ أقساط مستحقة (${w.inst.length})</h3>${tbl(['القضية','الاستحقاق','المبلغ','المتبقي'],w.inst.map(x=>`<tr><td>${esc(cs(x.k.id))}</td><td>${esc(x.due)}</td><td>${money(x.amt)}</td><td>${esc(wkIn(dayDiff(x.due)))}</td></tr>`))}</div>`;
-if(w.docs.length)h+=`<div class="card"><h3>🗄 مستندات / توكيلات تنتهي قريبًا (${w.docs.length})</h3>${tbl(['المستند','يخص','ينتهي','المتبقي'],w.docs.map(x=>`<tr><td>${esc(x.name)}</td><td>${esc(wkOwn(x))}</td><td>${esc(x.exp)}</td><td>${esc(wkIn(dayDiff(x.exp)))}</td></tr>`))}</div>`;
+if(T.length)h+=`<div class="card"><h3>✔ المهام المتأخرة والمستحقة خلال الأسبوع (${T.length})</h3>${tbl(['المهمة','العميل','الاستحقاق','الأولوية'],T.map(t=>`${wkRow(S.cases.some(c=>c.id==t.caseId)?'case:'+t.caseId:S.clients.some(c=>c.id==t.client)?'client:'+t.client:'')}<td>${esc(t.title)}</td><td>${esc(cl(t.client))}</td><td>${esc(t.due)} ${badge(t.due<today?'متأخرة':'قادمة')}</td><td>${badge(t.pri||'متوسطة')}</td></tr>`))}</div>`;
+if(w.dl.length)h+=`<div class="card"><h3>⚖ مواعيد قانونية قريبة (${w.dl.length})</h3>${tbl(['الميعاد','القضية','ينتهي','المتبقي'],w.dl.map(x=>`${wkRow('case:'+x.k.id)}<td>${esc(x.type)}</td><td>${esc(cs(x.k.id))}</td><td>${esc(x.end)}</td><td>${badge(dayDiff(x.end)<0?'متأخرة':'قادمة')} ${esc(wkIn(dayDiff(x.end)))}</td></tr>`))}</div>`;
+if(w.inst.length)h+=`<div class="card"><h3>₤ أقساط مستحقة (${w.inst.length})</h3>${tbl(['القضية','الاستحقاق','المبلغ','المتبقي'],w.inst.map(x=>`${wkRow('case:'+x.k.id)}<td>${esc(cs(x.k.id))}</td><td>${esc(x.due)}</td><td>${money(x.amt)}</td><td>${esc(wkIn(dayDiff(x.due)))}</td></tr>`))}</div>`;
+if(w.docs.length)h+=`<div class="card"><h3>🗄 مستندات / توكيلات تنتهي قريبًا (${w.docs.length})</h3>${tbl(['المستند','يخص','ينتهي','المتبقي'],w.docs.map(x=>`${wkRow((x.ent=='clients'?'client:':'case:')+x.r.id)}<td>${esc(x.name)}</td><td>${esc(wkOwn(x))}</td><td>${esc(x.exp)}</td><td>${esc(wkIn(dayDiff(x.exp)))}</td></tr>`))}</div>`;
 return h};
 function wkCopy(){const t=wkText(wkData());
 const fb=()=>{const ta=document.createElement('textarea');ta.value=t;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}ta.remove();status(ok?'تم نسخ الملخص ✓':'تعذّر النسخ',!ok)};
