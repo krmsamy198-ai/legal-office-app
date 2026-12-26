@@ -200,9 +200,9 @@ td{overflow-wrap:anywhere}
 .kbt-prev{background:#E9EEEA;padding:10px;border-radius:10px;max-height:72vh;overflow:auto}
 .kbsheet{background:#fff;padding:20px 22px;box-shadow:0 1px 4px #0f172a22;min-height:420px}
 @media(max-width:900px){.kbt-grid{grid-template-columns:1fr}.kbt-form,.kbt-prev{max-height:none}}
-.kbdoc{font-family:'IBM Plex Sans Arabic',Tajawal,Cairo,sans-serif;color:#0F172A;direction:rtl;line-height:1.9;font-size:13px;text-align:right}
+.kbdoc{font-family:'IBM Plex Sans Arabic',Tajawal,Cairo,sans-serif;color:#0F172A;direction:rtl;line-height:1.9;font-size:13px;text-align:right;font-weight:var(--kbfw,400)}
 .kbdoc table.kbt0{width:100%;border-collapse:collapse;border:0}
-.kbdoc table.kbt0 td{padding:0!important;border:0!important;background:transparent!important;font-weight:400!important;color:#0F172A!important;vertical-align:top}
+.kbdoc table.kbt0 td{padding:0!important;border:0!important;background:transparent!important;font-weight:var(--kbfw,400)!important;color:#0F172A!important;vertical-align:top}
 .kbdoc .kh{text-align:center;padding-bottom:6px}
 .kbdoc .kn{font-family:Cairo,'IBM Plex Sans Arabic',sans-serif;font-weight:800;font-size:1.5em;color:#0B3B2E;line-height:1.5}
 .kbdoc .kr{font-weight:600;font-size:.92em;color:#0F172A;line-height:1.6}
@@ -211,7 +211,7 @@ td{overflow-wrap:anywhere}
 .kbdoc .kdate{text-align:left;font-weight:600;font-size:.95em}
 .kbdoc h2.kt{font-family:Cairo,'IBM Plex Sans Arabic',sans-serif;text-align:center;font-weight:800;font-size:1.45em;color:#0B3B2E;margin:8px 0 10px;text-decoration:underline;text-decoration-color:#B8860B;text-underline-offset:6px}
 .kbdoc h3{font-family:Cairo,'IBM Plex Sans Arabic',sans-serif;font-size:1.05em;font-weight:700;color:#0B3B2E;margin:12px 0 2px}
-.kbdoc p{margin:4px 0;color:#0F172A;font-weight:400}.kbdoc b{font-weight:700}
+.kbdoc p{margin:4px 0;color:#0F172A;font-weight:var(--kbfw,400)}.kbdoc b{font-weight:700}
 .kbdoc ol{margin:2px 0;padding-inline-start:26px}.kbdoc li{margin:2px 0}
 .kbdoc .kre{display:grid;grid-template-columns:minmax(110px,26%) 1fr;margin-top:6px}
 .kbdoc .kmar{border-left:1.5px solid #0B3B2E;padding-left:8px;font-weight:600;font-size:.92em;line-height:1.8}
@@ -253,7 +253,7 @@ details.dt{margin:10px 0}details.dt summary{cursor:pointer;font-weight:700;color
 .kbdoc.kbc{line-height:1.65}.kbdoc.kbc p{margin:3px 0}.kbdoc.kbc h3{margin:8px 0 1px}.kbdoc.kbc li{margin:1px 0}.kbdoc.kbc .ksig{margin-top:22px}
 .kbdoc table.kbt0 table.kbtb{width:100%;border-collapse:collapse;margin:4px 0;font-size:.95em}
 .kbdoc table.kbt0 table.kbtb th{border:1px solid #94A3B8;background:#E6EFE9;padding:3px 6px;text-align:right;font-weight:700;color:#0B3B2E}
-.kbdoc table.kbt0 table.kbtb td{border:1px solid #94A3B8!important;padding:3px 6px!important;background:#fff!important;font-weight:400!important;text-align:right}
+.kbdoc table.kbt0 table.kbtb td{border:1px solid #94A3B8!important;padding:3px 6px!important;background:#fff!important;font-weight:var(--kbfw,400)!important;text-align:right}
 .kbdoc table.kbt0 table.kbtb td.nm2{text-align:left;white-space:nowrap}
 .kbdoc .kbsm{font-size:.88em;color:#334155}
 .kbdoc ol.ktl{margin:2px 0;padding-inline-start:24px}
@@ -416,3 +416,6 @@ body.sbc aside#side>div:last-child button::before{content:"⎋";font-size:16px}
 :root[data-theme="dark"] .badge[data-st="منتهية"]{background:#64748b40;color:#b6c2d1}
 :root[data-theme="dark"] .badge[data-st^="تمت"]{background:#22c55e30;color:#86e0a8}
 @media print{#kbOff,.kbcf,#kbLock,#kbSplash{display:none!important}}
+
+#gsr .gsclear{padding:7px 12px;text-align:center;font-size:12.5px;font-weight:600;color:var(--mu,#64748B);cursor:pointer;border-top:1px solid #E2E8E4}
+#gsr .gsclear:hover{color:#B42318;background:#F6F9F7}
