@@ -1,5 +1,5 @@
 /* عامل الخدمة — يحفظ ملفات البرنامج ليفتح بدون إنترنت (البيانات تُحفظ بشكل منفصل داخل البرنامج) */
-const V='legal-office-pro-v4';
+const V='legal-office-pro-v5';
 const CORE=['./','./index.html','./style.css','./app.js','./icon.png','./icon-192.png','./manifest.json',
 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js'];
 const EXT=['cdn.jsdelivr.net','cdnjs.cloudflare.com','fonts.googleapis.com','fonts.gstatic.com'];
@@ -14,3 +14,32 @@ function cacheFirst(req){return caches.match(req).then(m=>m||fetch(req).then(r=>
 self.addEventListener('fetch',e=>{const req=e.request;if(req.method!=='GET')return;const u=new URL(req.url);
 if(u.origin===location.origin){e.respondWith(netFirst(req,3500));return}
 if(EXT.includes(u.hostname))e.respondWith(cacheFirst(req))});
+
+/* إشعارات الهاتف الخارجية (Web Push) */
+self.addEventListener('push',e=>{
+  let d={};
+  try{d=e.data?e.data.json():{}}catch(_){d={body:e.data?e.data.text():''}}
+  const title=d.title||'مكتب كرم البربري';
+  e.waitUntil(self.registration.showNotification(title,{
+    body:d.body||'لديك جلسات أو مهام تحتاج متابعة. افتح البرنامج للتفاصيل.',
+    icon:'icon-192.png',badge:'favicon-32.png',dir:'rtl',lang:'ar',
+    tag:d.tag||'kb-push',renotify:true,
+    data:{url:d.url||'./#alerts'}
+  }));
+});
+self.addEventListener('notificationclick',e=>{
+  e.notification.close();
+  const target=new URL((e.notification.data&&e.notification.data.url)||'./#alerts',self.registration.scope).href;
+  e.waitUntil((async()=>{
+    const wins=await self.clients.matchAll({type:'window',includeUncontrolled:true});
+    for(const w of wins){
+      if(new URL(w.url).origin===new URL(target).origin){
+        try{await w.focus()}catch(_){}
+        try{if(w.navigate)await w.navigate(target)}catch(_){}
+        try{w.postMessage({type:'kb-open-alerts'})}catch(_){}
+        return;
+      }
+    }
+    await self.clients.openWindow(target);
+  })());
+});

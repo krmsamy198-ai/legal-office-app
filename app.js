@@ -122,7 +122,7 @@ function kbOffBar(at){let b=document.getElementById('kbOff');if(!at){if(b)b.remo
 if(!b){b=document.createElement('div');b.id='kbOff';b.setAttribute('role','status');const mw=document.getElementById('mw'),mn=document.getElementById('main');if(!mw||!mn)return;mw.insertBefore(b,mn)}
 b.innerHTML='<span>📴 وضع بدون إنترنت — للعرض فقط. آخر تحديث للبيانات: <b>'+kbEsc(new Date(at).toLocaleString('ar-EG',{dateStyle:'medium',timeStyle:'short'}))+'</b></span><button type="button" class="btn s" onclick="kbReconnect()">إعادة الاتصال</button>'}
 function startOffline(rec,why){offS=JSON.stringify(rec.S);S=idClean(rec.S);OFFLINE=true;loadOK=false;loadFail='';snap={};for(const k in TB)snap[k]={};snapUA={};
-cfgLoad();sTab=CFG.ses.defTab||'tom';ready=true;startBusy=false;status(why?'تعذّر الاتصال — تُعرض آخر نسخة محمّلة (للعرض فقط)':'');
+cfgLoad();sTab=CFG.ses.defTab||'tom';ready=true;startBusy=false;kbHashAlerts();status(why?'تعذّر الاتصال — تُعرض آخر نسخة محمّلة (للعرض فقط)':'');
 render();kbOffBar(rec.at);window.kbSplash&&kbSplash.hide()}
 function offBlocked(){status('📴 أنت بدون إنترنت — البرنامج للعرض فقط ولم يُحفظ أي تعديل. اتصل بالإنترنت ثم أعد المحاولة.',1);
 if(offRev)return;offRev=setTimeout(()=>{offRev=0;try{S=idClean(JSON.parse(offS))}catch(e){}render()},60)}
@@ -342,7 +342,7 @@ return `<div class="card al"><h3>🚶 تنبيه: أعمال إدارية مست
 function tickAdm(){if(!ready||!alertsOn())return;const a=admTom();if(!a.length)return;
 const sg=a.map(x=>x.id+x.due).sort().join('|');let h=0;for(let i=0;i<sg.length;i++)h=(h*31+sg.charCodeAt(i))|0;
 const key='kb_ad_'+today+'_'+h;let seen=null;try{seen=localStorage.getItem(key)}catch(e){}if(seen)return;try{localStorage.setItem(key,'1')}catch(e){}
-if(typeof Notification!='undefined'&&Notification.permission=='granted')try{new Notification('تذكير بأعمال إدارية غدًا',{body:'لديك '+a.length+' عمل إداري مستحق غدًا. افتح التطبيق للتفاصيل.'})}catch(e){}
+if(!kbPushOn&&typeof Notification!='undefined'&&Notification.permission=='granted')try{new Notification('تذكير بأعمال إدارية غدًا',{body:'لديك '+a.length+' عمل إداري مستحق غدًا. افتح التطبيق للتفاصيل.'})}catch(e){}
 if(page=='dash'||page=='alerts')render();else nav()}
 /* ===== إيصالات القبض المتسلسلة (rno/rseq/ryr/rdate تُحفظ داخل data الدفعة) ===== */
 function nextRno(){const y=+today.slice(0,4),mx=S.pays.reduce((a,p)=>p.ryr==y&&+p.rseq>a?+p.rseq:a,0);return{ryr:y,rseq:mx+1,rno:y+'/'+String(mx+1).padStart(4,'0'),rdate:today}}
@@ -366,13 +366,13 @@ function simg(p,l,hint){const v=sgp(CD,p);return `<div class="fld w2"><label>${l
 function setImgClear(p){ssp(CD,p,'');ssp(CD,p+'Clr',1);cfgDirty(1);render()}
 function readImg(file,maxW,type){return new Promise((res,rej)=>{const fr=new FileReader();fr.onerror=rej;fr.onload=()=>{const im=new Image();im.onerror=rej;im.onload=()=>{const sc=Math.min(1,maxW/im.width),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*sc));c.height=Math.max(1,Math.round(im.height*sc));const x=c.getContext('2d');if(type=='image/jpeg'){x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height)}x.drawImage(im,0,0,c.width,c.height);res(c.toDataURL(type,.88))};im.src=fr.result};fr.readAsDataURL(file)})}
 const fontBox=()=>`<div class="fld w2"><label>رفع خط ثلث حقيقي (TTF / OTF / WOFF2) — اختياري</label><div class="bar"><input type="file" accept=".ttf,.otf,.woff,.woff2" id="fontUp" style="max-width:280px"><span style="font-size:13px;color:var(--mu)">${hasFont()?'✓ يوجد خط مرفوع على هذا الجهاز':'لا يوجد خط مرفوع'}</span>${hasFont()?'<button type="button" class="btn r s" onclick="fontClear()">إزالة الخط</button>':''}</div><small>لا يوجد خط ثلث مجاني كامل على Google Fonts، لذا الافتراضي «كاتبيه» (نسخ بلمسات ثلث) مع بدائل. إن امتلكت ملف خط ثلث مرخّصًا فارفعه واختر «خط الثلث المرفوع»؛ يُحفظ على هذا الجهاز فقط.</small></div><div class="fld w2"><div class="fsamp" id="fsamp" style="font-family:${tfStack(CD.print.tfont)}">عقد اتفاق أتعاب محاماة</div></div>`;
-const notifBox=()=>{const np=typeof Notification=='undefined'?'غير مدعومة في هذا المتصفح':Notification.permission=='granted'?'مفعّلة':Notification.permission=='denied'?'محظورة من إعدادات المتصفح':'غير مفعّلة';return `<div class="fld w2"><label>إشعارات المتصفح</label><div class="bar"><span>الحالة: ${np}</span><button type="button" class="btn o s" onclick="askNotif()">تفعيل الإشعارات</button></div><small>التنبيهات تعمل أثناء فتح التطبيق فقط، ولا يُرسل واتساب تلقائيًا أبدًا: تفتح المحادثة بنصّك وتضغط إرسال بنفسك.</small></div>`};
+const notifBox=()=>{setTimeout(()=>kbPushRefresh(),0);return `<div class="fld w2"><label>إشعارات الهاتف الخارجية (الجلسات والمهام)</label><div class="bar"><span id="pushSt">الحالة: جارٍ الفحص…</span><button type="button" class="btn o s" onclick="kbPushEnable()">تفعيل إشعارات هذا الجهاز</button><button type="button" class="btn o s" onclick="kbPushTest()">إرسال إشعار تجريبي</button></div><small>تصلك حتى والبرنامج مقفول: 7 مساءً بجلسات ومهام الغد، و9 صباحًا بجلسات ومهام اليوم والمتأخرة (بتوقيت القاهرة)، إشعار واحد بالأعداد فقط دون أسماء. فعّلها مرة واحدة على كل جهاز. ولا يُرسل واتساب تلقائيًا أبدًا: تفتح المحادثة بنصّك وتضغط إرسال بنفسك.</small></div>`};
 const tplF=(k,l)=>sf('wa.'+k,l,'area',{rows:6,w:1,h:`<a href="#" onclick="setDefTpl('${k}');return false">استعادة النص الافتراضي لهذا القالب</a>`});
 const typesList=()=>String(CD.ses.types||'').split('\n').map(x=>x.trim()).filter(Boolean);
 const SEC={
 office:()=>sf('office.name','اسم المكتب (الترويسة)')+sf('office.full','اسم المكتب الرسمي (واتساب والإيصالات)')+sf('ses.lawyer','اسم المحامي (العقود والقضايا الجديدة)')+sf('office.city','المدينة')+sf('office.role','الصفة والمؤهلات (تحت اسم المكتب في الترويسة)','area',{rows:2,w:1})+sf('office.addr','العنوان','area',{rows:2,w:1})+sf('office.tel','أرقام التواصل')+sf('office.email','البريد الإلكتروني')+simg('office.logo','الشعار (اختياري)','يظهر أعلى الترويسة المكتوبة. يُفضَّل PNG بخلفية شفافة.')+simg('office.head','صورة ترويسة كاملة (اختياري)','إن رفعتها حلّت محل الترويسة المكتوبة في كل المطبوعات (بعرض الصفحة).'),
 print:()=>sf('print.size','مقاس الورق','sel',{o:[['A4','A4 (موصى به)'],['A5','A5'],['Letter','Letter']]})+sf('print.mar','هوامش الصفحة (مم)','num',{min:5,max:30})+sf('print.fs','حجم الخط عند الطباعة (نقطة)','num',{min:9,max:16,step:.5})+sf('print.lh','تباعد الأسطر','num',{min:1.2,max:2.4,step:.05,h:'القيمة الأقل تضغط النص وتمنع خروج العقد إلى صفحة ثانية (الموصى به من 1.5 إلى 1.7).'})+sf('print.tfont','خط عناوين العقود (الثلث)','sel',{w:1,o:[['katibeh','كاتبيه — نسخ بلمسات ثلث (الافتراضي)'],['ruqaa','عارف رقعة'],['amiri','أميري — نسخ كلاسيكي'],['cairo','القاهرة — عصري'],['custom','خط الثلث المرفوع من جهازي']]})+fontBox()+sf('print.tall','تطبيق خط الثلث على عناوين كل النماذج (وليس العقد فقط)','chk')+sf('print.hdr','طباعة الترويسة (اسم المكتب) أعلى الصفحة','chk',{h:'عطّلها إذا كنت تطبع على ورق عليه الترويسة جاهزة.'})+sf('print.hs','مساحة محجوزة للترويسة المطبوعة (مم)','num',{min:0,max:60})+sf('print.ftr','طباعة التذييل (العنوان والهاتف)','chk')+sf('print.fsp','مساحة محجوزة للتذييل (مم)','num',{min:0,max:60})+sf('print.clauses','البنود الافتراضية لعقد الأتعاب (بند في كل سطر)','area',{rows:9,w:1}),
-wa:()=>sf('rem.hour','ساعة ظهور تنبيه جلسات الغد (باليوم السابق للجلسة)','sel',{o:[...Array(24).keys()].map(h=>[h,(h%12||12)+':00 '+(h>=12?'م':'ص')])})+sf('wa.cc','مفتاح الدولة لأرقام الهاتف (مصر 20)')+notifBox()+`<div class="fld w2"><small style="line-height:1.9">المتغيرات المتاحة في القوالب: <b>{client}</b> اسم العميل · <b>{office}</b> اسم المكتب · <b>{ref}</b> رقم القضية وموضوعها · <b>{where}</b> المحكمة والدائرة · <b>{date}</b> تاريخ الجلسة · <b>{day}</b> «الغد» أو «يوم» · <b>{olddate}</b> تاريخ الجلسة المؤجلة · <b>{newdate}</b> الجلسة الجديدة · <b>{req}</b> المطلوب · <b>{decision}</b> القرار · <b>{details}</b> تفاصيل القرار · <b>{todo}</b> المطلوب قبل الجلسة القادمة. وأي سطر داخل <b>[[ ]]</b> يُحذف تلقائيًا إذا كان أحد متغيراته فارغًا.</small></div>`+tplF('remind','قالب تذكير بجلسة')+tplF('postpone','قالب تأجيل (مع موعد جديد)')+tplF('postponeNo','قالب تأجيل (دون موعد جديد)')+tplF('decision','قالب قرار الجلسة'),
+wa:()=>sf('rem.hour','ساعة ظهور تنبيه جلسات الغد داخل التطبيق (باليوم السابق للجلسة)','sel',{o:[...Array(24).keys()].map(h=>[h,(h%12||12)+':00 '+(h>=12?'م':'ص')])})+sf('wa.cc','مفتاح الدولة لأرقام الهاتف (مصر 20)')+notifBox()+`<div class="fld w2"><small style="line-height:1.9">المتغيرات المتاحة في القوالب: <b>{client}</b> اسم العميل · <b>{office}</b> اسم المكتب · <b>{ref}</b> رقم القضية وموضوعها · <b>{where}</b> المحكمة والدائرة · <b>{date}</b> تاريخ الجلسة · <b>{day}</b> «الغد» أو «يوم» · <b>{olddate}</b> تاريخ الجلسة المؤجلة · <b>{newdate}</b> الجلسة الجديدة · <b>{req}</b> المطلوب · <b>{decision}</b> القرار · <b>{details}</b> تفاصيل القرار · <b>{todo}</b> المطلوب قبل الجلسة القادمة. وأي سطر داخل <b>[[ ]]</b> يُحذف تلقائيًا إذا كان أحد متغيراته فارغًا.</small></div>`+tplF('remind','قالب تذكير بجلسة')+tplF('postpone','قالب تأجيل (مع موعد جديد)')+tplF('postponeNo','قالب تأجيل (دون موعد جديد)')+tplF('decision','قالب قرار الجلسة'),
 ses:()=>sf('ses.ctype','نوع القضية الافتراضي للقضايا الجديدة','sel',{o:typesList().map(x=>[x,x])})+sf('ses.cstatus','حالة القضية الافتراضية','sel',{o:ST.map(x=>[x,x])})+sf('ses.types','أنواع القضايا (نوع في كل سطر)','area',{rows:6,w:1,h:'تظهر في نموذج القضية والتقارير. حذف نوع لا يحذف القضايا الموجودة به.'})+sf('ses.weekDays','نطاق «جلسات الأسبوع» (عدد الأيام من اليوم)','num',{min:1,max:30})+sf('ses.defTab','التبويب الافتتاحي في صفحة الجلسات','sel',{o:[['tom','جلسات الغد'],['week','جلسات الأسبوع'],['nod','بدون ملاحظات أو قرارات'],['all','كل الجلسات']]})+sf('ses.autoPend','نقل الجلسة التي حلّ موعدها ولم يُسجَّل قرارها تلقائيًا إلى قائمة «بدون ملاحظات أو قرارات»','chk')+sf('ses.tpri','أولوية المهمة الافتراضية','sel',{o:['عالية','متوسطة','منخفضة'].map(x=>[x,x])})+sf('ses.tstat','حالة المهمة الافتراضية','sel',{o:['جديدة','قيد التنفيذ'].map(x=>[x,x])})+sf('ses.dueDays','المهام «المستحقة» تشمل المتأخرة واليوم وما يستحق خلال (أيام)','num',{min:0,max:60,h:'تظهر في لوحة التحكم وتبويب «المستحقة» في صفحة المهام.'}),
 data:()=>{let lb='';try{lb=localStorage.getItem('kb_lastbk')||''}catch(e){}
 return `<div class="w2">${bkCard()}<h3 style="margin:0 0 6px">نسخة احتياطية كاملة</h3><p style="margin:0 0 8px;color:var(--mu);font-size:13.5px">تشمل العملاء والقضايا والجلسات والمهام والحسابات والإعدادات. ${lb?'آخر نسخة نزّلتها من هذا الجهاز: <b>'+esc(lb)+'</b>.':'لم تُنزَّل نسخة من هذا الجهاز بعد.'}</p><div class="bar"><button class="btn gd" onclick="bkDownload()">⬇ تنزيل نسخة احتياطية (JSON)</button><button class="btn" onclick="bkFull()">⬇ نسخة كاملة مع المستندات (ZIP)</button><button class="btn o" onclick="bkAutoList()">🗂 النسخ التلقائية على السحابة</button><label class="btn o" style="display:inline-block;margin:0;cursor:pointer">⬆ استيراد نسخة من ملف<input type="file" id="bkFile" accept=".json,application/json" style="display:none"></label></div></div>
@@ -480,7 +480,7 @@ window.addEventListener('beforeunload',e=>{if(pending>0||fail){e.preventDefault(
 let loadFail='',startBusy=false;
 async function start(){if(startBusy)return;startBusy=true;ready=false;loadOK=false;OFFLINE=false;kbOffBar(0);window.kbSplash&&kbSplash.msg('جارٍ تحميل بياناتك…');status('جارٍ تحميل البيانات…');
 try{await probeUA();await loadAll()}catch(e){loadFail=e.message||String(e);if(kbIsNet(e)){const rec=await kbCacheGet();if(rec&&rec.S){startOffline(rec,true);return}}status('تعذّر التحميل: '+loadFail,1);startBusy=false;render();window.kbSplash&&kbSplash.hide();return}
-loadFail='';cfgLoad();sTab=CFG.ses.defTab||'tom';ready=true;startBusy=false;render();status('');window.kbSplash&&kbSplash.hide();kbCacheSave();kbFontsLater();
+loadFail='';cfgLoad();sTab=CFG.ses.defTab||'tom';ready=true;startBusy=false;render();kbHashAlerts();kbPushRefresh(true);status('');window.kbSplash&&kbSplash.hide();kbCacheSave();kbFontsLater();
 if(legacyImg){legacyImg=false;cfgSave(CFG).catch(e=>console.warn('تعذّر نقل الشعار إلى التخزين',e))}
 schedBackup()}
 async function logout(){closeSide();try{const r=await sb.auth.signOut();if(r&&r.error)await sb.auth.signOut({scope:'local'})}catch(e){try{await sb.auth.signOut({scope:'local'})}catch(e2){}}OFFLINE=false;kbOffBar(0);await kbCacheClear();ready=false;loadOK=false;loadFail='';clearInterval(bkTimer);bkTimer=null;S={clients:[],cases:[],sessions:[],tasks:[],pays:[],exps:[],msgs:[]};snap={};render();loginUI()}
@@ -1045,7 +1045,7 @@ async function instUnpay(cid,id){const k=S.cases.find(x=>x.id==cid),x=k&&(k.inst
 async function instDel(cid,id){const k=S.cases.find(x=>x.id==cid);if(!k)return;const x=(k.inst||[]).find(y=>y.id==id);if(!x||!await kbC('حذف هذا القسط من الجدول؟'+(instPay(x)?' (التحصيل المسجَّل يبقى كما هو)':'')))return;k.inst=k.inst.filter(y=>y.id!=id);save();render()}
 function instDashCard(){const a=instSoon(7);if(!a.length)return '';return `<div class="card al"><h3>📅 أقساط مستحقة <span class="cnt">${a.length}</span></h3>${tbl(['العميل','القضية','المبلغ','الاستحقاق',''],a.slice(0,8).map(x=>`<tr class="k" onclick="go('case:${x.k.id}')"><td>${esc(cl(x.k.client))}</td><td>${esc(cs(x.k.id))}</td><td>${money(x.amt)}</td><td>${esc(x.due)}<br>${instBadge(x)}</td><td onclick="event.stopPropagation()"><button class="btn s" onclick="instDo('${x.k.id}','${x.id}')">تسجيل السداد</button></td></tr>`))}<p style="color:var(--mu);font-size:12.5px;margin:8px 0 0">تشمل المتأخرة وما يستحق خلال 7 أيام.</p></div>`}
 function instClientCard(cid){const a=instAll().filter(x=>x.k.client==cid).sort((x,y)=>x.due>y.due?1:x.due<y.due?-1:0);if(!a.length)return '';const ov=a.filter(x=>!instPay(x)&&x.due<today);return `<div class="card"><h3>📅 الأقساط${ov.length?` <span class="badge x">${ov.length} متأخر · ${money(ov.reduce((s,x)=>s+ +x.amt,0))}</span>`:''}</h3>${tbl(['القضية','الاستحقاق','المبلغ','الحالة'],a.map(x=>`<tr class="k" onclick="go('case:${x.k.id}')"><td>${esc(cs(x.k.id))}</td><td>${esc(x.due)}</td><td>${money(x.amt)}</td><td>${instBadge(x)}</td></tr>`))}</div>`}
-P.alerts=function(){return head('التنبيهات','')+`<div class="note">${alertsOn()?'حان وقت التذكير. ':''}يظهر تنبيه جلسات الغد في لوحة التحكم الساعة ${hourLabel()} من اليوم السابق للجلسة بتوقيت جهازك، ويمكنك تغييرها من <a href="#" onclick="go('settings');return false">الإعدادات</a>. التنبيه يعمل أثناء فتح التطبيق، وإن فتحته بعد الموعد يظهر مباشرة.</div><div class="card"><h3>جلسات الغد (${tom().length})</h3>${tbl(SH,sessRows(tom()))}</div><div class="card"><h3>جلسات اليوم</h3>${tbl(SH,sessRows(S.sessions.filter(s=>!s.done&&s.date==today)))}</div>${admAlertCard(1)}${jdgCard()}${dlDashCard()}${instDashCard()}${docDashCard()}<div class="card"><h3>✔ المهام المستحقة (متأخرة واليوم)</h3>${tbl(['المهمة','العميل','الاستحقاق'],dueT().map(t=>`<tr class="k" onclick="go('tasks','due')"><td>${esc(t.title)} ${catTag(t)}</td><td>${esc(cl(t.client))}</td><td>${esc(t.due)} ${dueBadge(t)}</td></tr>`))}</div>`};
+P.alerts=function(){return head('التنبيهات','')+`<div class="note">${alertsOn()?'حان وقت التذكير. ':''}يظهر تنبيه جلسات الغد في لوحة التحكم الساعة ${hourLabel()} من اليوم السابق للجلسة بتوقيت جهازك، ويمكنك تغييرها من <a href="#" onclick="go('settings');return false">الإعدادات</a>. وإشعارات الهاتف الخارجية (إن فعّلتها من الإعدادات) تصلك 7 مساءً بجلسات ومهام الغد و9 صباحًا بجلسات ومهام اليوم والمتأخرة حتى والبرنامج مقفول.</div><div class="card"><h3>جلسات الغد (${tom().length})</h3>${tbl(SH,sessRows(tom()))}</div><div class="card"><h3>جلسات اليوم</h3>${tbl(SH,sessRows(S.sessions.filter(s=>!s.done&&s.date==today)))}</div>${admAlertCard(1)}${jdgCard()}${dlDashCard()}${instDashCard()}${docDashCard()}<div class="card"><h3>✔ المهام المستحقة (متأخرة واليوم)</h3>${tbl(['المهمة','العميل','الاستحقاق'],dueT().map(t=>`<tr class="k" onclick="go('tasks','due')"><td>${esc(t.title)} ${catTag(t)}</td><td>${esc(cl(t.client))}</td><td>${esc(t.due)} ${dueBadge(t)}</td></tr>`))}</div>`};
 const kdeg=k=>k.degree||'أول درجة';
 function lvlRoot(k){let n=0;while(k.parent&&n++<30){const p=S.cases.find(x=>x.id==k.parent);if(!p)break;k=p}return k}
 function lvlTree(r){const o=[],seen=new Set(),w=(k,d)=>{if(seen.has(k.id))return;seen.add(k.id);o.push([k,d]);S.cases.filter(x=>x.parent==k.id).sort((a,b)=>String(a.reg||'').localeCompare(String(b.reg||''))).forEach(c=>w(c,d+1))};w(r,0);return o}
@@ -1119,14 +1119,69 @@ if(!await kbC('استعادة '+n.length+' سجل'+(n.length>1?' (القضية �
 n.forEach(x=>S[T2K[x.table_name]].push(x.old_data.data));save();render();status('تمت الاستعادة ✓')}
 function alertCard(){const t=tom();if(!t.length)return '';return alertsOn()?`<div class="card al"><h3>🔔 تنبيه: جلسات الغد (${t.length})</h3>${tbl(SH,sessRows(t))}</div>`:`<div class="note">لديك ${t.length} جلسة غدًا. يظهر تنبيه التذكير تلقائيًا الساعة ${hourLabel()}، ويمكنك فتح <a href="#" onclick="go('alerts');return false">صفحة التنبيهات</a> لإرسال التذكير الآن.</div>`}
 function remCard(){const np=typeof Notification=='undefined'?'غير مدعومة في هذا المتصفح':Notification.permission=='granted'?'مفعّلة':Notification.permission=='denied'?'محظورة من إعدادات المتصفح':'غير مفعّلة';
-return `<div class="card"><h3>تنبيه تذكير الجلسات</h3><label style="font-size:13px;color:var(--mu)">ساعة التنبيه قبل الجلسة بيوم (بتوقيت هذا الجهاز)</label><select onchange="setRH(this.value)" style="max-width:200px">${[...Array(24).keys()].map(h=>`<option value="${h}" ${h==rhGet()?'selected':''}>${h%12||12}:00 ${h>=12?'م':'ص'}</option>`).join('')}</select><p style="color:var(--mu);font-size:13px">إشعارات المتصفح: ${np}. <button class="btn o s" onclick="askNotif()">تفعيل الإشعارات</button><br>الساعة تُحفظ على هذا الجهاز فقط، والتنبيهات تعمل أثناء فتح التطبيق فقط؛ لا يوجد إرسال في الخلفية دون خادم.</p></div>`}
+return `<div class="card"><h3>تنبيه تذكير الجلسات</h3><label style="font-size:13px;color:var(--mu)">ساعة التنبيه قبل الجلسة بيوم (بتوقيت هذا الجهاز)</label><select onchange="setRH(this.value)" style="max-width:200px">${[...Array(24).keys()].map(h=>`<option value="${h}" ${h==rhGet()?'selected':''}>${h%12||12}:00 ${h>=12?'م':'ص'}</option>`).join('')}</select><p style="color:var(--mu);font-size:13px">إشعارات المتصفح: ${np}. <button class="btn o s" onclick="askNotif()">تفعيل الإشعارات</button><br>هذه ساعة التنبيه داخل التطبيق. أما إشعارات الهاتف الخارجية فتُفعَّل من الإعدادات (التنبيهات وواتساب) وتصل 7 مساءً و9 صباحًا حتى والبرنامج مقفول.</p></div>`}
 function setRH(v){CFG.rem.hour=+v;cfgSave(CFG).then(render).catch(e=>status('تعذّر الحفظ: '+(e.message||e),1))}
 function askNotif(){if(typeof Notification=='undefined')return;Notification.requestPermission().then(()=>render())}
+
+/* ===== إشعارات الهاتف الخارجية (Web Push): جلسات ومهام، 7م قبلها بيوم و9ص يومها ===== */
+var kbPushOn=false;
+function kbHashAlerts(){if(ready&&location.hash=='#alerts'&&page!='alerts')go('alerts')}
+window.addEventListener('hashchange',kbHashAlerts);
+if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.type=='kb-open-alerts'){if(ready)go('alerts');else location.hash='alerts'}});
+const kbPushSupported=()=>'serviceWorker' in navigator&&'PushManager' in window&&typeof Notification!='undefined';
+async function kbPushCall(action,extra,needAuth){
+  const h={'content-type':'application/json',apikey:KB_CONFIG.key};
+  if(needAuth){const r=await sb.auth.getSession();const t=r.data&&r.data.session&&r.data.session.access_token;if(!t)throw new Error('سجّل الدخول أولًا');h.authorization='Bearer '+t}
+  const res=await fetch(KB_CONFIG.url+'/functions/v1/push-reminders',{method:'POST',headers:h,body:JSON.stringify(Object.assign({action},extra||{}))});
+  let out=null;try{out=await res.json()}catch(e){}
+  if(!res.ok||!out||out.ok===false)throw new Error((out&&out.error)||('خطأ '+res.status));
+  return out;
+}
+function kbB64uToBytes(str){const pad='='.repeat((4-str.length%4)%4);const bin=atob((str+pad).replace(/-/g,'+').replace(/_/g,'/'));const out=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)out[i]=bin.charCodeAt(i);return out}
+async function kbPushSub(){if(!kbPushSupported())return null;const reg=await navigator.serviceWorker.ready;return reg.pushManager.getSubscription()}
+async function kbPushRefresh(quiet){
+  let txt;
+  try{
+    if(!kbPushSupported())txt='غير مدعومة في هذا المتصفح (جرّب تثبيت التطبيق من Chrome)';
+    else if(Notification.permission=='denied')txt='محظورة من إعدادات المتصفح — اسمح بها من إعدادات الموقع ثم فعّلها هنا';
+    else{const sub=await kbPushSub();kbPushOn=!!sub&&Notification.permission=='granted';
+      txt=kbPushOn?'مفعّلة على هذا الجهاز ✓':'غير مفعّلة على هذا الجهاز بعد'}
+  }catch(e){txt='تعذّر فحص الحالة'}
+  const el=document.getElementById('pushSt');if(el)el.textContent='الحالة: '+txt;
+  return txt;
+}
+async function kbPushEnable(){
+  try{
+    if(!kbPushSupported()){status('إشعارات الهاتف غير مدعومة في هذا المتصفح',1);return}
+    status('جارٍ تفعيل إشعارات هذا الجهاز…');
+    const perm=await Notification.requestPermission();
+    if(perm!='granted'){status('لم يُسمح بالإشعارات. اسمح بها من إعدادات الموقع في المتصفح ثم أعد المحاولة',1);kbPushRefresh();return}
+    const reg=await navigator.serviceWorker.ready;
+    const pk=await kbPushCall('public-key');
+    const keyBytes=kbB64uToBytes(pk.publicKey);
+    let sub=await reg.pushManager.getSubscription();
+    if(sub){const cur=sub.options&&sub.options.applicationServerKey;
+      const same=cur&&new Uint8Array(cur).length==keyBytes.length&&new Uint8Array(cur).every((b,i)=>b==keyBytes[i]);
+      if(!same){await sub.unsubscribe();sub=null}}
+    if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:keyBytes});
+    await kbPushCall('subscribe',{subscription:sub.toJSON(),userAgent:navigator.userAgent},true);
+    kbPushOn=true;status('تم تفعيل إشعارات هذا الجهاز ✓');kbPushRefresh();
+  }catch(e){status('تعذّر التفعيل: '+(e.message||e),1);kbPushRefresh()}
+}
+async function kbPushTest(){
+  try{
+    const sub=await kbPushSub();
+    if(!sub||Notification.permission!='granted'){status('فعّل إشعارات هذا الجهاز أولًا',1);return}
+    status('جارٍ إرسال إشعار تجريبي…');
+    await kbPushCall('test',{endpoint:sub.endpoint},true);
+    status('أُرسل الإشعار التجريبي — تأكد من وصوله على الهاتف');
+  }catch(e){status('تعذّر الإرسال التجريبي: '+(e.message||e),1)}
+}
 function alignNums(){document.querySelectorAll('#main table').forEach(t=>{if(!t.tHead||!t.tBodies[0])return;const hc=t.tHead.rows[0].cells.length,rows=[...t.tBodies[0].rows].filter(r=>r.cells.length==hc);if(!rows.length)return;[...t.tHead.rows[0].cells].forEach((th,i)=>{if(rows.every(r=>{const c=r.cells[i],m=c.querySelector(':scope>.m');return m&&c.textContent.trim()==m.textContent.trim()})){th.classList.add('nm');rows.forEach(r=>r.cells[i].classList.add('nm'))}})})}
 function tick(){const t=d(0);if(t!==today){today=t;render();return}
 if(alertsOn()&&tom().length){const key='kb_al_'+t;let seen=null;try{seen=localStorage.getItem(key)}catch(e){}
 if(!seen){try{localStorage.setItem(key,'1')}catch(e){}
-if(typeof Notification!='undefined'&&Notification.permission=='granted')try{new Notification('تذكير جلسات الغد',{body:'لديك '+tom().length+' جلسة غدًا. افتح التطبيق لإرسال التذكيرات.'})}catch(e){}
+if(!kbPushOn&&typeof Notification!='undefined'&&Notification.permission=='granted')try{new Notification('تذكير جلسات الغد',{body:'لديك '+tom().length+' جلسة غدًا. افتح التطبيق لإرسال التذكيرات.'})}catch(e){}
 if(page=='dash'||page=='alerts')render();else nav()}}}
 setInterval(()=>{tick();tickAdm()},30000);
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(!document.fonts.check('700 16px Cairo')||!document.fonts.check('500 16px "IBM Plex Sans Arabic"')){console.warn('Arabic fonts not loaded');if(typeof status=='function')status('تعذّر تحميل الخطوط العربية، سيظهر خط النظام',1)}});
