@@ -680,8 +680,10 @@ function result(id){const s=S.sessions.find(x=>x.id==id);const m=modal(`<h3>تس
 m.querySelector('#ok').onclick=async()=>{const dec=m.querySelector('#r2').value,nx=m.querySelector('#r3').value,txt=m.querySelector('#r1').value,k=S.cases.find(x=>x.id==s.caseId);
 s.done=true;s.result=dec+(txt?' – '+txt:'');s.next=nx;s.dec=dec;s.txt=txt;s.todo=m.querySelector('#r4').value;k.timeline.push({t:s.date,x:`جلسة: ${s.result}${nx?' (التالية '+nx+')':''}`});k.last=dec;
 k.status=dec=='حجز للحكم'?'محجوزة للحكم':dec=='صدور حكم'?'منتهية':dec=='قرار آخر'?k.status:'مؤجلة';
-if(nx)S.sessions.push({id:uid(),caseId:s.caseId,date:nx,req:m.querySelector('#r4').value,docs:'',notes:'',done:false});save();m.remove();render();if(dec=='صدور حكم'&&await kbC('صدر حكم في القضية. هل تريد حساب ميعاد الطعن عليه الآن؟'))dlForm(s.caseId,null,s.date)}}
-/* أحكام لم يُحسب ميعاد طعنها */
+if(nx)S.sessions.push({id:uid(),caseId:s.caseId,date:nx,req:m.querySelector('#r4').value,docs:'',notes:'',done:false});save();m.remove();render();const ask=()=>resAsk(s.id);if(dec=='صدور حكم'&&await kbC('صدر حكم في القضية. هل تريد حساب ميعاد الطعن عليه الآن؟')){const f=dlForm(s.caseId,null,s.date);if(f){new MutationObserver((_,o)=>{if(!f.isConnected){o.disconnect();ask()}}).observe(document.body,{childList:true});return}}ask()}}
+/* تنبيه إبلاغ العميل بعد تسجيل النتيجة + أحكام لم يُحسب ميعاد طعنها */
+function resAsk(id){const s=S.sessions.find(x=>x.id==id);if(!s||!S.cases.some(x=>x.id==s.caseId))return;const adj=s.dec=='تأجيل';
+kbAsk(adj?'تم تسجيل التأجيل. تبلّغ العميل؟':'تم تسجيل القرار. تبلّغ العميل؟','إبلاغ',()=>waOpen(id,adj?'تأجيل':'قرار'))}
 const jdgList=()=>S.sessions.filter(s=>{if(!s.done||s.dec!='صدور حكم'||s.noAppeal)return false;const k=S.cases.find(x=>x.id==s.caseId);return !!k&&!(k.dl||[]).some(x=>x.start>=s.date)}).sort(byDate);
 function jdgCard(){const a=jdgList();if(!a.length)return '';return `<div class="card al"><h3>⚖ أحكام لم يُحسب ميعاد طعنها <span class="cnt">${a.length}</span></h3>${tbl(['تاريخ الحكم','القضية / الموكل',''],a.map(s=>`<tr><td>${esc(s.date)}</td><td class="k" onclick="go('case:${s.caseId}')">${esc(cs(s.caseId))}<br><small style="color:var(--mu)">${esc(cl(S.cases.find(x=>x.id==s.caseId).client))}</small></td><td><button class="btn s" onclick="dlForm('${s.caseId}',null,'${s.date}')">حساب الميعاد</button> <button class="btn o s" onclick="noAppeal('${s.id}')">لا يوجد طعن</button></td></tr>`))}</div>`}
 async function noAppeal(id){const s=S.sessions.find(x=>x.id==id);if(!s||!await kbC('تأكيد: لا يوجد طعن على هذا الحكم؟ سيختفي من التنبيه.'))return;s.noAppeal=today;save();render()}
@@ -1093,7 +1095,8 @@ if(!st||!(n>0)){alert('أدخل تاريخ البداية وعدد الأيام.
 r.type=nm;r.start=st;r.days=n;r.end=dlEnd(st,n);r.note=(g('#dl5').value||'').trim();
 if(!k.dl)k.dl=[];if(!ex)k.dl.push(r);
 k.timeline.push({t:today,x:(ex?'تعديل ميعاد: ':'إضافة ميعاد: ')+nm+' – ينتهي '+r.end});
-save();m.remove();render()}}
+save();m.remove();render()}
+return m}
 async function dlDone(cid,id){const k=S.cases.find(x=>x.id==cid),x=k&&(k.dl||[]).find(y=>y.id==id);if(!x||!await kbC('تأكيد: تم اتخاذ الإجراء المطلوب في هذا الميعاد ('+x.type+')؟'))return;x.done=true;k.timeline.push({t:today,x:'تم الإجراء في ميعاد: '+x.type});save();render()}
 async function dlDel(cid,id){const k=S.cases.find(x=>x.id==cid);if(!k||!await kbC('حذف هذا الميعاد؟'))return;k.dl=(k.dl||[]).filter(x=>x.id!=id);save();render()}
 function dlTick(){if(!ready)return;const a=dlSoon(3).concat(instSoon(1),docSoon(3));if(!a.length)return;const key='kb_dl_'+today;let seen=null;try{seen=localStorage.getItem(key)}catch(e){}if(seen)return;try{localStorage.setItem(key,'1')}catch(e){}
