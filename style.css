@@ -419,3 +419,12 @@ body.sbc aside#side>div:last-child button::before{content:"⎋";font-size:16px}
 
 #gsr .gsclear{padding:7px 12px;text-align:center;font-size:12.5px;font-weight:600;color:var(--mu,#64748B);cursor:pointer;border-top:1px solid #E2E8E4}
 #gsr .gsclear:hover{color:#B42318;background:#F6F9F7}
+
+/* ==== kbV5: معاينة تعكس إعدادات الطباعة + تذييل ثابت أسفل الصفحة ==== */
+.kbsheet .kbdoc{font-size:var(--kbfs,13px);line-height:var(--kblh,1.9)}
+@media print{
+html,body{height:100%}
+body.tpl-printing #tplPrint{height:100%}
+#tplPrint .kbdoc{height:100%}
+#tplPrint .kbdoc table.kbt0{height:100%}
+}
