@@ -599,7 +599,7 @@ function closeModals(){document.querySelectorAll('.modal').forEach(x=>{if(x.id==
 async function backTo(){if(document.querySelector('.modal[data-dirty="1"]')&&!await kbC(CONF)){hist();return false}closeModals();const s=navStack.pop();if(s){sTab=s.sTab;go(s.page,undefined,true)}else if(page!=='dash')go('dash',undefined,true);return true}
 function goBack(){if(histOK&&navStack.length)history.back();else backTo()}
 window.addEventListener('popstate',()=>{if(!navStack.length&&page==='dash')return;backTo()});
-const go=async(p,f,back)=>{if(page==='settings'&&p!=='settings'&&CD){if(CDdirty&&!await kbC('لديك إعدادات معدّلة لم تُحفظ. هل تريد المغادرة وفقدانها؟')){if(back)hist();return}CD=null;CDdirty=false}if(!back&&page!==p){navStack.push({page,sTab});if(navStack.length>60)navStack.shift();hist()}page=p;if(p==='trash')trashRows=null;q='';flt=f||'';if(p=='sessions'&&f)sTab=f;closeSide();render();const mn=document.getElementById('main');mn.classList.remove('pg');void mn.offsetWidth;mn.classList.add('pg');scrollTo(0,0)};
+const go=async(p,f,back)=>{if(page==='settings'&&p!=='settings'&&CD){if(CDdirty&&!await kbC('لديك إعدادات معدّلة لم تُحفظ. هل تريد المغادرة وفقدانها؟')){if(back)hist();return}CD=null;CDdirty=false}if(!back&&page!==p){navStack.push({page,sTab});if(navStack.length>60)navStack.shift();hist()}page=p;if(/^(case|client):/.test(p))gsRecentSave(p);if(p==='trash')trashRows=null;q='';flt=f||'';if(p=='sessions'&&f)sTab=f;closeSide();render();const mn=document.getElementById('main');mn.classList.remove('pg');void mn.offsetWidth;mn.classList.add('pg');scrollTo(0,0)};
 const NAV=[['dash','▦','لوحة التحكم'],['clients','☺','العملاء'],['cases','⚖','القضايا'],['sessions','⌛','الجلسات'],['calendar','▤','الأجندة'],['tasks','✔','المهام'],['fin','₤','الحسابات'],['reports','≣','التقارير'],['weekly','📊','ملخص أسبوعي'],['alerts','🔔','التنبيهات'],['trash','🗑','سلة المحذوفات'],['settings','⚙','الإعدادات']];
 function nav(){document.getElementById('nav').innerHTML=NAV.map(([k,i,l])=>`<button class="${({client:'clients',case:'cases'}[page.split(':')[0]]||page.split(':')[0])==k?'on':''}" onclick="navGo('${k}')"><span>${i}</span>${l}${k=='alerts'&&alertsOn()&&(tom().length+admTom().length)?' ('+(tom().length+admTom().length)+')':''}${k=='tasks'&&dueT().length?' ('+dueT().length+')':''}</button>`).join('')}
 const head=(t,ent,extra='')=>`<div class="top"><div class="bar"><h1 style="margin:0">${t}</h1></div><div class="bar">${extra}${ent?`<button class="btn gd" onclick="openForm('${ent}')">+ إضافة</button>`:''}</div></div>`;
@@ -1212,7 +1212,7 @@ if(keep.length!==list.length){try{localStorage.setItem(GS_RECENT_KEY,JSON.string
 return items}
 function gsShow(){const box=document.getElementById('gsr'),v=document.getElementById('gs').value.trim();
 const recent=!v;gsHits=recent?gsRecentItems():gsFind(v);
-if(recent&&!gsHits.length){box.style.display='none';return}
+if(recent&&!gsHits.length){box.innerHTML='<div class="gse">لا يوجد آخر مفتوح بعد — افتح أي قضية أو موكل وسيظهر هنا عند الضغط على البحث</div>';box.style.display='block';return}
 gsSel=gsHits.length?0:-1;let h='',g='';
 if(!gsHits.length)h='<div class="gse">لا توجد نتائج مطابقة</div>';
 gsHits.forEach((r,i)=>{if(r.g!=g){g=r.g;h+=`<h5>${g}</h5>`}h+=`<div class="gsx${i==gsSel?' on':''}" data-i="${i}"><div><b>${esc(r.t)}</b><small>${esc(r.s)}</small></div>${r.b?badge(r.b):''}</div>`});
@@ -1221,7 +1221,7 @@ box.innerHTML=h;box.style.display='block'}
 function gsGo(i){const r=gsHits[i];if(!r)return;const inp=document.getElementById('gs');inp.value='';inp.blur();document.getElementById('gsr').style.display='none';gsHits=[];if(/^(case|client):/.test(r.go))gsRecentSave(r.go);go(r.go)}
 function gsMove(n){if(!gsHits.length)return;gsSel=(gsSel+n+gsHits.length)%gsHits.length;document.querySelectorAll('#gsr .gsx').forEach(e=>e.classList.toggle('on',+e.dataset.i==gsSel));const e=document.querySelector('#gsr .gsx.on');if(e)e.scrollIntoView({block:'nearest'})}
 (function(){const inp=document.getElementById('gs'),box=document.getElementById('gsr');
-inp.addEventListener('input',gsShow);inp.addEventListener('focus',gsShow);
+inp.addEventListener('input',gsShow);inp.addEventListener('focus',gsShow);inp.addEventListener('click',gsShow);
 inp.addEventListener('keydown',e=>{if(e.key=='ArrowDown'){e.preventDefault();gsMove(1)}else if(e.key=='ArrowUp'){e.preventDefault();gsMove(-1)}else if(e.key=='Enter'){e.preventDefault();gsGo(gsSel)}else if(e.key=='Escape'){box.style.display='none';inp.blur()}});
 box.addEventListener('click',e=>{if(e.target.closest('.gsclear')){try{localStorage.removeItem(GS_RECENT_KEY)}catch(err){}gsHits=[];box.style.display='none';inp.focus();return}const x=e.target.closest('.gsx');if(x)gsGo(+x.dataset.i)});
 document.addEventListener('click',e=>{if(!e.target.closest('#gsi'))box.style.display='none'});
