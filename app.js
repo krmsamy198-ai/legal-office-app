@@ -366,7 +366,7 @@ function simg(p,l,hint){const v=sgp(CD,p);return `<div class="fld w2"><label>${l
 function setImgClear(p){ssp(CD,p,'');ssp(CD,p+'Clr',1);cfgDirty(1);render()}
 function readImg(file,maxW,type){return new Promise((res,rej)=>{const fr=new FileReader();fr.onerror=rej;fr.onload=()=>{const im=new Image();im.onerror=rej;im.onload=()=>{const sc=Math.min(1,maxW/im.width),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*sc));c.height=Math.max(1,Math.round(im.height*sc));const x=c.getContext('2d');if(type=='image/jpeg'){x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height)}x.drawImage(im,0,0,c.width,c.height);res(c.toDataURL(type,.88))};im.src=fr.result};fr.readAsDataURL(file)})}
 const fontBox=()=>`<div class="fld w2"><label>رفع خط ثلث حقيقي (TTF / OTF / WOFF2) — اختياري</label><div class="bar"><input type="file" accept=".ttf,.otf,.woff,.woff2" id="fontUp" style="max-width:280px"><span style="font-size:13px;color:var(--mu)">${hasFont()?'✓ يوجد خط مرفوع على هذا الجهاز':'لا يوجد خط مرفوع'}</span>${hasFont()?'<button type="button" class="btn r s" onclick="fontClear()">إزالة الخط</button>':''}</div><small>لا يوجد خط ثلث مجاني كامل على Google Fonts، لذا الافتراضي «كاتبيه» (نسخ بلمسات ثلث) مع بدائل. إن امتلكت ملف خط ثلث مرخّصًا فارفعه واختر «خط الثلث المرفوع»؛ يُحفظ على هذا الجهاز فقط.</small></div><div class="fld w2"><div class="fsamp" id="fsamp" style="font-family:${tfStack(CD.print.tfont)}">عقد اتفاق أتعاب محاماة</div></div>`;
-const notifBox=()=>{setTimeout(()=>kbPushRefresh(),0);return `<div class="fld w2"><label>إشعارات الهاتف الخارجية (الجلسات والمهام)</label><div class="bar"><span id="pushSt">الحالة: جارٍ الفحص…</span><button type="button" class="btn o s" onclick="kbPushEnable()">تفعيل إشعارات هذا الجهاز</button><button type="button" class="btn o s" onclick="kbPushTest()">إرسال إشعار تجريبي</button></div><small>تصلك حتى والبرنامج مقفول: 7 مساءً بجلسات ومهام الغد، و9 صباحًا بجلسات ومهام اليوم والمتأخرة (بتوقيت القاهرة)، إشعار واحد بالأعداد فقط دون أسماء. فعّلها مرة واحدة على كل جهاز. ولا يُرسل واتساب تلقائيًا أبدًا: تفتح المحادثة بنصّك وتضغط إرسال بنفسك.</small></div>`};
+const notifBox=()=>{setTimeout(()=>kbPushRefresh(),0);return `<div class="fld w2"><label>إشعارات الهاتف الخارجية (الجلسات والمهام)</label><div class="bar"><span id="pushSt">الحالة: جارٍ الفحص…</span><button type="button" class="btn o s" onclick="kbPushEnable()">تفعيل إشعارات هذا الجهاز</button><button type="button" class="btn o s" onclick="kbPushTest()">إرسال إشعار تجريبي</button></div><small>تصلك حتى والبرنامج مقفول: 7 مساءً بجلسات ومهام الغد، و9 صباحًا بجلسات ومهام اليوم والمتأخرة (بتوقيت القاهرة). إشعار مستقل لكل جلسة برقم القضية يفتحها عند الضغط، وإشعار مهام مستقل يفتح المهام المستحقة، دون أسماء موكلين. فعّلها مرة واحدة على كل جهاز. ولا يُرسل واتساب تلقائيًا أبدًا: تفتح المحادثة بنصّك وتضغط إرسال بنفسك.</small></div>`};
 const tplF=(k,l)=>sf('wa.'+k,l,'area',{rows:6,w:1,h:`<a href="#" onclick="setDefTpl('${k}');return false">استعادة النص الافتراضي لهذا القالب</a>`});
 const typesList=()=>String(CD.ses.types||'').split('\n').map(x=>x.trim()).filter(Boolean);
 const SEC={
@@ -1125,9 +1125,20 @@ function askNotif(){if(typeof Notification=='undefined')return;Notification.requ
 
 /* ===== إشعارات الهاتف الخارجية (Web Push): جلسات ومهام، 7م قبلها بيوم و9ص يومها ===== */
 var kbPushOn=false;
-function kbHashAlerts(){if(ready&&location.hash=='#alerts'&&page!='alerts')go('alerts')}
-window.addEventListener('hashchange',kbHashAlerts);
-if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.type=='kb-open-alerts'){if(ready)go('alerts');else location.hash='alerts'}});
+function kbHashRoute(){
+  if(!ready)return;
+  const h=decodeURIComponent(location.hash||'');
+  if(h=='#alerts'&&page!='alerts')go('alerts');
+  else if(h.startsWith('#case:')){const id=h.slice(6);if(id&&page!='case:'+id)go('case:'+id)}
+  else if(h=='#tasks:due'&&!(page=='tasks'&&flt=='due'))go('tasks','due');
+}
+function kbHashAlerts(){kbHashRoute()}
+window.addEventListener('hashchange',kbHashRoute);
+if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{
+  if(!e.data)return;
+  if(e.data.type=='kb-open-url'&&e.data.hash){location.hash=e.data.hash;kbHashRoute()}
+  else if(e.data.type=='kb-open-alerts'){if(ready)go('alerts');else location.hash='alerts'}
+});
 const kbPushSupported=()=>'serviceWorker' in navigator&&'PushManager' in window&&typeof Notification!='undefined';
 async function kbPushCall(action,extra,needAuth){
   const h={'content-type':'application/json',apikey:KB_CONFIG.key};
