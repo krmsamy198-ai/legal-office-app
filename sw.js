@@ -1,5 +1,5 @@
 /* عامل الخدمة — يحفظ ملفات البرنامج ليفتح بدون إنترنت (البيانات تُحفظ بشكل منفصل داخل البرنامج) */
-const V='legal-office-pro-v8';
+const V='legal-office-pro-v9';
 const CORE=['./','./index.html','./style.css','./app.js','./icon.png','./icon-192.png','./manifest.json',
 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js'];
 const EXT=['cdn.jsdelivr.net','cdnjs.cloudflare.com','fonts.googleapis.com','fonts.gstatic.com'];

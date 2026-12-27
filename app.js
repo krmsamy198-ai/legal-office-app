@@ -180,7 +180,7 @@ const tfStack=k=>({katibeh:"'Katibeh','Aref Ruqaa','Amiri',serif",ruqaa:"'Aref R
 const TL=()=>[...new Set([...TYPES,...S.cases.map(k=>k.type).filter(Boolean)])];
 function cfgStyle(){let st=document.getElementById('kbCfgCss');if(!st){st=document.createElement('style');st.id='kbCfgCss';document.body.appendChild(st)}
 const p=CFG.print,sz=['A4','A5','Letter'].includes(p.size)?p.size:'A4';
-st.textContent=`:root{--kbtf:${tfStack(p.tfont)};--kbfw:${+p.fw===700?700:400};--kbfs:${clampN(p.fs,9,20,12)}pt;--kblh:${clampN(p.lh,1.2,2.4,1.55)}}@page{size:${sz};margin:${clampN(p.mar,5,30,14)}mm}@media print{#tplPrint .kbdoc{font-size:${clampN(p.fs,9,20,12)}pt;line-height:${clampN(p.lh,1.2,2.4,1.55)}}}`}
+st.textContent=`:root{--kbtf:${tfStack(p.tfont)};--kbfw:${+p.fw===700?700:400};--kbfs:${clampN(p.fs,9,20,12)}pt;--kblh:${clampN(p.lh,1.2,2.4,1.55)}}@page{size:${sz};margin:${clampN(p.mar,5,30,14)}mm}@media print{#tplPrint .kbdoc{font-size:${clampN(p.fs,9,20,12)}pt!important;line-height:${clampN(p.lh,1.2,2.4,1.55)}!important}}`}
 function cfgFont(){let st=document.getElementById('kbFontCss');if(!st){st=document.createElement('style');st.id='kbFontCss';document.head.appendChild(st)}
 let u='';try{u=localStorage.getItem('kb_tfont')||''}catch(e){}
 st.textContent=u?`@font-face{font-family:'KBThuluth';src:url("${u}");font-display:swap}`:'';
@@ -1525,6 +1525,8 @@ function printHtml(html,title){
   let host=document.getElementById('tplPrint');
   if(!host){host=document.createElement('div');host.id='tplPrint';document.body.appendChild(host)}
   host.innerHTML=html;
+  const doc=host.querySelector('.kbdoc');
+  if(doc){doc.style.fontSize=clampN(CFG.print.fs,9,20,12)+'pt';doc.style.lineHeight=clampN(CFG.print.lh,1.2,2.4,1.55)}
   const oldTitle=document.title;
   document.title=title;
   document.body.classList.add('tpl-printing');
