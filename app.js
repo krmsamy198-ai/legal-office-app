@@ -338,7 +338,7 @@ if(k&&isAdm(t)){k.timeline=k.timeline||[];k.timeline.push({t:today,x:'تأجيل
 t.due=nd;save();m.remove();render();taskAsk(t,'post')}}
 function admAlertCard(force){const a=admTom();if(!a.length)return '';
 if(!force&&!alertsOn())return `<div class="note">لديك ${a.length} عمل إداري مستحق غدًا. يظهر تنبيه التذكير الساعة ${hourLabel()}، أو افتح <a href="#" onclick="go('alerts');return false">صفحة التنبيهات</a> الآن.</div>`;
-return `<div class="card al"><h3>🚶 تنبيه: أعمال إدارية مستحقة غدًا (${a.length})</h3>${tbl(['م','الإجراء','القضية / الموكل','الاستحقاق',''],a.sort((x,y)=>(+x.seq||0)-(+y.seq||0)).map(t=>{const i=admInfo(t);return `<tr><td>${admNo(t)}</td><td>${esc(t.title)}</td><td class="k" onclick="go('case:${t.caseId}')">${esc(cs(t.caseId))}<br>${esc(i.cl)}</td><td>${esc(t.due)}</td><td><div class="act"><button class="btn s" onclick="doneT('${t.id}')">تم التنفيذ</button><button class="btn o s" onclick="postponeT('${t.id}')">تأجيل</button></div></td></tr>`}))}</div>`}
+return `<div class="card al"><h3>🚶 تنبيه: أعمال إدارية مستحقة غدًا (${a.length})</h3>${tbl(['م','الإجراء','القضية / الموكل','الاستحقاق',''],a.sort((x,y)=>(+x.seq||0)-(+y.seq||0)).map(t=>{const i=admInfo(t);return `<tr${S.cases.some(c=>c.id==t.caseId)?` class="k" onclick="go('case:${t.caseId}')"`:''}><td>${admNo(t)}</td><td>${esc(t.title)}</td><td>${esc(cs(t.caseId))}<br>${esc(i.cl)}</td><td>${esc(t.due)}</td><td onclick="event.stopPropagation()"><div class="act"><button class="btn s" onclick="doneT('${t.id}')">تم التنفيذ</button><button class="btn o s" onclick="postponeT('${t.id}')">تأجيل</button></div></td></tr>`}))}</div>`}
 function tickAdm(){if(!ready||!alertsOn())return;const a=admTom();if(!a.length)return;
 const sg=a.map(x=>x.id+x.due).sort().join('|');let h=0;for(let i=0;i<sg.length;i++)h=(h*31+sg.charCodeAt(i))|0;
 const key='kb_ad_'+today+'_'+h;let seen=null;try{seen=localStorage.getItem(key)}catch(e){}if(seen)return;try{localStorage.setItem(key,'1')}catch(e){}
@@ -747,7 +747,7 @@ async function markPost(id,quiet){const s=S.sessions.find(x=>x.id==id);if(!s)ret
 s.postRem=today;if(!S.msgs.some(x=>x.sid==id&&x.type=='تأجيل'))S.msgs.push({sid:id,caseId:s.caseId,type:'تأجيل',at:today});save();render()}
 function unmarkPost(id){const s=S.sessions.find(x=>x.id==id);if(!s)return;delete s.postRem;save();render()}
 const waBtn=s=>s.done?(s.result?`<button class="btn gd s" onclick="waOpen('${s.id}','قرار')">إرسال قرار / تأجيل</button>`:''):(s.date>=today?`<button class="btn gd s" onclick="waOpen('${s.id}','تذكير')">${s.date==d(1)?'تذكير بجلسة الغد':'تذكير بالجلسة'}</button>`:'');
-const sessRows=a=>a.map(s=>`<tr><td>${esc(s.date)}</td><td>${esc(cl((S.cases.find(x=>x.id==s.caseId)||{}).client))}</td><td>${esc(cs(s.caseId))}</td><td>${esc(s.req)}</td><td>${waBtn(s)}</td></tr>`);
+const sessRows=a=>a.map(s=>`<tr${S.cases.some(c=>c.id==s.caseId)?` class="k" onclick="go('case:${s.caseId}')"`:''}><td>${esc(s.date)}</td><td>${esc(cl((S.cases.find(x=>x.id==s.caseId)||{}).client))}</td><td>${esc(cs(s.caseId))}</td><td>${esc(s.req)}</td><td onclick="event.stopPropagation()">${waBtn(s)}</td></tr>`);
 const SH=['التاريخ','العميل','القضية','المطلوب',''];
 function logMsg(id,type){const s=S.sessions.find(x=>x.id==id)||{};const m=S.msgs.find(x=>x.sid==id&&x.type==type);if(m)m.at=today;else S.msgs.push({sid:id,caseId:s.caseId,type,at:today});save()}
 function waOpen(id,kind){const s=S.sessions.find(x=>x.id==id);if(!s)return;const k=S.cases.find(x=>x.id==s.caseId)||{},c=S.clients.find(x=>x.id==k.client)||{};
