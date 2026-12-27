@@ -826,7 +826,7 @@ save();m.remove();render();back&&back()}}
 /* ===== تذكير المصروفات: ملف PDF (A4، متعدد الصفحات) يُرسم داخل المتصفح بدون مكتبات ===== */
 async function expPages(k,c,it){
 const o=CFG.office||{},p=CFG.print||{},TF=tfStack(p.tfont),BF="Amiri,'Aref Ruqaa',serif",HF=BF;
-const fs=clampN(p.fs,9,20,12)*4/3*1.1,fw=+p.fw===700?700:400,lh=clampN(p.lh,1.2,2.4,1.55),mar=clampN(p.mar,5,30,14)*3.78;
+const fs=clampN(window.__kbExpFs||p.fs,9,20,12)*4/3*1.1,fw=+p.fw===700?700:400,lh=clampN(p.lh,1.2,2.4,1.55),mar=clampN(p.mar,5,30,14)*3.78;
 const[W,H]={A5:[559,794],Letter:[816,1056]}[p.size]||[794,1123];
 const loadImg=u=>new Promise(res=>{if(!u)return res(null);const im=new Image();im.crossOrigin='anonymous';im.onload=()=>res(im);im.onerror=()=>res(null);im.src=u;setTimeout(()=>res(null),4000)});
 const fam=TF.split(',')[0];
@@ -845,16 +845,16 @@ const wrap=(t,max,sz,w)=>{font(sz,w);const out=[];let l='';String(t).split(/\s+/
 while(x.measureText(l).width>max&&l.length>1){let i=l.length-1;while(i>1&&x.measureText(l.slice(0,i)).width>max)i--;out.push(l.slice(0,i));l=l.slice(i)}});if(l)out.push(l);return out.length?out:['—']};
 const num=n=>String(n==null?'':n).replace(/\d/g,v=>'٠١٢٣٤٥٦٧٨٩'[v]);
 const dt=v=>v?new Date(v+'T00:00').toLocaleDateString('ar-EG'):'—';
-const ftH=p.ftr?fs*3.6+10:clampN(p.fsp,0,80,0)*3.78,bottom=H-mar*0.7-ftH;
+const hfs=clampN(p.fs,9,20,12)*4/3*1.1,ftH=p.ftr?hfs*3.6+10:clampN(p.fsp,0,80,0)*3.78,bottom=H-mar*0.7-ftH;
 const page=()=>{const cv=document.createElement('canvas');cv.width=W*2;cv.height=H*2;x=cv.getContext('2d');x.scale(2,2);x.direction='rtl';x.textBaseline='middle';box(0,0,W,H,'#fff');pages.push(cv);y=mar*0.7};
 page();
 /* الترويسة من الإعدادات */
 if(!p.hdr)y+=clampN(p.hs,0,120,0)*3.78;
 else if(head){const s=Math.min(IW/head.width,151/head.height);x.drawImage(head,(W-head.width*s)/2,y,head.width*s,head.height*s);y+=head.height*s+8}
-else{const lw=logo?Math.min(120,logo.width*(76/logo.height)):0,lhg=logo?logo.height*(lw/logo.width):0,tw0=IW-(lw?lw+14:0),cx=mar+tw0/2,ns=fs*1.6,bh=Math.max(ns*1.5+(o.role?fs*1.6:0),lhg);
+else{const lw=logo?Math.min(120,logo.width*(76/logo.height)):0,lhg=logo?logo.height*(lw/logo.width):0,tw0=IW-(lw?lw+14:0),cx=mar+tw0/2,ns=hfs*1.6,bh=Math.max(ns*1.5+(o.role?hfs*1.6:0),lhg);
 if(logo)x.drawImage(logo,R-lw,y+(bh-lhg)/2,lw,lhg);
-let ty=y+(bh-ns*1.5-(o.role?fs*1.6:0))/2;fit(o.name||'',cx,ty+ns*0.75,tw0,ns,400,G,'center',TF);ty+=ns*1.5;
-if(o.role)fit(o.role,cx,ty+fs*0.7,tw0,fs,700,'#7A6330','center');
+let ty=y+(bh-ns*1.5-(o.role?hfs*1.6:0))/2;fit(o.name||'',cx,ty+ns*0.75,tw0,ns,400,G,'center',TF);ty+=ns*1.5;
+if(o.role)fit(o.role,cx,ty+hfs*0.7,tw0,hfs,700,'#7A6330','center');
 y+=bh+8;kline(y);y+=14}
 const arDate=v=>new Date(v+'T00:00').toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
 text((o.city?o.city+' – ':'')+arDate(today),mar,y+fs*0.7,fs*0.95,600,TX,'left');
@@ -908,7 +908,7 @@ fit('هذا البيان خاص بالمصروفات ولا يشمل أتعاب 
 text('وتفضلوا بقبول فائق الاحترام،',W/2,y+fs,fs,400,TX,'center');
 text('توقيع المكتب',mar+90,y+fs*2,fs,700,G,'center');box(mar+20,y+fs*3.9,140,1,TX);
 pages.forEach((cv,i)=>{x=cv.getContext('2d');const fy=H-mar*0.7-ftH+4;
-if(p.ftr){kline(fy);fit(o.addr||'',W/2,fy+fs*1.5,IW,fs*0.88,500,TX,'center');fit('هاتف: '+(o.tel||'')+(o.email?' — '+o.email:''),W/2,fy+fs*2.9,IW,fs*0.88,500,TX,'center')}
+if(p.ftr){kline(fy);fit(o.addr||'',W/2,fy+hfs*1.5,IW,hfs*0.88,500,TX,'center');fit('هاتف: '+(o.tel||'')+(o.email?' — '+o.email:''),W/2,fy+hfs*2.9,IW,hfs*0.88,500,TX,'center')}
 if(pages.length>1)text(num(i+1)+' / '+num(pages.length),mar,H-mar*0.35,10,600,G,'left')});
 return pages}
 /* يبني ملف PDF من صور الصفحات (JPEG) */
@@ -932,7 +932,8 @@ function expRemind(cid,ids){const k=S.cases.find(x=>x.id==cid)||{},c=S.clients.f
 const it=ids.map(i=>S.exps.find(x=>x.id==i)).filter(e=>e&&expRem(e)>0);if(!it.length){expList(cid);return}
 const ref=(k.no||'')+'/'+(k.year||''),cap='بيان مصروفات قضائية مستحقة – قضية '+ref,fname=('بيان مصروفات قضائية مستحقة - قضية '+(k.no||'')+'-'+(k.year||'')).replace(/[\\/:*?"<>|]/g,'-')+'.pdf';
 const ph=[c.phone,c.phone2].filter(Boolean),pv=it.filter(e=>e.rmN),lastD=pv.map(e=>e.rmAt||'').sort().pop(),maxN=pv.reduce((s,e)=>Math.max(s,e.rmN||0),0);
-const m=modal(`<h3>تذكير بالمصروفات المستحقة (PDF)</h3>${pv.length?`<div class="note">سبق فتح تذكير لـ ${pv.length==it.length?'هذه البنود':'بعض هذه البنود'} (آخر مرة ${esc(lastD)}، حتى ${maxN} ${maxN==1?'مرة':'مرات'}). تأكد قبل الإرسال حتى لا يتكرر.</div>`:''}<label>إلى</label>${ph.length?`<select id="wp">${ph.map(p=>`<option value="${esc(p)}">${esc(p)}</option>`).join('')}</select><small id="wn" style="color:var(--mu)"></small>`:'<div class="note">لا يوجد رقم هاتف مسجّل لهذا العميل. أضفه من ملف العميل.</div>'}<div id="wpv" style="margin-top:10px;max-height:45vh;overflow:auto;background:#8881;padding:8px;border-radius:8px">جارٍ تجهيز الملف…</div><div class="bar" style="margin-top:12px"><a class="btn" id="wgo" target="_blank" rel="noopener noreferrer" href="#" aria-disabled="true">إرسال PDF على واتساب</a><button class="btn o" id="wsh" style="display:none">📤 مشاركة الملف</button><button class="btn o" id="wdl" disabled>⬇ حفظ PDF</button><button class="btn o" id="wx">إغلاق</button></div><p style="color:var(--mu);font-size:13px">زر الإرسال ينزّل الملف ويفتح محادثة العميل: أرفقه من 📎 ← مستند (أو اسحبه من التنزيلات) ثم اضغط إرسال.</p>`);
+window.__kbExpFs=clampN((CFG.print||{}).fs,9,20,12);
+const m=modal(`<h3>تذكير بالمصروفات المستحقة (PDF)</h3>${pv.length?`<div class="note">سبق فتح تذكير لـ ${pv.length==it.length?'هذه البنود':'بعض هذه البنود'} (آخر مرة ${esc(lastD)}، حتى ${maxN} ${maxN==1?'مرة':'مرات'}). تأكد قبل الإرسال حتى لا يتكرر.</div>`:''}<label>إلى</label>${ph.length?`<select id="wp">${ph.map(p=>`<option value="${esc(p)}">${esc(p)}</option>`).join('')}</select><small id="wn" style="color:var(--mu)"></small>`:'<div class="note">لا يوجد رقم هاتف مسجّل لهذا العميل. أضفه من ملف العميل.</div>'}<div class="kbfsctl"><span>مقدار خط هذا المستند</span><button type="button" id="wfsd">−</button><b id="wfsv">${window.__kbExpFs}</b><button type="button" id="wfsu">+</button><small>نقطة</small></div><div id="wpv" style="margin-top:10px;max-height:45vh;overflow:auto;background:#8881;padding:8px;border-radius:8px">جارٍ تجهيز الملف…</div><div class="bar" style="margin-top:12px"><a class="btn" id="wgo" target="_blank" rel="noopener noreferrer" href="#" aria-disabled="true">إرسال PDF على واتساب</a><button class="btn o" id="wsh" style="display:none">📤 مشاركة الملف</button><button class="btn o" id="wdl" disabled>⬇ حفظ PDF</button><button class="btn o" id="wx">إغلاق</button></div><p style="color:var(--mu);font-size:13px">زر الإرسال ينزّل الملف ويفتح محادثة العميل: أرفقه من 📎 ← مستند (أو اسحبه من التنزيلات) ثم اضغط إرسال.</p>`);
 const sel=m.querySelector('#wp'),gb=m.querySelector('#wgo'),sh=m.querySelector('#wsh'),dl=m.querySelector('#wdl');let blob=null,logged=false;
 const mark=()=>{if(!logged){logged=true;it.forEach(e=>{e.rmAt=today;e.rmN=(e.rmN||0)+1});S.msgs.push({sid:uid(),caseId:cid,type:'مطالبة مصروفات',at:today});save()}};
 const down=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fname;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)};
@@ -941,12 +942,15 @@ if(sel){sel.onchange=upd;upd()}
 m.querySelector('#wx').onclick=()=>{m.remove();expList(cid)};
 gb.onclick=ev=>{if(!sel||!blob){ev.preventDefault();return}down();mark();gb.textContent='تم تنزيل الملف وفتح واتساب ✓'};
 dl.onclick=()=>{if(blob)down()};
-(async()=>{try{const pages=await expPages(k,c,it);blob=pagesPdf(pages);
+const gen=async()=>{try{m.querySelector('#wpv').textContent='جارٍ تجهيز الملف…';dl.disabled=true;const pages=await expPages(k,c,it);blob=pagesPdf(pages);
 const pv2=m.querySelector('#wpv');pv2.textContent='';pages.forEach(p=>{const im=new Image();im.src=p.toDataURL('image/jpeg',0.85);im.alt=cap;im.style.cssText='display:block;width:100%;margin:0 0 8px';pv2.appendChild(im)});
 dl.disabled=false;if(sel)gb.removeAttribute('aria-disabled');
 const file=new File([blob],fname,{type:'application/pdf'});
 if(navigator.canShare&&navigator.canShare({files:[file]})){sh.style.display='';sh.onclick=async()=>{try{await navigator.share({files:[file],title:cap});mark()}catch(e){}}}
-}catch(e){m.querySelector('#wpv').textContent='تعذّر تجهيز ملف PDF: '+e.message}})()}
+}catch(e){m.querySelector('#wpv').textContent='تعذّر تجهيز ملف PDF: '+e.message}};
+const wfs=d=>{window.__kbExpFs=clampN(Math.round((window.__kbExpFs+d)*2)/2,9,20,12);m.querySelector('#wfsv').textContent=window.__kbExpFs;gen()};
+m.querySelector('#wfsd').onclick=()=>wfs(-0.5);m.querySelector('#wfsu').onclick=()=>wfs(0.5);
+gen()}
 /* ===== نسخة احتياطية كاملة (بيانات + ملفات المستندات) وتذكير ===== */
 const bkAge=()=>{let v='';try{v=localStorage.getItem('kb_lastbk')||''}catch(e){}return v?-dayDiff(v):null};
 function bkCard(){if(!ready)return '';const a=bkAge();if(a!==null&&a<7)return '';
@@ -1331,7 +1335,7 @@ function tafqeet(num){
 }
 
 function sig(list){
-  return '<div class="ksig">'+list.map(x=>'<div><b>'+esc(x)+'</b><div class="sl"></div><small>الاسم والتوقيع</small></div>').join('')+'</div>';
+  return '<div class="ksig">'+list.map(x=>Array.isArray(x)?'<div><b>'+esc(x[0])+'</b><div class="sl"></div><small class="ksigname">'+esc(x[1])+'</small></div>':'<div><b>'+esc(x)+'</b><div class="sl"></div><small>الاسم والتوقيع</small></div>').join('')+'</div>';
 }
 function shell(body,cls){
   const C=window.kbCfg(),p=C.print,o=C.office;
@@ -1377,14 +1381,14 @@ const T={
       const cl=splitLines(v.cl);
       return '<div class="kdate">'+esc(OFFICE.city)+' – '+arDate(v.date)+'</div><h2 class="kt">عقد اتفاق أتعاب محاماة</h2>'
         +'<p>إنه في يوم '+arDate(v.date)+' بمدينة '+esc(OFFICE.city)+' تحرر هذا الاتفاق بين كل من:</p>'
-        +'<p><b>أولًا:</b> '+blank(v.cn)+(v.cid?' — الرقم القومي: '+esc(v.cid):'')+(v.caddr?' — ومقيم في: '+esc(v.caddr):'')+(v.cph?' — هاتف: '+esc(v.cph):'')+'، ويُسمى «الطرف الأول» (الموكل).</p>'
-        +'<p><b>ثانيًا:</b> الأستاذ '+esc(LAW())+' — '+esc(OFFICE.role)+' — ومقر مكتبه: '+esc(OFFICE.addr)+'، ويُسمى «الطرف الثاني» (المحامي).</p>'
+        +'<p><b>أولًا:</b> <b>'+blank(v.cn)+'</b>'+(v.cid?' — الرقم القومي: '+esc(v.cid):'')+(v.caddr?' — ومقيم في: '+esc(v.caddr):'')+(v.cph?' — هاتف: '+esc(v.cph):'')+'، ويُسمى «الطرف الأول» (الموكل).</p>'
+        +'<p><b>ثانيًا:</b> الأستاذ <b>كرم سامي المحمدي البربري</b> — '+esc(OFFICE.role)+' — ومقر مكتبه: '+esc(OFFICE.addr)+'، ويُسمى «الطرف الثاني» (المحامي).</p>'
         +'<h3>تمهيد</h3><p>رغب الطرف الأول في توكيل الطرف الثاني في '+blank(v.subj)+(v.cref?' ('+esc(v.cref)+')':'')+'، فاتفق الطرفان، وهما بكامل أهليتهما، على ما يلي:</p>'
         +'<h3>البند الأول: موضوع الاتفاق</h3><p>يوكّل الطرف الأول الطرف الثاني في مباشرة '+blank(v.subj)+(v.cref?' ('+esc(v.cref)+')':'')+' وما يتصل به من إجراءات أمام الجهات المختصة.</p>'
-        +'<h3>البند الثاني: الأتعاب</h3><p>اتفق الطرفان على أن تكون أتعاب الطرف الثاني مبلغًا إجماليًا قدره <b>'+(v.fee?numFmt(v.fee)+' جنيهًا مصريًا':'…………')+'</b>'+(v.fee?' ('+esc(tafqeet(v.fee))+')':'')+'.</p>'
+        +'<h3>البند الثاني: الأتعاب</h3><p class="kfee">اتفق الطرفان على أن تكون أتعاب الطرف الثاني مبلغًا إجماليًا قدره <b>'+(v.fee?numFmt(v.fee)+' جنيهًا مصريًا':'…………')+'</b>'+(v.fee?' <span class="ktaf">('+esc(tafqeet(v.fee))+')</span>':'')+'.</p>'
         +'<h3>البند الثالث: طريقة السداد</h3><p>'+blank(v.pm)+(v.pd?': '+nl2br(v.pd):'')+'.</p>'
         +'<h3>البند الرابع: المصاريف والأحكام العامة</h3><ol>'+cl.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol>'
-        +sig(['الطرف الأول (الموكل)','الطرف الثاني (المحامي)']);
+        +sig(['الطرف الأول (الموكل)',['الطرف الثاني (المحامي)','كرم سامي المحمدي البربري']]);
     }
   },
   re:{
@@ -1477,6 +1481,15 @@ const T={
 const ORDER=['fee','re','rc','cs'];
 const vals={};
 let cur=null,box=null,ov=null,stm=null,rl=null,rcp=null;
+/* مقدار خط لكل مستند على حدة: يبدأ من الإعداد العام عند فتح المستند، ولا يُحفظ ولا يغيّر العام */
+let docFsState={key:null,val:null};
+function docKey(){if(rl)return 'roll';if(rcp)return 'rcp';if(typeof cst!=='undefined'&&cst)return 'cst';if(cur)return 'tpl:'+cur;if(stm)return 'stm';return null}
+function docFs(key){key=key||docKey();const base=clampN((window.kbCfg().print||{}).fs,9,20,12);
+  if(docFsState.key!==key)docFsState={key,val:key==='tpl:rc'?Math.max(16,base):base};
+  return docFsState.val}
+function fontCtl(key){return '<div class="kbfsctl"><span>مقدار خط هذا المستند</span><button type="button" data-fs="-0.5" aria-label="تصغير الخط">−</button><b data-fsv>'+docFs(key)+'</b><button type="button" data-fs="0.5" aria-label="تكبير الخط">+</button><small>نقطة</small></div>'}
+function applyDocFs(){if(!box)return;const d=box.querySelector('.kbsheet .kbdoc');if(d)d.style.fontSize=docFs()+'pt';
+  const n=box.querySelector('[data-fsv]');if(n)n.textContent=docFs()}
 
 function init(t){
   const v={date:todayIso()};
@@ -1487,7 +1500,7 @@ function build(id){return shell(T[id].body(vals[id]),id==='fee'?'kbc':'')}
 function close(){if(ov){ov.remove();ov=null;box=null}stm=null;rl=null;rcp=null;if(typeof cst!=='undefined')cst=null;document.removeEventListener('keydown',onEsc)}
 function onEsc(e){if(e.key==='Escape')close()}
 function openOv(){
-  close();
+  close();docFsState={key:null,val:null};
   ov=document.createElement('div');ov.className='modal kbt';ov.id='kbtOv';
   ov.innerHTML='<div class="mb kbtm"></div>';
   box=ov.firstChild;
@@ -1511,7 +1524,7 @@ function fieldHTML(f,v){
 }
 function showEditor(id){
   if(!box)openOv();
-  const t=T[id];cur=id;
+  const t=T[id];cur=id;docFsState={key:null,val:null};
   if(!vals[id])vals[id]=init(t);
   const v=vals[id];
   const store=(typeof S!=='undefined'&&S&&S.cases)?S:null;
@@ -1522,22 +1535,22 @@ function showEditor(id){
       return '<option value="'+esc(k.id)+'">'+esc(k.no+'/'+k.year+' – '+(k.subject||'')+' ('+(c.name||'')+')')+'</option>';
     }).join('')+'</select>';
   }
-  box.innerHTML='<div class="kbt-top"><h3>'+t.icon+' '+t.title+'</h3><div class="bar"><button type="button" class="btn o" data-a="back">‹ النماذج</button><button type="button" class="btn" data-a="print">🖨 طباعة / حفظ PDF</button><button type="button" class="btn o" data-a="close">إغلاق</button></div></div><div class="kbt-grid"><div class="kbt-form">'+cases+t.fields.map(f=>fieldHTML(f,v)).join('')+'<p class="kbt-note">النص مسودة قابلة للتعديل وتُراجع قانونيًا قبل التوقيع. للحفظ PDF اختر «حفظ كـ PDF» من نافذة الطباعة بمقاس A4. إن لم تفتح نافذة الطباعة (معاينة محصورة) فافتح الصفحة في تبويب مستقل.</p></div><div class="kbt-prev"><div class="kbsheet" id="kbtSheet"></div></div></div>';
+  box.innerHTML='<div class="kbt-top"><h3>'+t.icon+' '+t.title+'</h3><div class="bar"><button type="button" class="btn o" data-a="back">‹ النماذج</button><button type="button" class="btn" data-a="print">🖨 طباعة / حفظ PDF</button><button type="button" class="btn o" data-a="close">إغلاق</button></div></div><div class="kbt-grid"><div class="kbt-form">'+fontCtl('tpl:'+id)+cases+t.fields.map(f=>fieldHTML(f,v)).join('')+'<p class="kbt-note">النص مسودة قابلة للتعديل وتُراجع قانونيًا قبل التوقيع. للحفظ PDF اختر «حفظ كـ PDF» من نافذة الطباعة بمقاس A4. إن لم تفتح نافذة الطباعة (معاينة محصورة) فافتح الصفحة في تبويب مستقل.</p></div><div class="kbt-prev"><div class="kbsheet" id="kbtSheet"></div></div></div>';
   refresh();
 }
 function refresh(){
   if(!cur||!box)return;
   const sh=box.querySelector('#kbtSheet');
-  if(sh)sh.innerHTML=build(cur);
+  if(sh)sh.innerHTML=build(cur);applyDocFs();
   const tf=box.querySelector('#kbtTaf');
   if(tf)tf.textContent=tafqeet(vals[cur].fee)||'اكتب المبلغ ليظهر التفقيط';
 }
-function printHtml(html,title){
+function printHtml(html,title,fs){
   let host=document.getElementById('tplPrint');
   if(!host){host=document.createElement('div');host.id='tplPrint';document.body.appendChild(host)}
   host.innerHTML=html;
   const doc=host.querySelector('.kbdoc');
-  if(doc){doc.style.fontSize=clampN(CFG.print.fs,9,20,12)+'pt';doc.style.lineHeight=clampN(CFG.print.lh,1.2,2.4,1.55)}
+  if(doc){doc.style.setProperty('font-size',clampN(fs==null?CFG.print.fs:fs,9,20,12)+'pt','important');doc.style.setProperty('line-height',clampN(CFG.print.lh,1.2,2.4,1.55),'important')}
   const oldTitle=document.title;
   document.title=title;
   document.body.classList.add('tpl-printing');
@@ -1546,15 +1559,17 @@ function printHtml(html,title){
   setTimeout(()=>{try{window.print()}catch(e){done()}},60);
 }
 function printDoc(){
-  if(rl){printHtml(shell(rollBody(),'kball'),'رول الجلسات - '+rollDate());return}
-  if(rcp){const p=S.pays.find(x=>x.id===rcp.id)||{};printHtml(shell(rcpBody(),'kbc'),'إيصال قبض '+(p.rno||'')+' - '+(p.date||''));return}
-  if(typeof cst!=='undefined'&&cst){const c=S.clients.find(x=>x.id==cst.id)||{};printHtml(shell(cstBody()),'كشف حساب '+(c.name||'')+' - '+todayIso());return}
-  if(cur){const t=T[cur];printHtml(build(cur),t.title+' - '+OFFICE.city+' - '+vals[cur].date);return}
-  if(stm){stmCalc();const k=S.cases.find(x=>x.id==stm.id)||{};printHtml(shell(stmBody(),stm.big?'kball':''),'بيان القضية '+(k.no||'')+'-'+(k.year||'')+' - '+todayIso())}
+  if(rl){printHtml(shell(rollBody(),'kball'),'رول الجلسات - '+rollDate(),docFs('roll'));return}
+  if(rcp){const p=S.pays.find(x=>x.id===rcp.id)||{};printHtml(shell(rcpBody(),'kbc'),'إيصال قبض '+(p.rno||'')+' - '+(p.date||''),docFs('rcp'));return}
+  if(typeof cst!=='undefined'&&cst){const c=S.clients.find(x=>x.id==cst.id)||{};printHtml(shell(cstBody()),'كشف حساب '+(c.name||'')+' - '+todayIso(),docFs('cst'));return}
+  if(cur){const t=T[cur];printHtml(build(cur),t.title+' - '+OFFICE.city+' - '+vals[cur].date,docFs('tpl:'+cur));return}
+  if(stm){stmCalc();const k=S.cases.find(x=>x.id==stm.id)||{};printHtml(shell(stmBody(),stm.big?'kball':''),'بيان القضية '+(k.no||'')+'-'+(k.year||'')+' - '+todayIso(),docFs('stm'))}
 }
 
 document.addEventListener('click',e=>{
   if(!box||!box.contains(e.target))return;
+  const fb=e.target.closest('[data-fs]');
+  if(fb){docFs();docFsState.val=clampN(Math.round((docFsState.val+ +fb.dataset.fs)*2)/2,9,20,12);applyDocFs();return}
   const b=e.target.closest('[data-a],[data-t]');
   if(!b)return;
   if(b.dataset.t)return showEditor(b.dataset.t);
@@ -1678,13 +1693,13 @@ function stmBody(){
   }
   return h+sig(['المحامي المسؤول']);
 }
-function stmPrev(){const sh=box&&box.querySelector('#kbtSheet');if(sh)sh.innerHTML=shell(stmBody(),stm&&stm.big?'kball':'')}
+function stmPrev(){const sh=box&&box.querySelector('#kbtSheet');if(sh)sh.innerHTML=shell(stmBody(),stm&&stm.big?'kball':'');applyDocFs()}
 function stmRender(){
   if(!box)openOv();
   stmCalc();
   const sc=box.querySelector('.kbt-form'),top0=sc?sc.scrollTop:0;
   const o=(k,l)=>'<label class="kbt-chk"><input type="checkbox" data-s="opt" data-k="'+k+'"'+(stm[k]?' checked':'')+'> '+l+'</label>';
-  let f='<p class="kbt-note" style="margin-top:0">اختر ما يظهر في البيان. التعديل هنا يخص نسخة الطباعة فقط ولا يغيّر ملف القضية إلا إذا ضغطت «اعتماد الأتعاب في ملف القضية».</p>'
+  let f=fontCtl('stm')+'<p class="kbt-note" style="margin-top:0">اختر ما يظهر في البيان. التعديل هنا يخص نسخة الطباعة فقط ولا يغيّر ملف القضية إلا إذا ضغطت «اعتماد الأتعاب في ملف القضية».</p>'
     +o('ses','سجل الجلسات')+o('tasks','سجل المهام')+o('tl','السجل الزمني للإجراءات')+o('notes','الملاحظات القانونية (داخلية، مخفية افتراضيًا)')+o('fee','الأتعاب والمدفوعات')+o('exp','المصروفات');
   if(stm.fee){
     f+='<div class="fsb"><h4>الأتعاب (قابلة للتعديل)</h4><label>إجمالي الأتعاب</label><input type="number" min="0" step="any" data-s="num" data-f="total" value="'+stm.total+'"><label>المدفوع</label><input type="number" min="0" step="any" data-s="num" data-f="paid" value="'+stm.paid+'"><label>المتبقي</label><input type="number" step="any" data-s="num" data-f="rem" value="'+stm.rem+'"><p>المتبقي يُحسب تلقائيًا ما لم تعدّله يدويًا. '+((stm.remMan||!stm.paidAuto)?'<a href="#" data-x="auto">إعادة الحساب التلقائي</a>':'')+'</p><label>الدفعات الظاهرة في البيان</label>'
@@ -1755,7 +1770,7 @@ function cstRender(){
   if(!box)openOv();
   const c=S.clients.find(x=>x.id==cst.id)||{},ks=S.cases.filter(k=>k.client==cst.id);
   const o=(k,l)=>'<label class="kbt-chk"><input type="checkbox" data-s="copt" data-k="'+k+'"'+(cst[k]?' checked':'')+'> '+l+'</label>';
-  box.innerHTML='<div class="kbt-top"><h3>🖨 كشف حساب الموكل — '+esc(c.name||'')+'</h3><div class="bar"><button type="button" class="btn" data-a="print">🖨 طباعة / حفظ PDF</button><button type="button" class="btn o" data-a="close">إغلاق</button></div></div><div class="kbt-grid"><div class="kbt-form"><p class="kbt-note" style="margin-top:0">يُبنى الكشف من بيانات النظام مباشرة. اختر القضايا وما يظهر فيه.</p>'+o('ins','جدول الأقساط')+o('exp','المصروفات نيابة عن الموكل')+'<label>القضايا المضمّنة</label>'+ks.map(k=>'<label class="kbt-chk"><input type="checkbox" data-s="ccase" data-id="'+esc(k.id)+'"'+(cst.sel[k.id]!==false?' checked':'')+'> '+esc(k.no+'/'+k.year+' – '+(k.subject||''))+'</label>').join('')+'</div><div class="kbt-prev"><div class="kbsheet" id="kbtSheet">'+shell(cstBody())+'</div></div></div>';
+  box.innerHTML='<div class="kbt-top"><h3>🖨 كشف حساب الموكل — '+esc(c.name||'')+'</h3><div class="bar"><button type="button" class="btn" data-a="print">🖨 طباعة / حفظ PDF</button><button type="button" class="btn o" data-a="close">إغلاق</button></div></div><div class="kbt-grid"><div class="kbt-form">'+fontCtl('cst')+'<p class="kbt-note" style="margin-top:0">يُبنى الكشف من بيانات النظام مباشرة. اختر القضايا وما يظهر فيه.</p>'+o('ins','جدول الأقساط')+o('exp','المصروفات نيابة عن الموكل')+'<label>القضايا المضمّنة</label>'+ks.map(k=>'<label class="kbt-chk"><input type="checkbox" data-s="ccase" data-id="'+esc(k.id)+'"'+(cst.sel[k.id]!==false?' checked':'')+'> '+esc(k.no+'/'+k.year+' – '+(k.subject||''))+'</label>').join('')+'</div><div class="kbt-prev"><div class="kbsheet" id="kbtSheet">'+shell(cstBody())+'</div></div></div>';applyDocFs();
 }
 document.addEventListener('change',e=>{
   if(!cst||!box||!box.contains(e.target))return;
@@ -1801,11 +1816,11 @@ function rollRender(){
   const dt=rollDate(),sc=box.querySelector('.kbt-form'),top0=sc?sc.scrollTop:0;
   const all=S.tasks.filter(t=>isAdm(t)&&t.status!=='منجزة').sort((a,b)=>a.due>b.due?1:a.due<b.due?-1:(+a.seq||0)-(+b.seq||0));
   const rd=(v,l)=>'<label class="kbt-chk"><input type="radio" name="rlm" data-s="rlm" value="'+v+'"'+(rl.mode===v?' checked':'')+'> '+l+'</label>';
-  let f='<p class="kbt-note" style="margin-top:0">اختر تاريخ الرول؛ تُجلب الجلسات والأعمال الإدارية المطابقة تلقائيًا، ويمكنك ضمّ أعمال إدارية أخرى بتاريخ مختلف.</p><label>تاريخ الرول</label>'+rd('today','اليوم')+rd('tom','الغد')+rd('date','تاريخ محدد')+(rl.mode==='date'?'<input type="date" data-s="rld" value="'+esc(rl.date)+'">':'');
+  let f=fontCtl('roll')+'<p class="kbt-note" style="margin-top:0">اختر تاريخ الرول؛ تُجلب الجلسات والأعمال الإدارية المطابقة تلقائيًا، ويمكنك ضمّ أعمال إدارية أخرى بتاريخ مختلف.</p><label>تاريخ الرول</label>'+rd('today','اليوم')+rd('tom','الغد')+rd('date','تاريخ محدد')+(rl.mode==='date'?'<input type="date" data-s="rld" value="'+esc(rl.date)+'">':'');
   f+='<div class="fsb"><h4>الأعمال الإدارية</h4><p>المعلَّمة تظهر في الجزء السفلي من الورقة.</p>'+(rollPending(dt).length?'<p>✓ أُضيفت تلقائيًا '+rollPending(dt).length+' جلسة لم يُدوَّن قرارها.</p>':'')+(all.map(t=>{
     const auto=t.due===dt,on=auto?!rl.off[t.id]:!!rl.extra[t.id],i=admInfo(t);
     return '<label class="kbt-chk"><input type="checkbox" data-s="rlt" data-id="'+esc(t.id)+'"'+(on?' checked':'')+'> <span><b>'+esc(admNo(t))+'</b> '+esc(t.title)+' — '+esc(i.no)+' ('+esc(i.cl)+') · '+sd(t.due)+(auto?' ✓ بتاريخ الرول':(t.due<dt?' ⚠ متأخر':''))+'</span></label>'}).join('')||'<p>لا توجد أعمال إدارية قائمة.</p>')+'</div>';
-  box.innerHTML='<div class="kbt-top"><h3>🖨 رول الجلسات — '+sd(dt)+'</h3><div class="bar"><button type="button" class="btn" data-a="print">🖨 طباعة / حفظ PDF</button><button type="button" class="btn o" data-a="close">إغلاق</button></div></div><div class="kbt-grid"><div class="kbt-form">'+f+'</div><div class="kbt-prev"><div class="kbsheet" id="kbtSheet">'+shell(rollBody(),'kball')+'</div></div></div>';
+  box.innerHTML='<div class="kbt-top"><h3>🖨 رول الجلسات — '+sd(dt)+'</h3><div class="bar"><button type="button" class="btn" data-a="print">🖨 طباعة / حفظ PDF</button><button type="button" class="btn o" data-a="close">إغلاق</button></div></div><div class="kbt-grid"><div class="kbt-form">'+f+'</div><div class="kbt-prev"><div class="kbsheet" id="kbtSheet">'+shell(rollBody(),'kball')+'</div></div></div>';applyDocFs();
   const nf=box.querySelector('.kbt-form');if(nf)nf.scrollTop=top0;
 }
 document.addEventListener('change',e=>{
@@ -1832,7 +1847,7 @@ function rcpBody(){
 }
 function rcpRender(){
   if(!box)openOv();
-  box.innerHTML='<div class="kbt-top"><h3>🧾 إيصال قبض رقم '+esc((S.pays.find(x=>x.id===rcp.id)||{}).rno||'')+'</h3><div class="bar"><button type="button" class="btn" data-a="print">🖨 طباعة / حفظ PDF</button><button type="button" class="btn o" data-a="close">إغلاق</button></div></div><div class="kbt-prev"><div class="kbsheet" id="kbtSheet">'+shell(rcpBody(),'kbc')+'</div></div>';
+  box.innerHTML='<div class="kbt-top"><h3>🧾 إيصال قبض رقم '+esc((S.pays.find(x=>x.id===rcp.id)||{}).rno||'')+'</h3><div class="bar"><button type="button" class="btn" data-a="print">🖨 طباعة / حفظ PDF</button><button type="button" class="btn o" data-a="close">إغلاق</button></div></div>'+fontCtl('rcp')+'<div class="kbt-prev"><div class="kbsheet" id="kbtSheet">'+shell(rcpBody(),'kbc')+'</div></div>';applyDocFs();
 }
 window.kbReceipt=function(id){const p=S.pays.find(x=>x.id===id);if(!p)return;if(stampRno(p))save();openOv();cur=null;rcp={id};rcpRender()};
 

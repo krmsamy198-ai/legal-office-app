@@ -428,3 +428,23 @@ body.tpl-printing #tplPrint{height:100%}
 #tplPrint .kbdoc{height:100%}
 #tplPrint .kbdoc table.kbt0{height:100%}
 }
+
+/* ==== kbV6: ترويسة وتذييل ثابتان لا يتأثران بمقدار خط المستند + لمسات صغيرة ==== */
+.kbdoc .kh{padding-bottom:1.5mm}
+.kbdoc .kn,.kbdoc.kbc .kn{font-family:var(--kbtf,'Katibeh'),'Aref Ruqaa','Amiri',serif;font-weight:400;font-size:20pt;line-height:1.4}
+.kbdoc .kr{font-size:10.5pt;line-height:1.6}
+.kbdoc .kline{margin:2mm 0}
+.kbdoc .kf{font-size:10pt;line-height:1.7;padding-top:1mm}
+.kbdoc .klogo{max-height:18mm;max-width:60mm}
+.kbdoc .khimg{max-height:40mm}
+.kbdoc h2.kt{text-decoration:none;font-size:clamp(15pt,1.45em,24pt)}
+.kbdoc.kbc h2.kt,.kbdoc.kball h2.kt{font-size:clamp(18pt,2em,30pt)}
+.kbdoc h2.kt::after{content:'';display:block;width:28mm;height:.6mm;background:#B8860B;margin:2mm auto 0}
+.kbdoc p,.kbdoc li{text-align:justify}
+.kbdoc .kfee{border:1px solid #CBD5CF;border-right:3px solid #B8860B;background:#FBF8EE;padding:2mm 4mm;margin:2mm 0}
+.kbdoc .ktaf{border-bottom:.4mm solid #B8860B}
+.kbdoc .ksig small.ksigname{font-weight:700;color:#0B3B2E}
+.kbfsctl{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#FBF8EE;border:1px solid #C59B27;border-radius:10px;padding:8px 12px;margin:0 0 10px;font-weight:700;color:#0B3B2E}
+.kbfsctl button{width:36px;height:36px;border-radius:9px;border:1px solid #C59B27;background:#fff;color:#0B3B2E;font-size:20px;font-weight:800;cursor:pointer;line-height:1}
+.kbfsctl b{min-width:44px;text-align:center;background:#0B3B2E;color:#fff;border-radius:8px;padding:6px 4px}
+.kbfsctl small{color:#475569;font-weight:600}
