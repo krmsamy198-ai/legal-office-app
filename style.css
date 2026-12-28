@@ -484,3 +484,9 @@ tr.kd-o>td:first-child::before{color:#2F5D4C!important}
 :root[data-theme="dark"] tr.kd-t>td:first-child::before{color:#F0B8AE!important}
 :root[data-theme="dark"] tr.kd-n>td:first-child::before{color:#E8CF8F!important}
 :root[data-theme="dark"] tr.kd-o>td:first-child::before{color:#A9D3BC!important}
+/* أطراف منحنية لشريط التاريخ: على الهاتف شريط كامل الاستدارة، وعلى الشاشة الكبيرة استدارة جهة البداية فقط */
+table:has(tr.kd-t,tr.kd-n,tr.kd-o){border-collapse:separate;border-spacing:0}
+tr.kd-t>td:first-child,tr.kd-n>td:first-child,tr.kd-o>td:first-child{border-start-start-radius:10px;border-end-start-radius:10px}
+@media screen and (max-width:700px){
+table.kbcard tr.kd-t>td:first-child,table.kbcard tr.kd-n>td:first-child,table.kbcard tr.kd-o>td:first-child{border-radius:10px;padding:7px 10px!important;margin-bottom:2px}
+}
