@@ -471,10 +471,16 @@ body.tpl-printing #tplPrint{height:100%}
 /* خط البطاقات الأربع مثل عناوين باقي البطاقات */
 .dnums .stat,.dnums button{font-family:Cairo,'IBM Plex Sans Arabic',sans-serif}
 .dnums small{font-size:16px!important;font-weight:700!important;color:var(--g)!important}
-/* تظليل سطر التاريخ: اليوم أحمر، الغد برتقالي، وما بعده أخضر هادئ */
-tr.kd-t>td:first-child{background:#B42318!important;color:#fff!important;font-weight:800}
-tr.kd-n>td:first-child{background:#F4B740!important;color:#1a1a1a!important;font-weight:800}
-tr.kd-o>td:first-child{background:#DCEBE3!important;color:#0B3B2E!important;font-weight:700}
-tr.kd-t>td:first-child::before{color:#fff!important}
-tr.kd-n>td:first-child::before{color:#1a1a1a!important}
-tr.kd-o>td:first-child::before{color:#0B3B2E!important}
+/* تظليل سطر التاريخ: هادئ رصين — اليوم وردي باهت، الغد ذهبي باهت، وما بعده أخضر فاتح، بخط جانبي رفيع */
+tr.kd-t>td:first-child{background:#FBEAEA!important;color:#9B2C24!important;font-weight:700;box-shadow:inset -3px 0 0 #C46A61}
+tr.kd-n>td:first-child{background:#FBF0D9!important;color:#8A6508!important;font-weight:700;box-shadow:inset -3px 0 0 #C9A44C}
+tr.kd-o>td:first-child{background:#EEF4F0!important;color:#2F5D4C!important;font-weight:600;box-shadow:inset -3px 0 0 #7FA693}
+tr.kd-t>td:first-child::before{color:#9B2C24!important}
+tr.kd-n>td:first-child::before{color:#8A6508!important}
+tr.kd-o>td:first-child::before{color:#2F5D4C!important}
+:root[data-theme="dark"] tr.kd-t>td:first-child{background:#3A2320!important;color:#F0B8AE!important;box-shadow:inset -3px 0 0 #A85A50}
+:root[data-theme="dark"] tr.kd-n>td:first-child{background:#38301C!important;color:#E8CF8F!important;box-shadow:inset -3px 0 0 #A98A3E}
+:root[data-theme="dark"] tr.kd-o>td:first-child{background:#1E3329!important;color:#A9D3BC!important;box-shadow:inset -3px 0 0 #5F8F76}
+:root[data-theme="dark"] tr.kd-t>td:first-child::before{color:#F0B8AE!important}
+:root[data-theme="dark"] tr.kd-n>td:first-child::before{color:#E8CF8F!important}
+:root[data-theme="dark"] tr.kd-o>td:first-child::before{color:#A9D3BC!important}
