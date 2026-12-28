@@ -448,3 +448,16 @@ body.tpl-printing #tplPrint{height:100%}
 .kbfsctl button{width:36px;height:36px;border-radius:9px;border:1px solid #C59B27;background:#fff;color:#0B3B2E;font-size:20px;font-weight:800;cursor:pointer;line-height:1}
 .kbfsctl b{min-width:44px;text-align:center;background:#0B3B2E;color:#fff;border-radius:8px;padding:6px 4px}
 .kbfsctl small{color:#475569;font-weight:600}
+
+/* ==== لوحة التحكم: ملخصات مجمعة وأيقونات موحدة ==== */
+.ni{width:19px;height:19px;flex-shrink:0}
+.dsums{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin-bottom:16px;align-items:start}
+.dsums .card{margin:0}
+.dsum button{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;background:none;border:0;font:inherit;color:var(--tx);cursor:pointer;text-align:start;padding:8px 0;min-height:38px}
+.dsum button.dr{border-top:1px solid var(--bd);font-size:13.5px}
+.dsum button b{color:var(--g);font-size:16px}
+.dsum button.dm{flex-direction:column;align-items:flex-start;gap:0}
+.dsum button.dm span{color:var(--mu);font-size:13px}.dsum button.dm b,.dsum button.dm b *{font-size:28px;font-weight:800}
+.dsum button.bad b{color:var(--red)}
+@media(max-width:700px){.dqa .bar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.dqa .btn{font-size:12.5px;padding-inline:4px}}
+.dsum button.bad b *{color:var(--red)}
