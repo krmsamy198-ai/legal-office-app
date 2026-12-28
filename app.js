@@ -348,7 +348,7 @@ if(page=='dash'||page=='alerts')render();else nav()}
 /* ===== إيصالات القبض المتسلسلة (rno/rseq/ryr/rdate تُحفظ داخل data الدفعة) ===== */
 function nextRno(){const y=+today.slice(0,4),mx=S.pays.reduce((a,p)=>p.ryr==y&&+p.rseq>a?+p.rseq:a,0);return{ryr:y,rseq:mx+1,rno:y+'/'+String(mx+1).padStart(4,'0'),rdate:today}}
 function stampRno(p){if(p.rno)return false;Object.assign(p,nextRno());return true}
-function offerReceipt(id){setTimeout(async()=>{const p=S.pays.find(x=>x.id==id);if(p&&await kbC('تم تسجيل الدفعة بإيصال رقم '+p.rno+'. هل تريد طباعة الإيصال الآن؟'))receipt(id)},80)}
+function offerReceipt(id){setTimeout(async()=>{await busy;const p=S.pays.find(x=>x.id==id);if(p&&await kbC('تم تسجيل الدفعة بإيصال رقم '+p.rno+'. هل تريد طباعة الإيصال الآن؟'))receipt(id)},80)}
 
 /* ===== صفحة الإعدادات ===== */
 let setTab='office';
@@ -468,7 +468,9 @@ const hard=mrg.filter(x=>x.cf.length);let theirs=false;
 if(hard.length&&!await kbC('تعارضت تعديلاتك مع جهاز آخر على نفس الحقول في '+hard.length+' سجل (جدول '+t+').\nالحقول غير المتعارضة تُدمج تلقائيًا من الطرفين.\nموافق = اعتماد قيمك على الحقول المتعارضة.\nإلغاء = الاحتفاظ بقيم الجهاز الآخر لها.'))theirs=true;
 for(const x of mrg){if(theirs)x.cf.forEach(f=>{if(x.t[f]===undefined)delete x.o[f];else x.o[f]=x.t[f]});
 x.r.data=x.o;const i=S[k].findIndex(y=>rid(y)===x.r.id);if(i>=0)S[k][i]=x.o}}
-if(up.length){let q=sb.from(t).upsert(up.map(r=>({id:r.id,data:r.data})));if(hasUA)q=q.select('id,updated_at');const {data,error}=await q;if(error)throw error;
+if(up.length){let q=sb.from(t).upsert(up.map(r=>({id:r.id,data:r.data})));if(hasUA)q=q.select(t==='payments'?'id,updated_at,data':'id,updated_at');const {data,error}=await q;if(error)throw error;
+/* القاعدة قد تغيّر رقم الإيصال منعًا للتكرار: نعتمد رقمها */
+if(t==='payments'&&data)data.forEach(x=>{const r=up.find(y=>y.id===x.id);if(r&&x.data&&x.data.rno&&x.data.rno!==r.data.rno){Object.assign(r.data,{rno:x.data.rno,rseq:x.data.rseq});setTimeout(()=>{if(!document.querySelector('.modal'))render();status('رقم الإيصال كان مستعملًا فتغيّر إلى '+x.data.rno,1)},600)}});
 up.forEach(r=>snap[k][r.id]=JSON.stringify(r.data));if(hasUA&&data)data.forEach(x=>snapUA[k][x.id]=x.updated_at)}
 if(del.length){const {error}=await sb.from(t).delete().in('id',del);if(error)throw error;del.forEach(id=>{delete snap[k][id];delete snapUA[k][id]})}}
 fail=false;
@@ -1211,7 +1213,7 @@ if(!kbPushOn&&typeof Notification!='undefined'&&Notification.permission=='grante
 if(page=='dash'||page=='alerts')render();else nav()}}}
 setInterval(()=>{tick();tickAdm()},30000);
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(!document.fonts.check('700 16px Cairo')||!document.fonts.check('500 16px "IBM Plex Sans Arabic"')){console.warn('Arabic fonts not loaded');if(typeof status=='function')status('تعذّر تحميل الخطوط العربية، سيظهر خط النظام',1)}});
-function receipt(id){const p=S.pays.find(x=>x.id==id);if(!p)return;if(stampRno(p))save();window.kbReceipt(id)}
+function receipt(id){const p=S.pays.find(x=>x.id==id);if(!p)return;if(stampRno(p)){save();busy.then(()=>window.kbReceipt(id));return}window.kbReceipt(id)}
 function restore(){try{bkApply(JSON.parse(document.getElementById('bk').value))}catch(e){alert('النص غير صالح')}}
 /* ---- بحث شامل ---- */
 const nz=s=>String(s==null?'':s).replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').toLowerCase();
