@@ -167,7 +167,8 @@ const CFG_DEF={
   print:{size:'A4',mar:14,fs:12,fw:400,lh:1.55,tfont:'katibeh',tall:false,hdr:true,hs:0,ftr:true,fsp:0,clauses:CLAUSES_DEF},
   wa:Object.assign({cc:'20'},WA_DEF),
   ses:{lawyer:'كرم البربري',ctype:'مدني',cstatus:'متداولة',types:TYPES_DEF.join('\n'),weekDays:6,defTab:'tom',autoPend:true,tpri:'متوسطة',tstat:'جديدة',dueDays:3},
-  rem:{hour:19}
+  rem:{hour:19},
+  dl:{hol:''}
 };
 const clone=o=>JSON.parse(JSON.stringify(o));
 const dmerge=(a,b)=>{for(const k in b){if(b[k]&&typeof b[k]=='object'&&!Array.isArray(b[k])&&a[k]&&typeof a[k]=='object')dmerge(a[k],b[k]);else a[k]=b[k]}return a};
@@ -1060,13 +1061,22 @@ const r={id:uid(),...E.cases.def(),client:p.client,opp:p.opp,role:p.role,subject
 openForm('cases',r,()=>{const q=S.cases.find(x=>x.id==pid);if(q){(q.timeline=q.timeline||[]).push({t:today,x:'قيد '+deg+' على القضية برقم '+(r.no||'')+'/'+(r.year||'')});save();render()}})}
 const DLT=[['استئناف (مدني / تجاري / عمالي / أسرة)',40],['استئناف في مادة مستعجلة',15],['استئناف حكم جنحة (حضوري)',10],['معارضة في حكم جنحة غيابي',10],['نقض (مدني / تجاري / جنائي)',60],['طعن أمام المحكمة الإدارية العليا',60],['ميعاد آخر (تحدد الأيام)',0]];
 const ymd=x=>x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');
-const dlEnd=(st,n)=>{const x=new Date(st+'T00:00');x.setDate(x.getDate()+(+n||0));return ymd(x)};
+const dlRaw=(st,n)=>{const x=new Date(st+'T00:00');x.setDate(x.getDate()+(+n||0));return ymd(x)};
+/* العطلات: الجمعة (السبت يوم عمل) + العطلات ثابتة التاريخ + ما يضيفه المستخدم. سطر يبدأ بـ - يلغي عطلة (رُحّلت أو عُمل فيها) */
+const DL_FIXED=['01-07','01-25','04-25','05-01','06-30','07-23','10-06'];
+const dlHolLines=t=>String(t||'').split(/[\s,،]+/).filter(x=>/^-?\d{4}-\d{2}-\d{2}$/.test(x));
+function dlOff(ds,hol){const L=dlHolLines(hol);if(new Date(ds+'T00:00').getDay()==5)return true;if(L.includes('-'+ds))return false;return L.includes(ds)||DL_FIXED.includes(ds.slice(5))}
+function dlAdj(st,n,hol){const raw=dlRaw(st,n),skip=[];let end=raw;while(dlOff(end,hol)&&skip.length<30){skip.push(end);end=dlRaw(end,1)}return{raw,end,skip}}
+const dlEnd=(st,n)=>dlAdj(st,n,CFG.dl.hol).end;
 const wd=x=>new Date(x+'T00:00').toLocaleDateString('ar-EG',{weekday:'long'});
 const DLF={
 civil:[['استئناف',40,'استئناف الأحكام المدنية والتجارية والعمالية والأسرة: 40 يومًا من صدور الحكم، ويبدأ من الإعلان في الأحكام الغيابية أو المعتبرة حضورية.'],['استئناف في مادة مستعجلة',15,'استئناف الأحكام في المواد المستعجلة: 15 يومًا من صدور الحكم.'],['نقض',60,'الطعن بالنقض: 60 يومًا من صدور الحكم الانتهائي (من الاستئناف).']],
 jonah:[['معارضة',10,'المعارضة في الحكم الغيابي في الجنحة: 10 أيام من إعلان المتهم بالحكم (م 398 إجراءات جنائية).'],['استئناف',10,'استئناف حكم الجنحة: 10 أيام من النطق بالحكم الحضوري (م 406)، وفي الغيابي من انقضاء ميعاد المعارضة أو الفصل فيها.'],['معارضة استئنافية',10,'المعارضة في الحكم الاستئنافي الغيابي: 10 أيام من إعلانه.']]};
-const DLS={civil:['استئناف','نقض'],jonah:['معارضة','استئناف','معارضة استئنافية']};
-const dlFam=k=>{const t=String(k.type||'');return /جنح|جنائي/.test(t)?'jonah':/إداري|مجلس الدولة/.test(t)?'other':'civil'};
+DLF.jonah.push(['نقض',60,'الطعن بالنقض: 60 يومًا من صدور الحكم النهائي. راجع جواز الطعن بالنقض في هذا الحكم.']);
+DLF.crim=[['استئناف جناية',40,'استئناف حكم محكمة جنايات أول درجة الحضوري: 40 يومًا من صدور الحكم (م 419 مكررًا/4). الحكم الغيابي له إجراءات مختلفة، راجعها ولا تعتمد على هذا الحساب.'],
+...DLF.jonah.slice(0,3).map(x=>[x[0]+' (جنحة)',x[1],x[2]]),['نقض',60,'الطعن بالنقض: 60 يومًا من صدور الحكم النهائي.']];
+const DLS={civil:['استئناف','نقض'],jonah:['معارضة','استئناف','معارضة استئنافية','نقض'],crim:['معارضة','استئناف','معارضة استئنافية','نقض']};
+const dlFam=k=>{const t=String(k.type||'');return /جنح/.test(t)?'jonah':/جناي|جنائي/.test(t)?'crim':/إداري|مجلس الدولة/.test(t)?'other':'civil'};
 const dlList=k=>{const f=dlFam(k);return f=='other'?DLT:DLF[f]};
 const dlStageOf=x=>{const t=String(x.type||'');return /معارضة استئنافية/.test(t)?'معارضة استئنافية':/^معارضة|معارضة في/.test(t)?'معارضة':/^استئناف|استئناف/.test(t)?'استئناف':/نقض/.test(t)?'نقض':''};
 const dlBadge=x=>{if(x.done)return badge('تم الإجراء');const n=dayDiff(x.end),th=(+x.days||0)<=15?3:7;return n<0?`<span class="badge x">منقضية منذ ${-n} يوم</span>`:n==0?'<span class="badge x">تنتهي اليوم</span>':n<=th?`<span class="badge w">تقترب من الانتهاء · باقٍ ${n} يوم</span>`:`<span class="badge">سارية · باقٍ ${n} يوم</span>`};
@@ -1077,7 +1087,7 @@ const dlAll=()=>S.cases.flatMap(k=>(k.dl||[]).map(x=>Object.assign({k},x)));
 const dlSoon=n=>dlAll().filter(x=>!x.done&&dayDiff(x.end)<=n).sort((a,b)=>a.end>b.end?1:a.end<b.end?-1:0);
 const dlOn=ds=>dlAll().filter(x=>!x.done&&x.end==ds);
 function dlCard(k){const a=(k.dl||[]).slice().sort((x,y)=>x.end>y.end?1:x.end<y.end?-1:0);
-return `<div class="card"><h3>⏰ المواعيد القانونية والطعون <button class="btn s" onclick="dlForm('${k.id}')">+</button></h3>${dlStages(k)}${tbl(['الميعاد','من تاريخ','ينتهي في','الحالة',''],a.map(x=>`<tr><td>${esc(x.type)}${x.note?`<br><small style="color:var(--mu)">${esc(x.note)}</small>`:''}</td><td>${esc(x.start)}<br><small>${x.days} يوم</small></td><td><b>${esc(x.end)}</b><br><small>${esc(wd(x.end))}</small></td><td>${dlBadge(x)}</td><td><div class="act">${x.done?'':`<button class="btn s" onclick="dlDone('${k.id}','${x.id}')">تم</button>`}<button class="btn o s" onclick="dlForm('${k.id}','${x.id}')">تعديل</button><button class="btn r s" onclick="dlDel('${k.id}','${x.id}')">×</button></div></td></tr>`))}<p style="color:var(--mu);font-size:12.5px;margin:8px 0 0">المواعيد إرشادية ويراجعها المحامي: الحكم الغيابي يبدأ ميعاده غالبًا من الإعلان لا من صدور الحكم، ولا يُحسب يوم البداية. إن وافق آخر يوم عطلة رسمية فالقانون يمدّه لأول يوم عمل، لكن النظام لا يعتمد هذا الامتداد، فقدّم الإجراء قبل آخر يوم بمدة كافية.</p></div>`}
+return `<div class="card"><h3>⏰ المواعيد القانونية والطعون <button class="btn s" onclick="dlForm('${k.id}')">+</button></h3>${dlStages(k)}${tbl(['الميعاد','من تاريخ','ينتهي في','الحالة',''],a.map(x=>`<tr><td>${esc(x.type)}${x.note?`<br><small style="color:var(--mu)">${esc(x.note)}</small>`:''}</td><td>${esc(x.start)}<br><small>${x.days} يوم</small></td><td><b>${esc(x.end)}</b><br><small>${esc(wd(x.end))}</small></td><td>${dlBadge(x)}</td><td><div class="act">${x.done?'':`<button class="btn s" onclick="dlDone('${k.id}','${x.id}')">تم</button>`}<button class="btn o s" onclick="dlForm('${k.id}','${x.id}')">تعديل</button><button class="btn r s" onclick="dlDel('${k.id}','${x.id}')">×</button></div></td></tr>`))}<p style="color:var(--mu);font-size:12.5px;margin:8px 0 0">المواعيد إرشادية ويراجعها المحامي: الحكم الغيابي يبدأ ميعاده غالبًا من الإعلان لا من صدور الحكم، ولا يُحسب يوم البداية. إن وافق آخر يوم الجمعة أو عطلة رسمية امتد لأول يوم عمل (السبت يوم عمل). الأعياد المتغيرة تُضاف يدويًا من نافذة الميعاد، والأسلم تقديم الإجراء قبل آخر يوم.</p></div>`}
 function dlDashCard(){const a=dlSoon(15);if(!a.length)return '';return `<div class="card al"><h3>⏰ مواعيد قانونية قريبة <span class="cnt">${a.length}</span></h3>${tbl(['القضية','الميعاد','ينتهي في',''],a.slice(0,8).map(x=>`<tr class="k" onclick="go('case:${x.k.id}')"><td>${esc(cs(x.k.id))}<br><small style="color:var(--mu)">${esc(cl(x.k.client))}</small></td><td>${esc(x.type)}</td><td>${esc(x.end)}<br>${dlBadge(x)}</td><td onclick="event.stopPropagation()"><button class="btn s" onclick="dlDone('${x.k.id}','${x.id}')">تم</button></td></tr>`))}</div>`}
 function dlForm(cid,id,st0,stg){const k=S.cases.find(x=>x.id==cid);if(!k)return;const ex=id?(k.dl||[]).find(x=>x.id==id):null,CU=DLT[DLT.length-1][0];
 const L=dlList(k).filter(x=>x[0]!=CU).map(x=>[x[0],x[1],x[2]||'']);
@@ -1085,17 +1095,18 @@ if(ex&&!L.some(x=>x[0]==ex.type)){const lg=DLT.find(x=>x[0]==ex.type);if(lg)L.pu
 L.push([CU,0,'']);
 const pre=(stg&&L.find(x=>x[0]==stg))||L[0];
 const r=ex||{id:uid(),type:pre[0],start:st0||today,days:pre[1],note:'',done:false},std=L.some(x=>x[0]==r.type),sel=std?r.type:CU;
-const m=modal(`<h3>${ex?'تعديل':'إضافة'} ميعاد قانوني – ${esc(cs(cid))}</h3><div class="ffg"><div class="fld w2"><label>نوع الميعاد / مرحلة الطعن</label><select id="dl1">${L.map(([l,n])=>`<option value="${esc(l)}" ${sel==l?'selected':''}>${esc(l)}${n?' – '+n+' يومًا':''}</option>`).join('')}</select></div><div class="fld w2" id="dlhw"><div class="note" id="dlh" style="margin:0"></div></div><div class="fld w2" id="dlcw"><label>اسم الميعاد</label><input id="dl2" value="${esc(std?'':r.type)}"></div><div class="fld"><label>يبدأ من (تاريخ الحكم أو الإعلان) *</label><input type="date" id="dl3" value="${esc(r.start)}"></div><div class="fld"><label>عدد الأيام *</label><input type="number" id="dl4" min="1" value="${r.days}"></div><div class="fld w2"><label>ملاحظات</label><input id="dl5" value="${esc(r.note||'')}"></div></div><div class="sum" id="dlp"></div><div class="bar fbar"><button class="btn" id="dlok">حفظ</button><button class="btn o" id="dlx">إلغاء</button></div>`);
+const m=modal(`<h3>${ex?'تعديل':'إضافة'} ميعاد قانوني – ${esc(cs(cid))}</h3><div class="ffg"><div class="fld w2"><label>نوع الميعاد / مرحلة الطعن</label><select id="dl1">${L.map(([l,n])=>`<option value="${esc(l)}" ${sel==l?'selected':''}>${esc(l)}${n?' – '+n+' يومًا':''}</option>`).join('')}</select></div><div class="fld w2" id="dlhw"><div class="note" id="dlh" style="margin:0"></div></div><div class="fld w2" id="dlcw"><label>اسم الميعاد</label><input id="dl2" value="${esc(std?'':r.type)}"></div><div class="fld"><label>يبدأ من (تاريخ الحكم أو الإعلان) *</label><input type="date" id="dl3" value="${esc(r.start)}"></div><div class="fld"><label>عدد الأيام *</label><input type="number" id="dl4" min="1" value="${r.days}"></div><div class="fld w2"><label>ملاحظات</label><input id="dl5" value="${esc(r.note||'')}"></div><details class="fld w2"><summary>عطلات رسمية إضافية (الأعياد وما تعلنه الحكومة)</summary><textarea id="dl6" rows="3" dir="ltr" placeholder="2027-03-10">${esc(CFG.dl.hol)}</textarea><small>تاريخ في كل سطر. ضع - قبل التاريخ إذا رُحّلت العطلة وصار يوم عمل.</small></details></div><div class="sum" id="dlp"></div><div class="bar fbar"><button class="btn" id="dlok">حفظ</button><button class="btn o" id="dlx">إلغاء</button></div>`);
 const g=i=>m.querySelector(i);
 const upd=()=>{g('#dlcw').style.display=g('#dl1').value==CU?'':'none';const pr=L.find(x=>x[0]==g('#dl1').value);g('#dlh').textContent=pr&&pr[2]?pr[2]:'';g('#dlhw').style.display=pr&&pr[2]?'':'none';const st=g('#dl3').value,n=+g('#dl4').value;
 if(!st||!(n>0)){g('#dlp').textContent='أدخل تاريخ البداية وعدد الأيام';return}
-const e=dlEnd(st,n),w=new Date(e+'T00:00').getDay(),df=dayDiff(e);
-g('#dlp').innerHTML='آخر يوم للإجراء: <b>'+esc(fmtD(e))+'</b> · '+(df<0?'منقضٍ منذ '+(-df)+' يوم':df==0?'ينتهي اليوم':'باقٍ '+df+' يوم')+((w==5||w==6)?'<br><small>يوافق عطلة أسبوعية؛ الأسلم تقديم الإجراء قبلها.</small>':'')};
+const a=dlAdj(st,n,g('#dl6').value),e=a.end,df=dayDiff(e);
+g('#dlp').innerHTML='آخر يوم للإجراء: <b>'+esc(fmtD(e))+'</b> · '+(df<0?'منقضٍ منذ '+(-df)+' يوم':df==0?'ينتهي اليوم':'باقٍ '+df+' يوم')+(a.skip.length?'<br><small>انتهت المدة '+esc(fmtD(a.raw))+' وهو عطلة، فامتد الميعاد. تأكد من إعلان العطلة، والأسلم التقديم قبلها.</small>':'')};
 g('#dl1').onchange=()=>{const pr=L.find(x=>x[0]==g('#dl1').value);if(pr&&pr[1])g('#dl4').value=pr[1];upd()};
-['#dl3','#dl4'].forEach(i=>g(i).oninput=upd);upd();
+['#dl3','#dl4','#dl6'].forEach(i=>g(i).oninput=upd);upd();
 g('#dlx').onclick=()=>m.remove();
 g('#dlok').onclick=()=>{const t=g('#dl1').value,nm=t==CU?(g('#dl2').value||'').trim():t,st=g('#dl3').value,n=Math.round(+g('#dl4').value);
 if(!st||!(n>0)){alert('أدخل تاريخ البداية وعدد الأيام.');return}if(!nm){alert('اكتب اسم الميعاد.');return}
+const hol=g('#dl6').value.trim();if(hol!==CFG.dl.hol){CFG.dl.hol=hol;cfgSave(CFG).catch(e=>status('تعذّر حفظ العطلات: '+(e.message||e),1))}
 r.type=nm;r.start=st;r.days=n;r.end=dlEnd(st,n);r.note=(g('#dl5').value||'').trim();
 if(!k.dl)k.dl=[];if(!ex)k.dl.push(r);
 k.timeline.push({t:today,x:(ex?'تعديل ميعاد: ':'إضافة ميعاد: ')+nm+' – ينتهي '+r.end});
