@@ -626,7 +626,7 @@ const by=TL().map(t=>[t,S.cases.filter(k=>k.type==t).length]).filter(x=>x[1]),mx
 const mr=Math.max(1,f.rev,f.ex+f.cx);
 return head('لوحة <span>التحكم</span>')+`<div class="card"><h3>إجراءات سريعة</h3><div class="bar"><button class="btn" onclick="openForm('clients')">+ عميل جديد</button><button class="btn" onclick="openForm('cases')">+ قضية جديدة</button><button class="btn" onclick="openForm('sessions')">+ جلسة جديدة</button><button class="btn" onclick="openForm('tasks')">+ مهمة</button><button class="btn gd" onclick="openForm('pays')">+ تحصيل</button><button class="btn o" onclick="kbRoll()">🖨 رول الجلسات</button></div></div>
 ${colCard('d-al',alertCard())}${colCard('d-adm',admAlertCard())}
-${colCard('d-ses',`<div class="card"><h3>جلسات اليوم والقادمة</h3>${tbl(['التاريخ','القضية','المطلوب'],[...ts,...up].slice(0,6).map(s=>`<tr class="k" onclick="go('case:${s.caseId}')"><td>${esc(s.date)}</td><td>${esc(cs(s.caseId))}</td><td>${esc(s.req)}</td></tr>`))}</div>`)}
+${colCard('d-ses',`<div class="card"><h3>جلسات اليوم والقادمة</h3>${tbl(['التاريخ','القضية','المطلوب'],[...ts,...up].slice(0,6).map(s=>`<tr class="k ${s.date==today?'kd-t':s.date==d(1)?'kd-n':'kd-o'}" onclick="go('case:${s.caseId}')"><td>${esc(s.date)}</td><td>${esc(cs(s.caseId))}</td><td>${esc(s.req)}</td></tr>`))}</div>`)}
 ${colCard('d-dl',dlDashCard())}${cards}
 
 

@@ -468,3 +468,13 @@ body.tpl-printing #tplPrint{height:100%}
 .dnums summary{list-style:none;cursor:pointer}.dnums summary::-webkit-details-marker{display:none}
 .dnums details button{display:flex;justify-content:space-between;align-items:center;width:100%;background:none;border:0;border-top:1px solid var(--bd);font:inherit;font-size:13.5px;color:var(--tx);padding:8px 0;min-height:40px;cursor:pointer}
 .dnums details button b{font-size:16px;display:inline}
+/* خط البطاقات الأربع مثل عناوين باقي البطاقات */
+.dnums .stat,.dnums button{font-family:Cairo,'IBM Plex Sans Arabic',sans-serif}
+.dnums small{font-size:16px!important;font-weight:700!important;color:var(--g)!important}
+/* تظليل سطر التاريخ: اليوم أحمر، الغد برتقالي، وما بعده أخضر هادئ */
+tr.kd-t>td:first-child{background:#B42318!important;color:#fff!important;font-weight:800}
+tr.kd-n>td:first-child{background:#F4B740!important;color:#1a1a1a!important;font-weight:800}
+tr.kd-o>td:first-child{background:#DCEBE3!important;color:#0B3B2E!important;font-weight:700}
+tr.kd-t>td:first-child::before{color:#fff!important}
+tr.kd-n>td:first-child::before{color:#1a1a1a!important}
+tr.kd-o>td:first-child::before{color:#0B3B2E!important}
