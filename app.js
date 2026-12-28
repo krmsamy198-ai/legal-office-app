@@ -617,16 +617,20 @@ const P={
 dash(){const f=fin(),o=overdue(),ts=S.sessions.filter(s=>!s.done&&s.date==today),up=S.sessions.filter(s=>!s.done&&s.date>today).sort((a,b)=>a.date>b.date?1:-1);
 const cnt=s=>S.cases.filter(k=>k.status==s).length;
 const sum=(key,title,main,rows)=>colCard(key,`<div class="card dsum"><h3>${title}</h3>${[main,...rows].map(([l,v,p,fl,bad],i)=>`<button type="button" class="${i?'dr':'dm'}${bad?' bad':''}" onclick="go('${p}','${fl||''}')"><span>${l}</span><b>${v}</b></button>`).join('')}</div>`);
-const nd=nodL().length,tt=todayT().length,dl=dlSoon(15).length;
-const sums='<div class="dsums">'+sum('d-s1','القضايا',['إجمالي القضايا',S.cases.length,'cases'],[['المفتوحة',cnt('متداولة'),'cases','متداولة'],['المؤجلة',cnt('مؤجلة'),'cases','مؤجلة'],['المنتهية',cnt('منتهية'),'cases','منتهية'],['العملاء',S.clients.length,'clients']])
-+sum('d-s2','الجلسات والمواعيد',['جلسات اليوم',ts.length,'sessions','week'],[['القادمة',up.length,'sessions','week'],['بدون قرار',nd,'sessions','nod',nd>0],['طعون خلال 15 يومًا',dl,'alerts','',dl>0]])
-+sum('d-s3','المهام',['مستحقة اليوم',tt,'tasks','today',tt>0],[['المتأخرة',o.length,'tasks','late',o.length>0]])
-+sum('d-s4','التحصيل',['المتبقي',money(f.rem),'fin','',f.rem>0],[['الأتعاب المتفق عليها',money(f.fees),'fin'],['المحصّل',money(f.rev),'fin'],['مصروفات المكتب',money(f.ex),'fin']])+'</div>';
+const nd=nodL().length,tt=todayT().length;
+const late=o.length;
+const num=(l,v,p,fl,note)=>`<button type="button" class="stat" onclick="go('${p}','${fl}')"><small>${l}</small><b>${v}</b>${note?`<em>${note}</em>`:''}</button>`;
+const cards=`<div class="grid dnums"><details class="stat"><summary><small>القضايا <span aria-hidden="true">▾</span></small><b>${S.cases.length}</b></summary>${[['المتداولة','متداولة'],['المؤجلة','مؤجلة'],['المنتهية','منتهية'],['كل القضايا','']].map(([l,v])=>`<button type="button" onclick="go('cases','${v}')"><span>${l}</span><b>${v?cnt(v):S.cases.length}</b></button>`).join('')}</details>${num('العملاء',S.clients.length,'clients','')}${num('جلسات اليوم',ts.length,'sessions','week',nd?'بدون قرار: '+nd:'')}${num('مهام اليوم',tt,'tasks','today',late?'متأخرة: '+late:'')}</div>`;
+const sums='<div class="dsums">'+sum('d-s4','التحصيل',['المتبقي',money(f.rem),'fin','',f.rem>0],[['الأتعاب المتفق عليها',money(f.fees),'fin'],['المحصّل',money(f.rev),'fin'],['مصروفات المكتب',money(f.ex),'fin']])+'</div>';
 const by=TL().map(t=>[t,S.cases.filter(k=>k.type==t).length]).filter(x=>x[1]),mx=Math.max(1,...by.map(x=>x[1]));
 const mr=Math.max(1,f.rev,f.ex+f.cx);
-return head('لوحة <span>التحكم</span>')+`${colCard('d-ses',`<div class="card"><h3>جلسات اليوم والقادمة</h3>${tbl(['التاريخ','القضية','المطلوب'],[...ts,...up].slice(0,6).map(s=>`<tr class="k" onclick="go('case:${s.caseId}')"><td>${esc(s.date)}</td><td>${esc(cs(s.caseId))}</td><td>${esc(s.req)}</td></tr>`))}</div>`)}${colCard('d-dl',dlDashCard())}
-${colCard('d-qa',`<div class="card dqa"><h3>إجراءات سريعة</h3><div class="bar"><button class="btn" onclick="openForm('clients')">+ عميل جديد</button><button class="btn" onclick="openForm('cases')">+ قضية جديدة</button><button class="btn" onclick="openForm('sessions')">+ جلسة جديدة</button><button class="btn" onclick="openForm('tasks')">+ مهمة</button><button class="btn gd" onclick="openForm('pays')">+ تحصيل</button><button class="btn o" onclick="kbRoll()">🖨 رول الجلسات</button></div></div>`)}
-${colCard('d-al',alertCard())}${colCard('d-adm',admAlertCard())}${colCard('d-jdg',jdgCard())}${instDashCard()}${docDashCard()}${sums}
+return head('لوحة <span>التحكم</span>')+`<div class="card"><h3>إجراءات سريعة</h3><div class="bar"><button class="btn" onclick="openForm('clients')">+ عميل جديد</button><button class="btn" onclick="openForm('cases')">+ قضية جديدة</button><button class="btn" onclick="openForm('sessions')">+ جلسة جديدة</button><button class="btn" onclick="openForm('tasks')">+ مهمة</button><button class="btn gd" onclick="openForm('pays')">+ تحصيل</button><button class="btn o" onclick="kbRoll()">🖨 رول الجلسات</button></div></div>
+${colCard('d-al',alertCard())}${colCard('d-adm',admAlertCard())}
+${colCard('d-ses',`<div class="card"><h3>جلسات اليوم والقادمة</h3>${tbl(['التاريخ','القضية','المطلوب'],[...ts,...up].slice(0,6).map(s=>`<tr class="k" onclick="go('case:${s.caseId}')"><td>${esc(s.date)}</td><td>${esc(cs(s.caseId))}</td><td>${esc(s.req)}</td></tr>`))}</div>`)}
+${colCard('d-dl',dlDashCard())}${cards}
+
+
+${colCard('d-jdg',jdgCard())}${instDashCard()}${docDashCard()}${sums}
 <div class="two">${colCard('d-type',`<div class="card"><h3>القضايا حسب النوع</h3><div class="bars">${by.map(([t,n])=>`<div><i style="height:${n/mx*110}px"></i>${n}<br>${t.split(' ')[0]}</div>`).join('')}</div></div>`)}
 ${colCard('d-fin',`<div class="card"><h3>الإيرادات والمصروفات</h3><div class="bars">${[['إيرادات',f.rev],['مصروفات المكتب',f.ex],['نيابة عن العملاء',f.cx]].map(([l,v])=>`<div><i style="height:${v/mr*110}px"></i>${money(v)}<br>${l}</div>`).join('')}</div></div>`)}</div>
 <div class="two">${colCard('d-due',dueCard())}</div>`},
