@@ -304,7 +304,7 @@ if(rec.caseId){try{localStorage.setItem(LCK,rec.caseId)}catch(e){}}
 const i=S.tasks.findIndex(x=>x.id==rec.id);i<0?S.tasks.push(rec):S.tasks[i]=rec;save();m.remove();render();after&&after();taskAsk(rec,isNew?(rec.status=='منجزة'?null:'new'):(od&&od!=rec.due?'post':null))}}
 function caseTask(cid,cat){const k=S.cases.find(x=>x.id==cid);if(!k)return;const r=newTask(cat||'مكتبية');r.caseId=cid;r.client=k.client;taskForm(r)}
 /* ===== أقسام قابلة للطي في صفحة القضية (العنوان فقط افتراضيًا) ===== */
-const COL=new Set();
+const COL=new Set((()=>{try{const v=JSON.parse(localStorage.getItem('kb_col'));if(Array.isArray(v))return v}catch(e){}return ['d-ses','d-qa','d-s1','d-s2','d-s3','d-s4']})());
 function colCard(key,html){
   html=String(html||'').trim();if(!html)return '';
   const pm=html.match(/^<div class="card((?: [\w-]+)*)">/),e=html.indexOf('</h3>');
@@ -315,7 +315,8 @@ function colCard(key,html){
 function colToggle(h){
   const c=h.closest('.cc');if(!c)return;
   const o=!c.classList.contains('open');c.classList.toggle('open',o);h.setAttribute('aria-expanded',o);
-  o?COL.add(c.dataset.cc):COL.delete(c.dataset.cc)
+  o?COL.add(c.dataset.cc):COL.delete(c.dataset.cc);
+  try{localStorage.setItem('kb_col',JSON.stringify([...COL]))}catch(e){}
 }
 document.addEventListener('click',e=>{
   const h=e.target.closest&&e.target.closest('.cc>.cch');if(!h)return;
@@ -615,16 +616,16 @@ const m=s=>!q||qi(JSON.stringify(Object.values(s)));
 const P={
 dash(){const f=fin(),o=overdue(),ts=S.sessions.filter(s=>!s.done&&s.date==today),up=S.sessions.filter(s=>!s.done&&s.date>today).sort((a,b)=>a.date>b.date?1:-1);
 const cnt=s=>S.cases.filter(k=>k.status==s).length;
-const sum=(title,main,rows)=>`<div class="card dsum"><h3>${title}</h3>${[main,...rows].map(([l,v,p,fl,bad],i)=>`<button type="button" class="${i?'dr':'dm'}${bad?' bad':''}" onclick="go('${p}','${fl||''}')"><span>${l}</span><b>${v}</b></button>`).join('')}</div>`;
+const sum=(key,title,main,rows)=>colCard(key,`<div class="card dsum"><h3>${title}</h3>${[main,...rows].map(([l,v,p,fl,bad],i)=>`<button type="button" class="${i?'dr':'dm'}${bad?' bad':''}" onclick="go('${p}','${fl||''}')"><span>${l}</span><b>${v}</b></button>`).join('')}</div>`);
 const nd=nodL().length,tt=todayT().length,dl=dlSoon(15).length;
-const sums='<div class="dsums">'+sum('القضايا',['إجمالي القضايا',S.cases.length,'cases'],[['المفتوحة',cnt('متداولة'),'cases','متداولة'],['المؤجلة',cnt('مؤجلة'),'cases','مؤجلة'],['المنتهية',cnt('منتهية'),'cases','منتهية'],['العملاء',S.clients.length,'clients']])
-+sum('الجلسات والمواعيد',['جلسات اليوم',ts.length,'sessions','week'],[['القادمة',up.length,'sessions','week'],['بدون قرار',nd,'sessions','nod',nd>0],['طعون خلال 15 يومًا',dl,'alerts','',dl>0]])
-+sum('المهام',['مستحقة اليوم',tt,'tasks','today',tt>0],[['المتأخرة',o.length,'tasks','late',o.length>0]])
-+sum('التحصيل',['المتبقي',money(f.rem),'fin','',f.rem>0],[['الأتعاب المتفق عليها',money(f.fees),'fin'],['المحصّل',money(f.rev),'fin'],['مصروفات المكتب',money(f.ex),'fin']])+'</div>';
+const sums='<div class="dsums">'+sum('d-s1','القضايا',['إجمالي القضايا',S.cases.length,'cases'],[['المفتوحة',cnt('متداولة'),'cases','متداولة'],['المؤجلة',cnt('مؤجلة'),'cases','مؤجلة'],['المنتهية',cnt('منتهية'),'cases','منتهية'],['العملاء',S.clients.length,'clients']])
++sum('d-s2','الجلسات والمواعيد',['جلسات اليوم',ts.length,'sessions','week'],[['القادمة',up.length,'sessions','week'],['بدون قرار',nd,'sessions','nod',nd>0],['طعون خلال 15 يومًا',dl,'alerts','',dl>0]])
++sum('d-s3','المهام',['مستحقة اليوم',tt,'tasks','today',tt>0],[['المتأخرة',o.length,'tasks','late',o.length>0]])
++sum('d-s4','التحصيل',['المتبقي',money(f.rem),'fin','',f.rem>0],[['الأتعاب المتفق عليها',money(f.fees),'fin'],['المحصّل',money(f.rev),'fin'],['مصروفات المكتب',money(f.ex),'fin']])+'</div>';
 const by=TL().map(t=>[t,S.cases.filter(k=>k.type==t).length]).filter(x=>x[1]),mx=Math.max(1,...by.map(x=>x[1]));
 const mr=Math.max(1,f.rev,f.ex+f.cx);
-return head('لوحة <span>التحكم</span>')+`<div class="card"><h3>جلسات اليوم والقادمة</h3>${tbl(['التاريخ','القضية','المطلوب'],[...ts,...up].slice(0,6).map(s=>`<tr class="k" onclick="go('case:${s.caseId}')"><td>${esc(s.date)}</td><td>${esc(cs(s.caseId))}</td><td>${esc(s.req)}</td></tr>`))}</div>${colCard('d-dl',dlDashCard())}
-<div class="card dqa"><h3>إجراءات سريعة</h3><div class="bar"><button class="btn" onclick="openForm('clients')">+ عميل جديد</button><button class="btn" onclick="openForm('cases')">+ قضية جديدة</button><button class="btn" onclick="openForm('sessions')">+ جلسة جديدة</button><button class="btn" onclick="openForm('tasks')">+ مهمة</button><button class="btn gd" onclick="openForm('pays')">+ تحصيل</button><button class="btn o" onclick="kbRoll()">🖨 رول الجلسات</button></div></div>
+return head('لوحة <span>التحكم</span>')+`${colCard('d-ses',`<div class="card"><h3>جلسات اليوم والقادمة</h3>${tbl(['التاريخ','القضية','المطلوب'],[...ts,...up].slice(0,6).map(s=>`<tr class="k" onclick="go('case:${s.caseId}')"><td>${esc(s.date)}</td><td>${esc(cs(s.caseId))}</td><td>${esc(s.req)}</td></tr>`))}</div>`)}${colCard('d-dl',dlDashCard())}
+${colCard('d-qa',`<div class="card dqa"><h3>إجراءات سريعة</h3><div class="bar"><button class="btn" onclick="openForm('clients')">+ عميل جديد</button><button class="btn" onclick="openForm('cases')">+ قضية جديدة</button><button class="btn" onclick="openForm('sessions')">+ جلسة جديدة</button><button class="btn" onclick="openForm('tasks')">+ مهمة</button><button class="btn gd" onclick="openForm('pays')">+ تحصيل</button><button class="btn o" onclick="kbRoll()">🖨 رول الجلسات</button></div></div>`)}
 ${colCard('d-al',alertCard())}${colCard('d-adm',admAlertCard())}${colCard('d-jdg',jdgCard())}${instDashCard()}${docDashCard()}${sums}
 <div class="two">${colCard('d-type',`<div class="card"><h3>القضايا حسب النوع</h3><div class="bars">${by.map(([t,n])=>`<div><i style="height:${n/mx*110}px"></i>${n}<br>${t.split(' ')[0]}</div>`).join('')}</div></div>`)}
 ${colCard('d-fin',`<div class="card"><h3>الإيرادات والمصروفات</h3><div class="bars">${[['إيرادات',f.rev],['مصروفات المكتب',f.ex],['نيابة عن العملاء',f.cx]].map(([l,v])=>`<div><i style="height:${v/mr*110}px"></i>${money(v)}<br>${l}</div>`).join('')}</div></div>`)}</div>
