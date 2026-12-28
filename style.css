@@ -490,3 +490,13 @@ tr.kd-t>td:first-child,tr.kd-n>td:first-child,tr.kd-o>td:first-child{border-star
 @media screen and (max-width:700px){
 table.kbcard tr.kd-t>td:first-child,table.kbcard tr.kd-n>td:first-child,table.kbcard tr.kd-o>td:first-child{border-radius:10px;padding:7px 10px!important;margin-bottom:2px}
 }
+
+/* kbV7: القائمة الجانبية — خط أوضح وأيقونات مملوءة في مربعات مستديرة وشارات أعداد */
+#nav button{font-family:Cairo,'IBM Plex Sans Arabic',Tahoma,sans-serif;font-size:16px;font-weight:600;gap:11px;padding:7px 9px;border-radius:12px;min-height:46px}
+#nav .nic{width:30px;height:30px;border-radius:9px;background:#ffffff1c;color:#E7C766;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+#nav .nic .ni{width:18px;height:18px}
+#nav button.on{background:linear-gradient(135deg,#D9A91F,#B8860B);color:#14231C;font-weight:700}
+#nav button.on .nic{background:#07392B;color:#E7C766}
+#nav .nbadge{margin-inline-start:auto;background:#B42318;color:#fff;border-radius:99px;padding:0 8px;font-size:12px;font-weight:700;line-height:20px;min-width:20px;text-align:center}
+body.sbc #nav button{justify-content:center;padding-inline:0}
+body.sbc #nav .nbadge{display:none}
