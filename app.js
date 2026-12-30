@@ -120,16 +120,27 @@ const kbIsNet=e=>{const m=String((e&&e.message)||e||'');return !navigator.onLine
 function hasStoredSession(){try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^sb-.*-auth-token$/.test(k)&&localStorage.getItem(k))return true}}catch(e){}return false}
 function kbOffBar(at){let b=document.getElementById('kbOff');if(!at){if(b)b.remove();return}
 if(!b){b=document.createElement('div');b.id='kbOff';b.setAttribute('role','status');const mw=document.getElementById('mw'),mn=document.getElementById('main');if(!mw||!mn)return;mw.insertBefore(b,mn)}
-b.innerHTML='<span>📴 وضع بدون إنترنت — للعرض فقط. آخر تحديث للبيانات: <b>'+kbEsc(new Date(at).toLocaleString('ar-EG',{dateStyle:'medium',timeStyle:'short'}))+'</b></span><button type="button" class="btn s" onclick="kbReconnect()">إعادة الاتصال</button>'}
+b.innerHTML='<span>📴 نسخة محفوظة — للعرض فقط. آخر تحديث للبيانات: <b>'+kbEsc(new Date(at).toLocaleString('ar-EG',{dateStyle:'medium',timeStyle:'short'}))+'</b></span><button type="button" class="btn s" onclick="kbReconnect()">إعادة الاتصال</button>'}
 function startOffline(rec,why){offS=JSON.stringify(rec.S);S=idClean(rec.S);OFFLINE=true;loadOK=false;loadFail='';snap={};for(const k in TB)snap[k]={};snapUA={};
 cfgLoad();sTab=CFG.ses.defTab||'tom';ready=true;startBusy=false;kbHashAlerts();status(why?'تعذّر الاتصال — تُعرض آخر نسخة محمّلة (للعرض فقط)':'');
 render();kbOffBar(rec.at);window.kbSplash&&kbSplash.hide()}
-function offBlocked(){status('📴 أنت بدون إنترنت — البرنامج للعرض فقط ولم يُحفظ أي تعديل. اتصل بالإنترنت ثم أعد المحاولة.',1);
+function offBlocked(){status('📴 لم يتم الاتصال بعد — البرنامج للعرض فقط ولم يُحفظ أي تعديل. انتظر التحديث أو اضغط «إعادة الاتصال».',1);
 if(offRev)return;offRev=setTimeout(()=>{offRev=0;try{S=idClean(JSON.parse(offS))}catch(e){}render()},60)}
-async function kbReconnect(){if(startBusy)return;status('جارٍ محاولة الاتصال…');let ses=null;
-try{if(sb){const r=await sb.auth.getSession();ses=r.data&&r.data.session}}catch(e){}
-if(!ses){if(navigator.onLine===false||hasStoredSession()){status('ما زال الاتصال غير متاح',1);return}OFFLINE=false;kbOffBar(0);ready=false;loginUI();return}
-OFFLINE=false;kbOffBar(0);start()}
+/* الاتصال في الخلفية: تظل الشاشة المحفوظة ظاهرة (للعرض فقط) حتى تكتمل البيانات الجديدة */
+async function kbReconnect(){if(startBusy||!OFFLINE)return;
+if(!navigator.onLine){status('ما زال الاتصال غير متاح',1);return}
+if(!sb){location.reload();return}
+startBusy=true;status('جارٍ تحديث البيانات…');
+try{const r=await Promise.race([(async()=>{const x=await sb.auth.getSession();if(!(x.data&&x.data.session))return null;await probeUA();return fetchAll()})(),new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),30000))]);
+if(!OFFLINE)return;
+if(!r){if(hasStoredSession()){status('ما زال الاتصال غير متاح',1);return}OFFLINE=false;kbOffBar(0);ready=false;status('');loginUI();return}
+clearTimeout(offRev);offRev=0;applyAll(r);OFFLINE=false;kbOffBar(0);cfgLoad();status('');
+if(!document.querySelector('.modal')){const a=document.activeElement;render(!!(a&&a.classList.contains('srch')))}
+kbPushRefresh(true);kbCacheSave();kbFontsLater();
+if(legacyImg){legacyImg=false;cfgSave(CFG).catch(e=>console.warn('تعذّر نقل الشعار إلى التخزين',e))}
+schedBackup()}
+catch(e){status('تعذّر الاتصال — تُعرض آخر نسخة محمّلة (للعرض فقط)',1)}
+finally{startBusy=false}}
 window.addEventListener('online',()=>{if(OFFLINE)kbReconnect()});
 
 if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}
@@ -1295,7 +1306,10 @@ document.addEventListener('click',guard,true);document.addEventListener('mousedo
 document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;const ms=document.querySelectorAll('.modal');if(ms.length){const m=ms[ms.length-1];if(m.id==='kbtOv')return;e.stopImmediatePropagation();if(m.dataset.dirty==='1'){kbC(CONF).then(ok=>{if(ok)m.remove()});return}m.remove();return}closeSide()})})();
 (async()=>{if(KB_CONFIG.url.startsWith('YOUR')){loginUI('لم تُضبط إعدادات Supabase بعد. افتح الملف وضع الرابط والمفتاح العام في KB_CONFIG (راجع README).');return}
 let ses=null,gerr=null;
-try{sb=supabase.createClient(KB_CONFIG.url,KB_CONFIG.key);const r=await sb.auth.getSession();ses=r.data&&r.data.session;gerr=r.error}catch(e){gerr=e}
+try{sb=supabase.createClient(KB_CONFIG.url,KB_CONFIG.key)}catch(e){gerr=e}
+/* فتح فوري من النسخة المحفوظة ثم التحديث في الخلفية */
+if(hasStoredSession()){const rec=await kbCacheGet();if(rec&&rec.S){startOffline(rec);kbReconnect();return}}
+try{const r=await sb.auth.getSession();ses=r.data&&r.data.session;gerr=r.error}catch(e){gerr=e}
 if(ses){start();return}
 if((gerr||!navigator.onLine||!sb)&&hasStoredSession()){const rec=await kbCacheGet();if(rec&&rec.S){startOffline(rec);return}}
 loginUI()})();

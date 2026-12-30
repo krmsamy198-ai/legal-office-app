@@ -1,18 +1,22 @@
 /* عامل الخدمة — يحفظ ملفات البرنامج ليفتح بدون إنترنت (البيانات تُحفظ بشكل منفصل داخل البرنامج) */
-const V='legal-office-pro-v24';
-const CORE=['./','./index.html','./style.css','./app.js','./icon.png','./icon-192.png','./manifest.json',
-'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js'];
+const V='legal-office-pro-v25';
+const CORE=['./','./index.html','./style.css','./app.js','./icon.png','./icon-192.png','./manifest.json'];
+const LIB='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js';
 const EXT=['cdn.jsdelivr.net','cdnjs.cloudflare.com','fonts.googleapis.com','fonts.gstatic.com'];
-self.addEventListener('install',e=>{self.skipWaiting();
-e.waitUntil(caches.open(V).then(c=>Promise.all(CORE.map(u=>c.add(new Request(u,{cache:'reload'})).catch(()=>{})))))});
+/* لا تُفعَّل نسخة جديدة (ولا تُحذف القديمة) إلا بعد حفظ كل الملفات الأساسية */
+self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(async c=>{
+await c.addAll(CORE.map(u=>new Request(u,{cache:'reload'})));
+try{await c.add(LIB)}catch(err){const old=await caches.match(LIB);if(!old)throw err;await c.put(LIB,old)}
+await self.skipWaiting()}))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
-function netFirst(req,ms){return new Promise(res=>{let done=false;const give=r=>{if(!done){done=true;res(r)}};
-const fromCache=()=>caches.match(req,{ignoreSearch:true}).then(m=>m||(req.mode==='navigate'?caches.match('./index.html'):null));
-const t=setTimeout(()=>fromCache().then(m=>{if(m)give(m)}),ms);
-fetch(req).then(r=>{clearTimeout(t);if(r&&r.ok){const cp=r.clone();caches.open(V).then(c=>c.put(req,cp)).catch(()=>{})}give(r)}).catch(()=>{clearTimeout(t);fromCache().then(m=>give(m||Response.error()))})})}
+/* المحفوظ أولًا (فتح فوري) مع تحديثه في الخلفية */
+function localFile(e){const req=e.request;
+const net=fetch(req.url,{cache:'no-cache',credentials:'same-origin'}).then(async r=>{if(r.ok&&!r.redirected){const c=await caches.open(V);await c.put(req,r.clone())}return r});
+e.waitUntil(net.catch(()=>{}));
+return caches.match(req,{ignoreSearch:true}).then(m=>m||net.catch(async()=>(req.mode==='navigate'&&await caches.match('./index.html'))||Response.error()))}
 function cacheFirst(req){return caches.match(req).then(m=>m||fetch(req).then(r=>{if(r&&(r.ok||r.type==='opaque')){const cp=r.clone();caches.open(V).then(c=>c.put(req,cp)).catch(()=>{})}return r}))}
 self.addEventListener('fetch',e=>{const req=e.request;if(req.method!=='GET')return;const u=new URL(req.url);
-if(u.origin===location.origin){e.respondWith(netFirst(req,3500));return}
+if(u.origin===location.origin){e.respondWith(localFile(e));return}
 if(EXT.includes(u.hostname))e.respondWith(cacheFirst(req))});
 
 /* إشعارات الهاتف الخارجية (Web Push) */
