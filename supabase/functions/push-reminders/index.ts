@@ -76,8 +76,10 @@ export function computeCounts(
   tasks: Record<string, unknown>[],
   slot: "morning" | "evening",
   targetDate: string,
+  cases: Record<string, unknown>[] = [],
 ): Counts {
-  const s = sessions.filter((x) => x && x.date === targetDate && !x.done).length;
+  const ended = new Set(cases.filter((k) => k && k.status === "منتهية").map((k) => String(k.id || "")));
+  const s = sessions.filter((x) => x && x.date === targetDate && !x.done && !ended.has(String(x.caseId || ""))).length;
   const open = tasks.filter((t) => t && t.status !== "منجزة" && typeof t.due === "string" && t.due);
   const due = slot === "morning"
     ? open.filter((t) => (t.due as string) <= targetDate)
@@ -109,7 +111,7 @@ export function buildMessages(
   const caseById = new Map(cases.map((k) => [String(k.id || ""), k]));
   const msgs: PushMessage[] = [];
   const daySessions = sessions
-    .filter((s) => s && s.date === targetDate && !s.done)
+    .filter((s) => s && s.date === targetDate && !s.done && caseById.get(String(s.caseId || ""))?.status !== "منتهية")
     .sort((a, b) => String(a.caseId || "").localeCompare(String(b.caseId || "")));
   for (const s of daySessions) {
     const k = caseById.get(String(s.caseId || "")) || {};
@@ -122,7 +124,7 @@ export function buildMessages(
       tag: `kb-session-${String(s.id || `${s.caseId}-${targetDate}`)}`,
     });
   }
-  const c = computeCounts(sessions, tasks, slot, targetDate);
+  const c = computeCounts(sessions, tasks, slot, targetDate, cases);
   if (c.tasks) {
     const dueToday = c.tasks - c.overdue;
     const body = slot === "evening"
@@ -409,7 +411,7 @@ async function handler(req: Request): Promise<Response> {
         fetchDataRows(admin, "cases"),
         fetchDataRows(admin, "tasks"),
       ]);
-      const counts = computeCounts(sessions, tasks, slot, targetDate);
+      const counts = computeCounts(sessions, tasks, slot, targetDate, cases);
       const messages = buildMessages(slot, sessions, cases, tasks, targetDate);
 
       let sent = 0, failed = 0, gone = 0;
